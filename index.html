@@ -36,7 +36,6 @@
     .sec-title { font-size: 0.95rem; font-weight: 700; color: var(--navy); border-bottom: 2px solid #E2E8F0; padding-bottom: 4px; margin: 16px 0 10px; }
     .foto-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: #F8FAFC; }
     .foto-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 6px; border: 1px solid #CBD5E1; margin-bottom: 8px; }
-    /* Modal Editor de Polígono sobre Foto */
     .modal-bg { position: fixed; inset: 0; background: rgba(10,25,49,0.75); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
     .modal-box { background: #FFF; border-radius: 10px; max-width: 860px; width: 100%; padding: 18px; max-height: 92vh; overflow-y: auto; }
     #polyCanvas { max-width: 100%; border: 2px solid var(--navy); cursor: crosshair; display: block; margin: 0 auto; }
@@ -45,7 +44,10 @@
 <body>
 
 <header>
-  <h1>ValúaPro HN — Sistema Inteligente de Avalúos</h1>
+  <div>
+    <h1>ValúaPro HN — Sistema Inteligente de Avalúos</h1>
+    <small style="color:#475569;">Perito Responsable: <b>Ing. Carlos Alberto Murillo Zambrano</b> | CICH #5279 | CNBS #REGRV-VA-66-2025</small>
+  </div>
   <div id="userBar" class="hidden">
     <span id="userEmailLabel" style="font-size:0.85rem; margin-right:12px; color:#475569;"></span>
     <button class="sec" onclick="logout()">Salir</button>
@@ -73,7 +75,7 @@
   <div id="appView" class="hidden">
     <!-- FASE 1: GABINETE -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">1. Fase Gabinete — Escritura, SURE, Google Earth/Maps y Croquis</h2>
+      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">1. Fase Gabinete — Escritura, SURE, Geolocalización Real y Croquis</h2>
       <div class="grid-2">
         <div>
           <label>Entidad / Formato Bancario</label>
@@ -84,7 +86,7 @@
           </select>
           <label>Nombre del Solicitante / Cliente (Opcional si aparece en documento)</label>
           <input type="text" id="clienteInput" placeholder="Ej. Christian Josué Munguía Melgar" />
-          <label>Link de Google Maps o Coordenadas (Opcional si subes captura)</label>
+          <label>Link de Google Maps o Coordenadas (Se cruza con búsqueda geográfica real)</label>
           <input type="text" id="coordsLinkInput" placeholder="Ej. 15°51'21.70&quot;N 87°56'41.38&quot;O o https://maps.app.goo.gl/..." />
           <label>Subir Escritura, Capturas SINAP/SURE y Capturas Google Earth/Maps</label>
           <input type="file" id="filesFase1" multiple accept=".pdf,image/*" />
@@ -130,11 +132,11 @@
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--border); padding-bottom:12px;">
         <div>
           <h2 style="margin:0; font-size:1.1rem; color:var(--navy);">Previsualización Editable del Avalúo (<span id="lblExpActual"></span>)</h2>
-          <small style="color:#854D0E; background:#FEF9C3; padding:2px 6px; border-radius:4px;">Las casillas en amarillo indican información pendiente por confirmar o completar.</small>
+          <small style="color:#854D0E; background:#FEF9C3; padding:2px 6px; border-radius:4px;">Las casillas en amarillo son los campos que quedan libres/pendientes para que el Ing. Carlos Murillo los complete o revise.</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="sec" onclick="guardarCambiosVisuales()">Guardar Cambios</button>
-          <button class="ok" onclick="descargarDocumentoWord()">Descargar Avalúo Completo (.doc)</button>
+          <button class="ok" onclick="descargarDocumentoWord()">Descargar Avalúo Editable (.doc)</button>
         </div>
       </div>
 
@@ -156,7 +158,7 @@
         <div><label>Coordenadas Geográficas</label><input id="ed_coords" oninput="marcarAmarillos()" /></div>
       </div>
 
-      <div class="sec-title">B. Equipamiento Urbano y Lugares Cercanos (Google Earth / Maps)</div>
+      <div class="sec-title">B. Equipamiento Urbano y Lugares Cercanos (Geolocalización Real)</div>
       <div class="grid-2">
         <div><label>Centros Educativos Cercanos</label><input id="ed_edu" oninput="marcarAmarillos()" /></div>
         <div><label>Establecimientos de Salud</label><input id="ed_med" oninput="marcarAmarillos()" /></div>
@@ -168,7 +170,7 @@
       <div class="grid-3">
         <div><label>Área Escritura (m²)</label><input type="number" step="0.01" id="ed_area_m2" oninput="marcarAmarillos()" /></div>
         <div><label>Área Escritura (v²)</label><input type="number" step="0.01" id="ed_area_v2" oninput="marcarAmarillos()" /></div>
-        <div><label>Valor Unitario Terreno (Lps / v²)</label><input type="number" step="0.01" id="ed_vu_v2" oninput="marcarAmarillos()" /></div>
+        <div><label>Valor Unitario Terreno (Lps / v²) — Para revisión de Carlos</label><input type="number" step="0.01" id="ed_vu_v2" placeholder="Pendiente perito principal" oninput="marcarAmarillos()" /></div>
       </div>
       <div id="tablaLinderosContainer" style="margin-bottom:12px;"></div>
 
@@ -187,24 +189,26 @@
 
     <!-- FASE 2: GESTOR INTELIGENTE DE FOTOS (HASTA 50+ FOTOS) Y CIERRE DE CAMPO -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">2. Fase Campo — Gestor Inteligente de Fotos (Lotes Automáticos + Polígono)</h2>
+      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">2. Fase Campo — Gestor Inteligente de Fotos y Notas para Cierre</h2>
       <div class="grid-2">
         <div>
           <label>Seleccionar Expediente en Curso</label>
           <select id="expFase2Select" onchange="cargarExpedienteEnEditor(this.value)"></select>
-          <label>Seleccionar todas las Fotos de Inspección, Dron, Calles y Notas a Mano (Sin renombrar)</label>
+          <label>Subir Todas las Fotos de Inspección, Dron, Calles y Notas a Mano</label>
           <input type="file" id="filesFase2" multiple accept=".pdf,image/*" />
+          <label>Notas / Parámetros del Perito (Opcional: áreas medidas, PU o instrucciones de Carlos)</label>
+          <textarea id="notasCalculosInput" rows="2" placeholder="Ej. Casa principal 145 m2 a L.14,500/m2, edad 5 años, estado bueno... (o dejar vacío para que Carlos lo llene en el Word)"></textarea>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button onclick="clasificarYSubirFotos()" id="btnClasificarFotos">1. Clasificar y Subir Fotos por Lotes</button>
-            <button class="ok" onclick="iniciarFase2()" id="btnFase2">2. Calcular Mejoras y Cerrar Avalúo</button>
+            <button class="ok" onclick="iniciarFase2()" id="btnFase2">2. Procesar Campo y Preparar Reporte</button>
           </div>
           <div id="statusFase2" class="loader"></div>
         </div>
         <div style="background:#F8FAFC; padding:14px; border-radius:8px; border:1px solid var(--border);">
-          <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">¿Cómo funciona el Gestor de Fotos?</div>
-          <p style="font-size:0.86rem; margin:0 0 6px;">• <b>Sin renombrar nada:</b> Sube tus 30–50 fotos directo del celular/dron. La IA detecta fachadas, calles, interiores y orientaciones.</p>
-          <p style="font-size:0.86rem; margin:0 0 6px;">• <b>Polígono rápido en pantalla:</b> En las fotos exteriores o de dron verás el botón <b>"Trazar Linderos"</b> para marcar las 4 esquinas en amarillo/rojo sin salir de la página.</p>
-          <p style="font-size:0.86rem; margin:0;">• <b>Omitir si prefieres editar afuera:</b> Puedes desmarcar "Incluir en reporte" si deseas dejar el espacio libre.</p>
+          <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Flujo de Trabajo en Equipo (Stevens + Carlos):</div>
+          <p style="font-size:0.86rem; margin:0 0 6px;">• <b>1. Avance listo para revisión:</b> Todo lo legal, registral, mapa, croquis y fotos clasificadas sale firmado con las credenciales del <b>Ing. Carlos Alberto Murillo Zambrano</b>.</p>
+          <p style="font-size:0.86rem; margin:0 0 6px;">• <b>2. Campos de cálculo limpios:</b> Si aún no tienes los valores unitarios o áreas de construcción, el Word descargable deja una tabla limpia y resaltada en amarillo para que Carlos solo ponga los números finales.</p>
+          <p style="font-size:0.86rem; margin:0;">• <b>3. Polígono en fotos:</b> Usa el botón <b>Trazar Linderos</b> para marcar las esquinas del predio en amarillo/rojo antes de descargar.</p>
         </div>
       </div>
 
@@ -258,7 +262,7 @@
   let EXPEDIENTE_ACTUAL_ID = '';
   let DATOS_ACTUALES = {};
   let MATRICULA_COPIAR = '';
-  let FOTOS_EXPEDIENTE = []; // [{ id, filename, base64, mimetype, anexo, etiqueta, requiere_poligono, incluir, driveUrl }]
+  let FOTOS_EXPEDIENTE = [];
   let POLY_EDIT_IDX = -1;
   let POLY_POINTS = [];
   let POLY_IMG_OBJ = null;
@@ -443,7 +447,7 @@
   }
 
   async function ejecutarProcesamientoFase1(expId, st) {
-    st.innerText = 'Analizando escritura, SURE y mapas con IA...';
+    st.innerText = 'Analizando escritura, SURE y geolocalizando entorno real con IA...';
     const res = await apiCall({
       action: 'procesar_fase1',
       expediente_id: expId,
@@ -452,7 +456,7 @@
       coords_link: document.getElementById('coordsLinkInput').value
     });
     if (res.ok) {
-      st.innerText = '¡Pre-Avalúo y Croquis generados! Revisa los datos abajo.';
+      st.innerText = '¡Pre-Avalúo, Geolocalización y Croquis generados! Revisa los datos abajo.';
       DATOS_ACTUALES = res.data;
       llenarEditorVisual(expId, res.data);
       dibujarMachote(res.data);
@@ -581,7 +585,6 @@
     btn.disabled = true;
     FOTOS_EXPEDIENTE = [];
 
-    // 1. Preparar imágenes comprimidas
     for (let i = 0; i < files.length; i++) {
       st.innerText = `Optimizando imagen ${i+1} de ${files.length}...`;
       const isImg = files[i].type.startsWith('image/');
@@ -601,7 +604,6 @@
       });
     }
 
-    // 2. Clasificar en lotes de 6 fotos con IA
     const soloImgs = FOTOS_EXPEDIENTE.filter(f => f.mimetype.startsWith('image/'));
     const batchSize = 6;
     const contexto = `${document.getElementById('ed_dir_vis').value} | Coords: ${document.getElementById('ed_coords').value}`;
@@ -628,7 +630,6 @@
       }
     }
 
-    // 3. Subir a Drive con prefijo CAMPO_
     for (let i = 0; i < FOTOS_EXPEDIENTE.length; i++) {
       st.innerText = `Guardando en Drive archivo ${i+1} de ${FOTOS_EXPEDIENTE.length}...`;
       const f = FOTOS_EXPEDIENTE[i];
@@ -675,7 +676,6 @@
     });
   }
 
-  // --- EDITOR DE POLÍGONO SOBRE FOTO ---
   function abrirEditorPoligono(idx) {
     POLY_EDIT_IDX = idx;
     POLY_POINTS = [];
@@ -768,19 +768,20 @@
     btn.disabled = true;
 
     const expObj = EXPEDIENTES_CACHE.find(x => x.id === expId);
-    st.innerText = 'Analizando notas manuscritas, fotos y calculando edificaciones (Ross-Heidecke)...';
+    st.innerText = 'Procesando inspección y preparando reporte para revisión de Carlos Murillo...';
     const fotosMeta = FOTOS_EXPEDIENTE.map(f => ({ anexo: f.anexo, etiqueta: f.etiqueta, incluir: f.incluir, driveUrl: f.driveUrl }));
 
     const res = await apiCall({
       action: 'procesar_fase2',
       expediente_id: expId,
       datos_fase1: expObj ? expObj.json : JSON.stringify(DATOS_ACTUALES),
+      notas_calculos: document.getElementById('notasCalculosInput').value,
       fotos_clasificadas: fotosMeta
     });
 
     btn.disabled = false;
     if (res.ok) {
-      st.innerText = '¡Cierre de campo completado! Ya puedes descargar tu avalúo completo.';
+      st.innerText = '¡Reporte preparado! Descarga el Word editable para que Carlos complete los valores unitarios.';
       EXPEDIENTE_ACTUAL_ID = expId;
       DATOS_ACTUALES = res.data;
       llenarEditorVisual(expId, res.data);
@@ -794,11 +795,24 @@
     const d = DATOS_ACTUALES;
     const areaV2 = parseFloat(document.getElementById('ed_area_v2').value) || 0;
     const vu = parseFloat(document.getElementById('ed_vu_v2').value) || 0;
-    const totalTerreno = (areaV2 * vu).toLocaleString('es-HN', { minimumFractionDigits: 2 });
-    const linderosRows = (d.linderos || []).map(l => `<tr><td>${l.rumbo}</td><td>${l.medida_m} m</td><td>${l.colindante}</td></tr>`).join('');
-    const mejorasRows = (d.mejoras_calculo || []).map(m => `<tr><td>${m.descripcion}</td><td>${m.area} ${m.unidad}</td><td>L. ${m.pu_lps}</td><td>L. ${m.vnr_lps}</td></tr>`).join('');
+    const totalTerreno = vu > 0 ? 'L. ' + (areaV2 * vu).toLocaleString('es-HN', { minimumFractionDigits: 2 }) : '<span style="background:#FEF9C3;">[PENDIENTE PERITO]</span>';
+    const vuDisplay = vu > 0 ? 'L. ' + vu.toLocaleString('es-HN', { minimumFractionDigits: 2 }) : '<span style="background:#FEF9C3;">[L. ____ / v²]</span>';
 
-    // Agrupar fotos incluidas por Anexo
+    const linderosRows = (d.linderos || []).map(l => `<tr><td>${l.rumbo}</td><td>${l.medida_m} m</td><td>${l.colindante}</td></tr>`).join('');
+
+    let mejorasSection = '';
+    if (d.mejoras_calculo && d.mejoras_calculo.length > 0) {
+      const mRows = d.mejoras_calculo.map(m => `<tr><td>${m.descripcion}</td><td>${m.area} ${m.unidad}</td><td>L. ${m.pu_lps}</td><td>${m.vut}</td><td>${m.edad}</td><td>L. ${m.vnr_lps}</td></tr>`).join('');
+      mejorasSection = `<h3>Valoración de Edificaciones (Método Ross-Heidecke)</h3><table><tr><th>Descripción</th><th>Área</th><th>P.U.</th><th>VUT</th><th>Edad</th><th>VNR</th></tr>${mRows}</table>`;
+    } else {
+      mejorasSection = `<h3>Valoración de Edificaciones (Cuadro para completar por Ing. Carlos Murillo)</h3>
+        <table>
+          <tr><th>Descripción de la Mejora</th><th>Área (m²/ml)</th><th>Precio Unitario (Lps)</th><th>VUT</th><th>Edad</th><th>VRN (Lps)</th><th>VNR (Lps)</th></tr>
+          <tr style="background:#FEF9C3;"><td>Vivienda / Construcción Principal</td><td></td><td></td><td>60</td><td></td><td></td><td></td></tr>
+          <tr style="background:#FEF9C3;"><td>Obras Complementarias / Cerco / Porche</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        </table>`;
+    }
+
     let fotosHtml = '';
     const incluidas = FOTOS_EXPEDIENTE.filter(f => f.incluir && f.mimetype.startsWith('image/'));
     if (incluidas.length) {
@@ -820,7 +834,7 @@
       <style>body{font-family:Arial,sans-serif;font-size:10.5pt;} table{width:100%;border-collapse:collapse;margin-bottom:12px;} th,td{border:1px solid #333;padding:6px;} th{background:#E2E8F0;}</style></head>
       <body>
         <h2 style="text-align:center;">INFORME DE AVALÚO INMOBILIARIO (${EXPEDIENTE_ACTUAL_ID})</h2>
-        <p><b>Elaborado por:</b> Ing. Carlos Alberto Murillo Zambrano | CICH #5279 | CNBS #REGRV-VA-66-2025</p>
+        <p><b>Perito Valuador Responsable:</b> Ing. Carlos Alberto Murillo Zambrano | CICH #5279 | CNBS #REGRV-VA-66-2025 | Tel. 9944-0432 | ing.murillo2015@gmail.com</p>
         <table>
           <tr><th>Solicitante</th><td>${document.getElementById('ed_cliente').value}</td><th>Propietario</th><td>${document.getElementById('ed_propietario').value}</td></tr>
           <tr><th>Matrícula</th><td>${document.getElementById('ed_matricula').value}</td><th>Asiento / Dominio</th><td>${document.getElementById('ed_asiento').value} - ${document.getElementById('ed_dominio').value}</td></tr>
@@ -837,7 +851,8 @@
         <table><tr><th>Rumbo</th><th>Medida</th><th>Colindante</th></tr>${linderosRows}</table>
         <h3>Valoración del Terreno</h3>
         <table><tr><th>Área (m²)</th><th>Área (v²)</th><th>Valor Unitario</th><th>Total Terreno</th></tr>
-        <tr><td>${document.getElementById('ed_area_m2').value}</td><td>${areaV2}</td><td>L. ${vu}</td><td><b>L. ${totalTerreno}</b></td></tr></table>
+        <tr><td>${document.getElementById('ed_area_m2').value}</td><td>${areaV2}</td><td>${vuDisplay}</td><td><b>${totalTerreno}</b></td></tr></table>
+        ${mejorasSection}
         <h3>Características Constructivas y Ambientes</h3>
         <table>
           <tr><th>Pisos</th><td>${document.getElementById('ed_piso').value}</td><th>Paredes</th><td>${document.getElementById('ed_paredes').value}</td></tr>
@@ -845,7 +860,6 @@
           <tr><th>Puertas</th><td>${document.getElementById('ed_puertas').value}</td><th>Ventanas</th><td>${document.getElementById('ed_ventanas').value}</td></tr>
           <tr><th>Ambientes</th><td colspan="3">${document.getElementById('ed_ambientes').value}</td></tr>
         </table>
-        ${mejorasRows ? `<h3>Valoración de Edificaciones (VNR)</h3><table><tr><th>Descripción</th><th>Área</th><th>P.U.</th><th>VNR</th></tr>${mejorasRows}</table>` : ''}
         <p><b>Observaciones:</b> ${document.getElementById('ed_obs').value}</p>
         ${fotosHtml}
       </body></html>`;
