@@ -10,33 +10,42 @@
     body { margin: 0; background: var(--bg); color: var(--text); }
     header { background: #FFF; border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
     header h1 { margin: 0; font-size: 1.2rem; color: var(--navy); }
-    .container { max-width: 1180px; margin: 24px auto; padding: 0 16px; }
+    .container { max-width: 1220px; margin: 24px auto; padding: 0 16px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-top: 14px; }
     @media(max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
     label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--navy); }
-    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem; margin-bottom: 10px; transition: background 0.2s; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; margin-bottom: 8px; transition: background 0.2s; }
     .faltante { background-color: #FEF9C3 !important; border-color: #EAB308 !important; }
-    button { background: var(--blue); color: #FFF; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    button { background: var(--blue); color: #FFF; border: none; padding: 9px 15px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.sec { background: #E2E8F0; color: var(--navy); }
     button.ok { background: #15803D; color: #FFF; }
+    button.warn { background: #D97706; color: #FFF; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 9px; border-bottom: 1px solid var(--border); }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
     th { background: #F1F5F9; color: var(--navy); }
     .badge { padding: 4px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; background: #DBEAFE; color: #1E40AF; }
+    .badge-warn { background: #FEF3C7; color: #92400E; }
     .hidden { display: none !important; }
     #machoteBox { background: #FFF; border: 1px dashed #94A3B8; border-radius: 8px; padding: 12px; text-align: center; }
     .loader { color: var(--blue); font-weight: 600; margin-top: 8px; font-size: 0.9rem; }
     .preventana { background: #EFF6FF; border: 1px solid #93C5FD; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
     .sec-title { font-size: 0.95rem; font-weight: 700; color: var(--navy); border-bottom: 2px solid #E2E8F0; padding-bottom: 4px; margin: 16px 0 10px; }
+    .foto-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: #F8FAFC; }
+    .foto-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 6px; border: 1px solid #CBD5E1; margin-bottom: 8px; }
+    /* Modal Editor de Polígono sobre Foto */
+    .modal-bg { position: fixed; inset: 0; background: rgba(10,25,49,0.75); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+    .modal-box { background: #FFF; border-radius: 10px; max-width: 860px; width: 100%; padding: 18px; max-height: 92vh; overflow-y: auto; }
+    #polyCanvas { max-width: 100%; border: 2px solid var(--navy); cursor: crosshair; display: block; margin: 0 auto; }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>ValúaPro HN — Sistema de Avalúos</h1>
+  <h1>ValúaPro HN — Sistema Inteligente de Avalúos</h1>
   <div id="userBar" class="hidden">
     <span id="userEmailLabel" style="font-size:0.85rem; margin-right:12px; color:#475569;"></span>
     <button class="sec" onclick="logout()">Salir</button>
@@ -64,7 +73,7 @@
   <div id="appView" class="hidden">
     <!-- FASE 1: GABINETE -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">1. Fase Gabinete — Escritura, Consulta SURE y Machote</h2>
+      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">1. Fase Gabinete — Escritura, SURE, Google Earth/Maps y Croquis</h2>
       <div class="grid-2">
         <div>
           <label>Entidad / Formato Bancario</label>
@@ -75,11 +84,13 @@
           </select>
           <label>Nombre del Solicitante / Cliente (Opcional si aparece en documento)</label>
           <input type="text" id="clienteInput" placeholder="Ej. Christian Josué Munguía Melgar" />
-          <label>Paso A: Subir Escritura Pública (para extraer Matrícula rápida) o Todo el Paquete Legal</label>
+          <label>Link de Google Maps o Coordenadas (Opcional si subes captura)</label>
+          <input type="text" id="coordsLinkInput" placeholder="Ej. 15°51'21.70&quot;N 87°56'41.38&quot;O o https://maps.app.goo.gl/..." />
+          <label>Subir Escritura, Capturas SINAP/SURE y Capturas Google Earth/Maps</label>
           <input type="file" id="filesFase1" multiple accept=".pdf,image/*" />
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="sec" onclick="detectarMatriculasRapido()" id="btnMat">1. Ver Matrícula (Para SURE)</button>
-            <button onclick="iniciarFase1()" id="btnFase1">2. Generar Pre-Avalúo y Machote</button>
+            <button onclick="iniciarFase1()" id="btnFase1">2. Analizar Todo y Dibujar Croquis</button>
           </div>
           <div id="statusFase1" class="loader"></div>
 
@@ -92,28 +103,29 @@
               <a href="https://surepub.sinap.hn/consultas/folioreal/" target="_blank" style="background:#0A1931; color:#FFF; text-decoration:none; padding:6px 12px; border-radius:6px; font-size:0.82rem; font-weight:600;">Abrir SURE / SINAP ↗</a>
             </div>
             <div style="margin-top:10px; border-top:1px solid #BFDBFE; padding-top:8px;">
-              <label>Anexar Capturas / PDF del Folio Real SURE al mismo expediente:</label>
+              <label>Anexar Capturas / PDF del Folio Real SURE y Maps al mismo expediente:</label>
               <input type="file" id="filesSureExtra" multiple accept=".pdf,image/*" />
-              <button onclick="anexarSureYProcesar()" id="btnSureExtra" style="padding:7px 14px; font-size:0.85rem;">Subir SURE y Generar Pre-Avalúo Completo</button>
+              <button onclick="anexarSureYProcesar()" id="btnSureExtra" style="padding:7px 14px; font-size:0.85rem;">Subir y Generar Pre-Avalúo Completo</button>
             </div>
           </div>
         </div>
 
         <div>
-          <label>Machote Esquemático de Campo</label>
+          <label>Croquis Esquemático de Forma, Medidas y Colindancias</label>
           <div id="machoteBox">
-            <svg id="machoteSvg" width="100%" height="260" viewBox="0 0 400 260">
-              <text x="200" y="130" text-anchor="middle" fill="#94A3B8" font-size="13">Sube escritura/folio para dibujar el polígono</text>
+            <svg id="machoteSvg" width="100%" height="310" viewBox="0 0 460 310" xmlns="http://www.w3.org/2000/svg">
+              <text x="230" y="155" text-anchor="middle" fill="#94A3B8" font-size="13">Sube escritura/folio para generar el croquis a escala</text>
             </svg>
           </div>
-          <div style="margin-top:8px; text-align:right;">
-            <button class="sec" onclick="imprimirMachote()">Imprimir Machote para Campo</button>
+          <div style="margin-top:8px; display:flex; gap:8px; justify-content:flex-end;">
+            <button class="sec" onclick="descargarCroquisPNG()">Descargar Croquis (PNG)</button>
+            <button class="sec" onclick="imprimirMachote()">Imprimir Machote</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- PREVISUALIZACIÓN EDITABLE DEL AVALÚO (CUADROS AMARILLOS = PENDIENTE) -->
+    <!-- PREVISUALIZACIÓN EDITABLE DEL AVALÚO -->
     <div id="editorVisualCard" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--border); padding-bottom:12px;">
         <div>
@@ -122,35 +134,45 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="sec" onclick="guardarCambiosVisuales()">Guardar Cambios</button>
-          <button class="ok" onclick="descargarDocumentoWord()">Descargar Avalúo Editable (.doc)</button>
+          <button class="ok" onclick="descargarDocumentoWord()">Descargar Avalúo Completo (.doc)</button>
         </div>
       </div>
 
-      <div class="sec-title">A. Datos Generales y Registrales</div>
+      <div class="sec-title">A. Datos Generales y Registrales (Cruce Escritura + SURE)</div>
       <div class="grid-3">
         <div><label>Solicitante / Cliente</label><input id="ed_cliente" oninput="marcarAmarillos()" /></div>
         <div><label>Propietario Registral</label><input id="ed_propietario" oninput="marcarAmarillos()" /></div>
         <div><label>Matrícula Definitiva</label><input id="ed_matricula" oninput="marcarAmarillos()" /></div>
-        <div><label>Asiento Vigente</label><input id="ed_asiento" oninput="marcarAmarillos()" /></div>
-        <div><label>Tipo de Dominio</label><input id="ed_dominio" oninput="marcarAmarillos()" /></div>
+        <div><label>Asiento Vigente (SURE)</label><input id="ed_asiento" oninput="marcarAmarillos()" /></div>
+        <div><label>Tipo de Dominio (Pleno / Útil)</label><input id="ed_dominio" oninput="marcarAmarillos()" /></div>
         <div><label>Gravámenes Vigentes</label><input id="ed_gravamenes" oninput="marcarAmarillos()" /></div>
         <div><label>Instrumento y Notario</label><input id="ed_notario" oninput="marcarAmarillos()" /></div>
         <div><label>Clave Catastral</label><input id="ed_catastro" oninput="marcarAmarillos()" /></div>
         <div><label>Municipio / Aldea</label><input id="ed_municipio" oninput="marcarAmarillos()" /></div>
       </div>
-      <div class="grid-2">
+      <div class="grid-3">
         <div><label>Dirección según Escritura</label><input id="ed_dir_esc" oninput="marcarAmarillos()" /></div>
-        <div><label>Dirección de Visita y Coordenadas</label><input id="ed_dir_vis" oninput="marcarAmarillos()" /></div>
+        <div><label>Dirección según Visita / Google Earth</label><input id="ed_dir_vis" oninput="marcarAmarillos()" /></div>
+        <div><label>Coordenadas Geográficas</label><input id="ed_coords" oninput="marcarAmarillos()" /></div>
       </div>
 
-      <div class="sec-title">B. Superficie y Valoración de Terreno</div>
+      <div class="sec-title">B. Equipamiento Urbano y Lugares Cercanos (Google Earth / Maps)</div>
+      <div class="grid-2">
+        <div><label>Centros Educativos Cercanos</label><input id="ed_edu" oninput="marcarAmarillos()" /></div>
+        <div><label>Establecimientos de Salud</label><input id="ed_med" oninput="marcarAmarillos()" /></div>
+        <div><label>Centros Comerciales / Comercios</label><input id="ed_com" oninput="marcarAmarillos()" /></div>
+        <div><label>Centros de Recreación / Playas / Parques</label><input id="ed_rec" oninput="marcarAmarillos()" /></div>
+      </div>
+
+      <div class="sec-title">C. Superficie, Medidas y Colindancias</div>
       <div class="grid-3">
         <div><label>Área Escritura (m²)</label><input type="number" step="0.01" id="ed_area_m2" oninput="marcarAmarillos()" /></div>
         <div><label>Área Escritura (v²)</label><input type="number" step="0.01" id="ed_area_v2" oninput="marcarAmarillos()" /></div>
         <div><label>Valor Unitario Terreno (Lps / v²)</label><input type="number" step="0.01" id="ed_vu_v2" oninput="marcarAmarillos()" /></div>
       </div>
+      <div id="tablaLinderosContainer" style="margin-bottom:12px;"></div>
 
-      <div class="sec-title">C. Características Constructivas y Ambientes</div>
+      <div class="sec-title">D. Características Constructivas y Ambientes</div>
       <div class="grid-3">
         <div><label>Pisos</label><input id="ed_piso" oninput="marcarAmarillos()" /></div>
         <div><label>Paredes</label><input id="ed_paredes" oninput="marcarAmarillos()" /></div>
@@ -163,25 +185,31 @@
       <div><label>Observaciones Técnicas / Legales</label><textarea id="ed_obs" rows="2" oninput="marcarAmarillos()"></textarea></div>
     </div>
 
-    <!-- FASE 2: CIERRE DE CAMPO -->
+    <!-- FASE 2: GESTOR INTELIGENTE DE FOTOS (HASTA 50+ FOTOS) Y CIERRE DE CAMPO -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">2. Fase Campo — Subir Notas Rayadas a Mano, Croquis y Fotos</h2>
+      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">2. Fase Campo — Gestor Inteligente de Fotos (Lotes Automáticos + Polígono)</h2>
       <div class="grid-2">
         <div>
           <label>Seleccionar Expediente en Curso</label>
           <select id="expFase2Select" onchange="cargarExpedienteEnEditor(this.value)"></select>
-          <label>Subir Pre-Avalúo rayado a mano, Croquis de Campo y Fotos de Inspección</label>
+          <label>Seleccionar todas las Fotos de Inspección, Dron, Calles y Notas a Mano (Sin renombrar)</label>
           <input type="file" id="filesFase2" multiple accept=".pdf,image/*" />
-          <button onclick="iniciarFase2()" id="btnFase2">Procesar Inspección y Completar Avalúo</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button onclick="clasificarYSubirFotos()" id="btnClasificarFotos">1. Clasificar y Subir Fotos por Lotes</button>
+            <button class="ok" onclick="iniciarFase2()" id="btnFase2">2. Calcular Mejoras y Cerrar Avalúo</button>
+          </div>
           <div id="statusFase2" class="loader"></div>
         </div>
         <div style="background:#F8FAFC; padding:14px; border-radius:8px; border:1px solid var(--border);">
-          <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Flujo de Cierre:</div>
-          <p style="font-size:0.88rem; margin:0 0 8px;">1. Selecciona el expediente arriba para cargar sus datos en la Previsualización Editable.</p>
-          <p style="font-size:0.88rem; margin:0 0 8px;">2. Adjunta las fotos de tu visita y tus hojas anotadas a mano.</p>
-          <p style="font-size:0.88rem; margin:0;">3. La IA rellenará automáticamente las casillas amarillas pendientes y calculará el VRN/VNR de las mejoras.</p>
+          <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">¿Cómo funciona el Gestor de Fotos?</div>
+          <p style="font-size:0.86rem; margin:0 0 6px;">• <b>Sin renombrar nada:</b> Sube tus 30–50 fotos directo del celular/dron. La IA detecta fachadas, calles, interiores y orientaciones.</p>
+          <p style="font-size:0.86rem; margin:0 0 6px;">• <b>Polígono rápido en pantalla:</b> En las fotos exteriores o de dron verás el botón <b>"Trazar Linderos"</b> para marcar las 4 esquinas en amarillo/rojo sin salir de la página.</p>
+          <p style="font-size:0.86rem; margin:0;">• <b>Omitir si prefieres editar afuera:</b> Puedes desmarcar "Incluir en reporte" si deseas dejar el espacio libre.</p>
         </div>
       </div>
+
+      <!-- GALERÍA DE FOTOS CLASIFICADAS -->
+      <div id="galeriaFotosContainer" class="grid-fotos"></div>
     </div>
 
     <!-- HISTORIAL -->
@@ -202,6 +230,26 @@
   </div>
 </div>
 
+<!-- MODAL EDITOR DE POLÍGONO SOBRE FOTO -->
+<div id="modalPoligono" class="modal-bg hidden">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; color:var(--navy);">Trazar Linderos del Terreno sobre Fotografía</h3>
+      <button class="sec" onclick="cerrarModalPoligono()">Cerrar</button>
+    </div>
+    <p style="font-size:0.86rem; margin:0 0 10px; color:#475569;">Haz clic sobre las esquinas del predio en la foto para trazar la línea discontinua. Luego presiona <b>Guardar Foto Rayada</b>.</p>
+    <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+      <select id="polyColor" style="width:auto; margin:0;">
+        <option value="#FACC15">Amarillo (Estándar CACEENP/BAC)</option>
+        <option value="#EF4444">Rojo (Resaltado)</option>
+      </select>
+      <button class="sec" onclick="limpiarPuntosPoligono()">Limpiar Puntos</button>
+      <button class="ok" onclick="guardarPoligonoEnFoto()" id="btnGuardarPoly">Guardar Foto Rayada en Expediente</button>
+    </div>
+    <canvas id="polyCanvas"></canvas>
+  </div>
+</div>
+
 <script>
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyf4TPQAXukHeNOlKpVkARSmCvCv4BUKq1eaN7Ccp-2vg-1L_iLektGSGOg6gmF3SDD/exec';
   let USER_EMAIL = localStorage.getItem('vp_email') || '';
@@ -210,6 +258,10 @@
   let EXPEDIENTE_ACTUAL_ID = '';
   let DATOS_ACTUALES = {};
   let MATRICULA_COPIAR = '';
+  let FOTOS_EXPEDIENTE = []; // [{ id, filename, base64, mimetype, anexo, etiqueta, requiere_poligono, incluir, driveUrl }]
+  let POLY_EDIT_IDX = -1;
+  let POLY_POINTS = [];
+  let POLY_IMG_OBJ = null;
 
   window.onload = () => { if (USER_EMAIL && SESSION_TOKEN) showApp(); };
 
@@ -292,7 +344,7 @@
     });
   }
 
-  function optimizeImage(file, maxDim = 1800) {
+  function optimizeImage(file, maxDim = 1400) {
     return new Promise((resolve) => {
       const reader = new FileReader();
       reader.onload = ev => {
@@ -306,7 +358,7 @@
           const c = document.createElement('canvas');
           c.width = w; c.height = h;
           c.getContext('2d').drawImage(img, 0, 0, w, h);
-          resolve({ base64: c.toDataURL('image/jpeg', 0.85).split(',')[1], mimetype: 'image/jpeg' });
+          resolve({ base64: c.toDataURL('image/jpeg', 0.80).split(',')[1], mimetype: 'image/jpeg' });
         };
         img.src = ev.target.result;
       };
@@ -322,16 +374,15 @@
     });
   }
 
-  async function subirArchivosAExpediente(expId, fileList, statusEl) {
+  async function subirArchivosAExpediente(expId, fileList, statusEl, prefix = '') {
     for (let i = 0; i < fileList.length; i++) {
       statusEl.innerText = `Subiendo archivo ${i+1} de ${fileList.length} a Drive...`;
       const isImg = fileList[i].type.startsWith('image/');
-      const prep = isImg ? await optimizeImage(fileList[i]) : await fileToBase64(fileList[i]);
-      await apiCall({ action: 'upload_doc', expediente_id: expId, filename: fileList[i].name, mimetype: prep.mimetype, base64: prep.base64 });
+      const prep = isImg ? await optimizeImage(fileList[i], 1800) : await fileToBase64(fileList[i]);
+      await apiCall({ action: 'upload_doc', expediente_id: expId, filename: prefix + fileList[i].name, mimetype: prep.mimetype, base64: prep.base64 });
     }
   }
 
-  // PREVENTANA RÁPIDA DE MATRÍCULAS
   async function detectarMatriculasRapido() {
     const files = document.getElementById('filesFase1').files;
     if (!files.length) return alert('Selecciona primero la escritura pública.');
@@ -385,24 +436,23 @@
     const st = document.getElementById('statusFase1');
     btn.disabled = true;
 
-    if (!EXPEDIENTE_ACTUAL_ID) {
-      EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random()*900);
-      await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st);
-    }
+    EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random()*900);
+    await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st);
     await ejecutarProcesamientoFase1(EXPEDIENTE_ACTUAL_ID, st);
     btn.disabled = false;
   }
 
   async function ejecutarProcesamientoFase1(expId, st) {
-    st.innerText = 'Analizando documentos legales y dibujando machote con IA...';
+    st.innerText = 'Analizando escritura, SURE y mapas con IA...';
     const res = await apiCall({
       action: 'procesar_fase1',
       expediente_id: expId,
       formato: document.getElementById('formatoSelect').value,
-      cliente: document.getElementById('clienteInput').value
+      cliente: document.getElementById('clienteInput').value,
+      coords_link: document.getElementById('coordsLinkInput').value
     });
     if (res.ok) {
-      st.innerText = '¡Pre-Avalúo listo! Revisa los cuadros amarillos abajo.';
+      st.innerText = '¡Pre-Avalúo y Croquis generados! Revisa los datos abajo.';
       DATOS_ACTUALES = res.data;
       llenarEditorVisual(expId, res.data);
       dibujarMachote(res.data);
@@ -417,6 +467,7 @@
     const exp = EXPEDIENTES_CACHE.find(x => x.id === expId);
     if (!exp) return;
     EXPEDIENTE_ACTUAL_ID = exp.id;
+    document.getElementById('expFase2Select').value = exp.id;
     DATOS_ACTUALES = JSON.parse(exp.json || '{}');
     llenarEditorVisual(exp.id, DATOS_ACTUALES);
     dibujarMachote(DATOS_ACTUALES);
@@ -435,10 +486,30 @@
     document.getElementById('ed_catastro').value = d.clave_catastral || '';
     document.getElementById('ed_municipio').value = [d.municipio, d.aldea].filter(Boolean).join(', ');
     document.getElementById('ed_dir_esc').value = d.direccion_escritura || '';
-    document.getElementById('ed_dir_vis').value = [d.direccion_visita, d.coordenadas].filter(Boolean).join(' | ');
+    document.getElementById('ed_dir_vis').value = d.direccion_visita || '';
+    document.getElementById('ed_coords').value = d.coordenadas || '';
+
+    const srv = d.servicios_cercanos || {};
+    document.getElementById('ed_edu').value = srv.educativos || '';
+    document.getElementById('ed_med').value = srv.medicos || '';
+    document.getElementById('ed_com').value = srv.comerciales || '';
+    document.getElementById('ed_rec').value = srv.recreacion || '';
+
     document.getElementById('ed_area_m2').value = d.area_campo_m2 || d.area_m2 || '';
     document.getElementById('ed_area_v2').value = d.area_campo_v2 || d.area_v2 || '';
     document.getElementById('ed_vu_v2').value = d.valor_unitario_v2 || '';
+
+    const linderos = d.linderos || [];
+    let lindHtml = '<table><thead><tr><th>Rumbo</th><th>Medida (m)</th><th>Colindante</th></tr></thead><tbody>';
+    linderos.forEach((l, idx) => {
+      lindHtml += `<tr>
+        <td><input value="${l.rumbo || ''}" onchange="DATOS_ACTUALES.linderos[${idx}].rumbo=this.value" style="margin:0;"/></td>
+        <td><input type="number" step="0.01" value="${l.medida_m || ''}" onchange="DATOS_ACTUALES.linderos[${idx}].medida_m=parseFloat(this.value)||0" style="margin:0;"/></td>
+        <td><input value="${l.colindante || ''}" onchange="DATOS_ACTUALES.linderos[${idx}].colindante=this.value" style="margin:0;"/></td>
+      </tr>`;
+    });
+    lindHtml += '</tbody></table>';
+    document.getElementById('tablaLinderosContainer').innerHTML = linderos.length ? lindHtml : '';
 
     const mat = d.materiales || {};
     document.getElementById('ed_piso').value = mat.piso || '';
@@ -453,7 +524,7 @@
   }
 
   function marcarAmarillos() {
-    const ids = ['ed_cliente','ed_propietario','ed_matricula','ed_asiento','ed_dominio','ed_gravamenes','ed_notario','ed_catastro','ed_municipio','ed_dir_esc','ed_dir_vis','ed_area_m2','ed_area_v2','ed_vu_v2','ed_piso','ed_paredes','ed_cielo','ed_techo','ed_puertas','ed_ventanas','ed_ambientes','ed_obs'];
+    const ids = ['ed_cliente','ed_propietario','ed_matricula','ed_asiento','ed_dominio','ed_gravamenes','ed_notario','ed_catastro','ed_municipio','ed_dir_esc','ed_dir_vis','ed_coords','ed_edu','ed_med','ed_com','ed_rec','ed_area_m2','ed_area_v2','ed_vu_v2','ed_piso','ed_paredes','ed_cielo','ed_techo','ed_puertas','ed_ventanas','ed_ambientes','ed_obs'];
     ids.forEach(id => {
       const el = document.getElementById(id);
       if (!el.value || el.value === '0') el.classList.add('faltante');
@@ -472,6 +543,13 @@
     DATOS_ACTUALES.clave_catastral = document.getElementById('ed_catastro').value;
     DATOS_ACTUALES.direccion_escritura = document.getElementById('ed_dir_esc').value;
     DATOS_ACTUALES.direccion_visita = document.getElementById('ed_dir_vis').value;
+    DATOS_ACTUALES.coordenadas = document.getElementById('ed_coords').value;
+    DATOS_ACTUALES.servicios_cercanos = {
+      educativos: document.getElementById('ed_edu').value,
+      medicos: document.getElementById('ed_med').value,
+      comerciales: document.getElementById('ed_com').value,
+      recreacion: document.getElementById('ed_rec').value
+    };
     DATOS_ACTUALES.area_m2 = parseFloat(document.getElementById('ed_area_m2').value) || 0;
     DATOS_ACTUALES.area_v2 = parseFloat(document.getElementById('ed_area_v2').value) || 0;
     DATOS_ACTUALES.valor_unitario_v2 = parseFloat(document.getElementById('ed_vu_v2').value) || 0;
@@ -485,8 +563,231 @@
       puertas: document.getElementById('ed_puertas').value,
       ventanas: document.getElementById('ed_ventanas').value
     };
+    dibujarMachote(DATOS_ACTUALES);
     const res = await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
     if (res.ok) { alert('Cambios guardados en la base de datos.'); cargarExpedientes(); }
+  }
+
+  // --- GESTOR INTELIGENTE DE FOTOS POR LOTES ---
+  async function clasificarYSubirFotos() {
+    const expId = document.getElementById('expFase2Select').value || EXPEDIENTE_ACTUAL_ID;
+    const files = document.getElementById('filesFase2').files;
+    if (!expId) return alert('Selecciona primero un expediente en curso.');
+    if (!files.length) return alert('Selecciona las fotos de inspección o notas de campo.');
+
+    EXPEDIENTE_ACTUAL_ID = expId;
+    const btn = document.getElementById('btnClasificarFotos');
+    const st = document.getElementById('statusFase2');
+    btn.disabled = true;
+    FOTOS_EXPEDIENTE = [];
+
+    // 1. Preparar imágenes comprimidas
+    for (let i = 0; i < files.length; i++) {
+      st.innerText = `Optimizando imagen ${i+1} de ${files.length}...`;
+      const isImg = files[i].type.startsWith('image/');
+      const prep = isImg ? await optimizeImage(files[i], 1200) : await fileToBase64(files[i]);
+      const exifHint = `Modificada: ${new Date(files[i].lastModified).toLocaleString()}`;
+      FOTOS_EXPEDIENTE.push({
+        index: i,
+        filename: files[i].name,
+        base64: prep.base64,
+        mimetype: prep.mimetype,
+        exifHint: exifHint,
+        anexo: 'Anexo 4: Áreas Interiores y Acabados',
+        etiqueta: files[i].name,
+        requiere_poligono: false,
+        incluir: isImg,
+        driveUrl: ''
+      });
+    }
+
+    // 2. Clasificar en lotes de 6 fotos con IA
+    const soloImgs = FOTOS_EXPEDIENTE.filter(f => f.mimetype.startsWith('image/'));
+    const batchSize = 6;
+    const contexto = `${document.getElementById('ed_dir_vis').value} | Coords: ${document.getElementById('ed_coords').value}`;
+
+    for (let b = 0; b < soloImgs.length; b += batchSize) {
+      const lote = soloImgs.slice(b, b + batchSize);
+      st.innerText = `Clasificando con IA lote ${Math.floor(b/batchSize)+1} de ${Math.ceil(soloImgs.length/batchSize)}...`;
+      const payloadLote = lote.map((item, idx) => ({
+        index: idx,
+        filename: item.filename,
+        base64: item.base64,
+        mimetype: item.mimetype,
+        exifHint: item.exifHint
+      }));
+      const res = await apiCall({ action: 'clasificar_lote_fotos', lote: payloadLote, contexto: contexto });
+      if (res.ok && res.data && res.data.clasificaciones) {
+        res.data.clasificaciones.forEach(c => {
+          if (lote[c.index]) {
+            lote[c.index].anexo = c.anexo;
+            lote[c.index].etiqueta = c.etiqueta;
+            lote[c.index].requiere_poligono = c.requiere_poligono;
+          }
+        });
+      }
+    }
+
+    // 3. Subir a Drive con prefijo CAMPO_
+    for (let i = 0; i < FOTOS_EXPEDIENTE.length; i++) {
+      st.innerText = `Guardando en Drive archivo ${i+1} de ${FOTOS_EXPEDIENTE.length}...`;
+      const f = FOTOS_EXPEDIENTE[i];
+      const up = await apiCall({
+        action: 'upload_doc',
+        expediente_id: expId,
+        filename: 'CAMPO_' + f.filename,
+        mimetype: f.mimetype,
+        base64: f.base64
+      });
+      if (up.ok) f.driveUrl = up.directUrl;
+    }
+
+    btn.disabled = false;
+    st.innerText = `¡${FOTOS_EXPEDIENTE.length} archivos clasificados y guardados! Revisa las etiquetas o traza linderos antes de cerrar.`;
+    renderGaleriaFotos();
+  }
+
+  function renderGaleriaFotos() {
+    const cont = document.getElementById('galeriaFotosContainer');
+    cont.innerHTML = '';
+    FOTOS_EXPEDIENTE.forEach((f, idx) => {
+      if (!f.mimetype.startsWith('image/')) return;
+      cont.innerHTML += `
+        <div class="foto-card">
+          <img src="data:${f.mimetype};base64,${f.base64}" />
+          ${f.requiere_poligono ? `<div style="margin-bottom:6px;"><span class="badge badge-warn">Sugerido: Trazar Polígono</span> <button class="warn" style="padding:3px 8px; font-size:0.75rem;" onclick="abrirEditorPoligono(${idx})">Trazar Linderos</button></div>` : `<div style="margin-bottom:6px;"><button class="sec" style="padding:3px 8px; font-size:0.75rem;" onclick="abrirEditorPoligono(${idx})">Trazar Linderos</button></div>`}
+          <label>Sección / Anexo</label>
+          <select onchange="FOTOS_EXPEDIENTE[${idx}].anexo=this.value">
+            <option ${f.anexo.includes('Anexo 1')?'selected':''}>Anexo 1: Ubicación y Entorno</option>
+            <option ${f.anexo.includes('Anexo 2')?'selected':''}>Anexo 2: Fachadas y Exteriores</option>
+            <option ${f.anexo.includes('Anexo 3')?'selected':''}>Anexo 3: Terreno y Calles de Acceso</option>
+            <option ${f.anexo.includes('Anexo 4')?'selected':''}>Anexo 4: Áreas Interiores y Acabados</option>
+            <option ${f.anexo.includes('Anexo 6')?'selected':''}>Anexo 6: Riesgos y Hallazgos</option>
+            <option ${f.anexo.includes('Notas')?'selected':''}>Notas / Croquis de Campo</option>
+          </select>
+          <label>Pie de Foto</label>
+          <input value="${f.etiqueta}" onchange="FOTOS_EXPEDIENTE[${idx}].etiqueta=this.value" />
+          <label style="display:flex; align-items:center; gap:6px; font-weight:normal;">
+            <input type="checkbox" ${f.incluir?'checked':''} onchange="FOTOS_EXPEDIENTE[${idx}].incluir=this.checked" style="width:auto; margin:0;" /> Incluir en reporte descargable
+          </label>
+        </div>
+      `;
+    });
+  }
+
+  // --- EDITOR DE POLÍGONO SOBRE FOTO ---
+  function abrirEditorPoligono(idx) {
+    POLY_EDIT_IDX = idx;
+    POLY_POINTS = [];
+    const f = FOTOS_EXPEDIENTE[idx];
+    document.getElementById('modalPoligono').classList.remove('hidden');
+    const canvas = document.getElementById('polyCanvas');
+    const ctx = canvas.getContext('2d');
+    POLY_IMG_OBJ = new Image();
+    POLY_IMG_OBJ.onload = () => {
+      canvas.width = POLY_IMG_OBJ.width;
+      canvas.height = POLY_IMG_OBJ.height;
+      ctx.drawImage(POLY_IMG_OBJ, 0, 0);
+    };
+    POLY_IMG_OBJ.src = `data:${f.mimetype};base64,${f.base64}`;
+
+    canvas.onclick = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      POLY_POINTS.push({ x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY });
+      redibujarPoligonoCanvas();
+    };
+  }
+
+  function redibujarPoligonoCanvas() {
+    const canvas = document.getElementById('polyCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(POLY_IMG_OBJ, 0, 0);
+    if (!POLY_POINTS.length) return;
+
+    const color = document.getElementById('polyColor').value;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(4, Math.round(canvas.width / 180));
+    ctx.setLineDash([16, 10]);
+    ctx.beginPath();
+    ctx.moveTo(POLY_POINTS[0].x, POLY_POINTS[0].y);
+    for (let i = 1; i < POLY_POINTS.length; i++) {
+      ctx.lineTo(POLY_POINTS[i].x, POLY_POINTS[i].y);
+    }
+    if (POLY_POINTS.length >= 3) ctx.closePath();
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+    ctx.fillStyle = color;
+    POLY_POINTS.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, ctx.lineWidth * 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function limpiarPuntosPoligono() {
+    POLY_POINTS = [];
+    redibujarPoligonoCanvas();
+  }
+
+  function cerrarModalPoligono() {
+    document.getElementById('modalPoligono').classList.add('hidden');
+  }
+
+  async function guardarPoligonoEnFoto() {
+    if (POLY_EDIT_IDX < 0) return;
+    const btn = document.getElementById('btnGuardarPoly');
+    btn.disabled = true;
+    const canvas = document.getElementById('polyCanvas');
+    const newB64 = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+    const f = FOTOS_EXPEDIENTE[POLY_EDIT_IDX];
+    f.base64 = newB64;
+    f.mimetype = 'image/jpeg';
+
+    const up = await apiCall({
+      action: 'upload_doc',
+      expediente_id: EXPEDIENTE_ACTUAL_ID,
+      filename: 'CAMPO_' + f.filename,
+      mimetype: 'image/jpeg',
+      base64: newB64
+    });
+    if (up.ok) f.driveUrl = up.directUrl;
+    btn.disabled = false;
+    cerrarModalPoligono();
+    renderGaleriaFotos();
+  }
+
+  async function iniciarFase2() {
+    const expId = document.getElementById('expFase2Select').value || EXPEDIENTE_ACTUAL_ID;
+    if (!expId) return alert('Selecciona el expediente en curso.');
+    const btn = document.getElementById('btnFase2');
+    const st = document.getElementById('statusFase2');
+    btn.disabled = true;
+
+    const expObj = EXPEDIENTES_CACHE.find(x => x.id === expId);
+    st.innerText = 'Analizando notas manuscritas, fotos y calculando edificaciones (Ross-Heidecke)...';
+    const fotosMeta = FOTOS_EXPEDIENTE.map(f => ({ anexo: f.anexo, etiqueta: f.etiqueta, incluir: f.incluir, driveUrl: f.driveUrl }));
+
+    const res = await apiCall({
+      action: 'procesar_fase2',
+      expediente_id: expId,
+      datos_fase1: expObj ? expObj.json : JSON.stringify(DATOS_ACTUALES),
+      fotos_clasificadas: fotosMeta
+    });
+
+    btn.disabled = false;
+    if (res.ok) {
+      st.innerText = '¡Cierre de campo completado! Ya puedes descargar tu avalúo completo.';
+      EXPEDIENTE_ACTUAL_ID = expId;
+      DATOS_ACTUALES = res.data;
+      llenarEditorVisual(expId, res.data);
+      cargarExpedientes();
+    } else {
+      st.innerText = 'Error: ' + res.error;
+    }
   }
 
   function descargarDocumentoWord() {
@@ -496,6 +797,22 @@
     const totalTerreno = (areaV2 * vu).toLocaleString('es-HN', { minimumFractionDigits: 2 });
     const linderosRows = (d.linderos || []).map(l => `<tr><td>${l.rumbo}</td><td>${l.medida_m} m</td><td>${l.colindante}</td></tr>`).join('');
     const mejorasRows = (d.mejoras_calculo || []).map(m => `<tr><td>${m.descripcion}</td><td>${m.area} ${m.unidad}</td><td>L. ${m.pu_lps}</td><td>L. ${m.vnr_lps}</td></tr>`).join('');
+
+    // Agrupar fotos incluidas por Anexo
+    let fotosHtml = '';
+    const incluidas = FOTOS_EXPEDIENTE.filter(f => f.incluir && f.mimetype.startsWith('image/'));
+    if (incluidas.length) {
+      fotosHtml += '<h3>Anexos Fotográficos</h3><table>';
+      for (let i = 0; i < incluidas.length; i += 2) {
+        const f1 = incluidas[i];
+        const f2 = incluidas[i+1];
+        fotosHtml += `<tr>
+          <td style="width:50%; text-align:center;"><img src="data:${f1.mimetype};base64,${f1.base64}" width="260"/><br><b>${f1.anexo}</b><br>${f1.etiqueta}</td>
+          <td style="width:50%; text-align:center;">${f2 ? `<img src="data:${f2.mimetype};base64,${f2.base64}" width="260"/><br><b>${f2.anexo}</b><br>${f2.etiqueta}` : ''}</td>
+        </tr>`;
+      }
+      fotosHtml += '</table>';
+    }
 
     const html = `
       <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
@@ -509,7 +826,12 @@
           <tr><th>Matrícula</th><td>${document.getElementById('ed_matricula').value}</td><th>Asiento / Dominio</th><td>${document.getElementById('ed_asiento').value} - ${document.getElementById('ed_dominio').value}</td></tr>
           <tr><th>Gravámenes</th><td>${document.getElementById('ed_gravamenes').value}</td><th>Clave Catastral</th><td>${document.getElementById('ed_catastro').value}</td></tr>
           <tr><th>Dirección Escritura</th><td colspan="3">${document.getElementById('ed_dir_esc').value}</td></tr>
-          <tr><th>Dirección Visita / GPS</th><td colspan="3">${document.getElementById('ed_dir_vis').value}</td></tr>
+          <tr><th>Dirección Visita</th><td>${document.getElementById('ed_dir_vis').value}</td><th>Coordenadas</th><td>${document.getElementById('ed_coords').value}</td></tr>
+        </table>
+        <h3>Equipamiento Urbano Cercano</h3>
+        <table>
+          <tr><th>Educativos</th><td>${document.getElementById('ed_edu').value}</td><th>Salud</th><td>${document.getElementById('ed_med').value}</td></tr>
+          <tr><th>Comerciales</th><td>${document.getElementById('ed_com').value}</td><th>Recreación</th><td>${document.getElementById('ed_rec').value}</td></tr>
         </table>
         <h3>Medidas y Colindancias</h3>
         <table><tr><th>Rumbo</th><th>Medida</th><th>Colindante</th></tr>${linderosRows}</table>
@@ -525,6 +847,7 @@
         </table>
         ${mejorasRows ? `<h3>Valoración de Edificaciones (VNR)</h3><table><tr><th>Descripción</th><th>Área</th><th>P.U.</th><th>VNR</th></tr>${mejorasRows}</table>` : ''}
         <p><b>Observaciones:</b> ${document.getElementById('ed_obs').value}</p>
+        ${fotosHtml}
       </body></html>`;
 
     const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
@@ -538,62 +861,70 @@
   function dibujarMachote(data) {
     const svg = document.getElementById('machoteSvg');
     const linderos = data.linderos || [];
-    const getL = (r) => linderos.find(x => String(x.rumbo).toLowerCase().includes(r)) || { medida_m: '?', colindante: 'Sin dato' };
+    const getL = (r) => linderos.find(x => String(x.rumbo).toLowerCase().includes(r)) || { medida_m: 10, colindante: 'Sin dato' };
     const n = getL('norte'), s = getL('sur'), e = getL('este'), o = getL('oeste');
 
+    const wTop = parseFloat(n.medida_m) || 10;
+    const wBot = parseFloat(s.medida_m) || wTop;
+    const hLeft = parseFloat(o.medida_m) || 10;
+    const hRight = parseFloat(e.medida_m) || hLeft;
+
+    const maxW = Math.max(wTop, wBot, 1);
+    const maxH = Math.max(hLeft, hRight, 1);
+    const scale = Math.min(220 / maxW, 175 / maxH);
+
+    const pxTop = wTop * scale;
+    const pxBot = wBot * scale;
+    const pxH = ((hLeft + hRight) / 2) * scale;
+
+    const cx = 230, cy = 158;
+    const y1 = cy - pxH / 2, y2 = cy + pxH / 2;
+    const x1Top = cx - pxTop / 2, x2Top = cx + pxTop / 2;
+    const x1Bot = cx - pxBot / 2, x2Bot = cx + pxBot / 2;
+
     svg.innerHTML = `
-      <rect x="110" y="65" width="180" height="130" fill="#F8FAFC" stroke="#0A1931" stroke-width="2.5" />
-      <polygon points="365,30 358,50 372,50" fill="#0A1931" />
-      <text x="365" y="24" text-anchor="middle" font-weight="bold" font-size="13">N</text>
-      <text x="200" y="42" text-anchor="middle" font-size="11" font-weight="bold">NORTE: ${n.medida_m} m</text>
-      <text x="200" y="56" text-anchor="middle" font-size="10" fill="#475569">${String(n.colindante).slice(0,35)}</text>
-      <text x="200" y="212" text-anchor="middle" font-size="11" font-weight="bold">SUR: ${s.medida_m} m</text>
-      <text x="200" y="226" text-anchor="middle" font-size="10" fill="#475569">${String(s.colindante).slice(0,35)}</text>
-      <text x="55" y="125" text-anchor="middle" font-size="11" font-weight="bold">OESTE: ${o.medida_m} m</text>
-      <text x="55" y="139" text-anchor="middle" font-size="9" fill="#475569">${String(o.colindante).slice(0,18)}</text>
-      <text x="345" y="125" text-anchor="middle" font-size="11" font-weight="bold">ESTE: ${e.medida_m} m</text>
-      <text x="345" y="139" text-anchor="middle" font-size="9" fill="#475569">${String(e.colindante).slice(0,18)}</text>
-      <text x="200" y="125" text-anchor="middle" font-size="12" font-weight="bold" fill="#1D4ED8">${data.area_m2} m² / ${data.area_v2} v²</text>
-      <text x="200" y="142" text-anchor="middle" font-size="10" fill="#64748B">Matrícula: ${data.matricula}</text>
+      <rect x="0" y="0" width="460" height="310" fill="#FFFFFF" />
+      <polygon points="${x1Top},${y1} ${x2Top},${y1} ${x2Bot},${y2} ${x1Bot},${y2}" fill="#F0FDF4" stroke="#DC2626" stroke-width="2.5" />
+      <circle cx="425" cy="35" r="18" fill="none" stroke="#0A1931" stroke-width="1.5" />
+      <polygon points="425,19 419,37 425,33 431,37" fill="#0A1931" />
+      <text x="425" y="50" text-anchor="middle" font-weight="bold" font-size="11" fill="#0A1931">N</text>
+      <text x="${cx}" y="${y1 - 18}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0A1931">${String(n.colindante).slice(0,38)}</text>
+      <text x="${cx}" y="${y1 - 5}" text-anchor="middle" font-size="11" font-weight="bold" fill="#B45309">${n.medida_m} m</text>
+      <text x="${cx}" y="${y2 + 14}" text-anchor="middle" font-size="11" font-weight="bold" fill="#B45309">${s.medida_m} m</text>
+      <text x="${cx}" y="${y2 + 28}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0A1931">${String(s.colindante).slice(0,38)}</text>
+      <text x="${Math.min(x1Top, x1Bot) - 10}" y="${cy - 4}" text-anchor="end" font-size="11" font-weight="bold" fill="#B45309">${o.medida_m} m</text>
+      <text x="${Math.min(x1Top, x1Bot) - 10}" y="${cy + 10}" text-anchor="end" font-size="10" fill="#0A1931">${String(o.colindante).slice(0,22)}</text>
+      <text x="${Math.max(x2Top, x2Bot) + 10}" y="${cy - 4}" text-anchor="start" font-size="11" font-weight="bold" fill="#B45309">${e.medida_m} m</text>
+      <text x="${Math.max(x2Top, x2Bot) + 10}" y="${cy + 10}" text-anchor="start" font-size="10" fill="#0A1931">${String(e.colindante).slice(0,22)}</text>
+      <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="11" font-weight="bold" fill="#1D4ED8">Área: ${data.area_m2 || 0} m²</text>
+      <text x="${cx}" y="${cy + 11}" text-anchor="middle" font-size="10" font-weight="bold" fill="#1E293B">(${data.area_v2 || 0} v²)</text>
     `;
+  }
+
+  function descargarCroquisPNG() {
+    const svg = document.getElementById('machoteSvg');
+    const serializer = new XMLSerializer();
+    const svgStr = serializer.serializeToString(svg);
+    const canvas = document.createElement('canvas');
+    canvas.width = 920; canvas.height = 620;
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+    img.onload = () => {
+      ctx.drawImage(img, 0, 0, 920, 620);
+      const a = document.createElement('a');
+      a.download = `Croquis_${EXPEDIENTE_ACTUAL_ID || 'Terreno'}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    };
+    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStr)));
   }
 
   function imprimirMachote() {
     const contenido = document.getElementById('machoteBox').innerHTML;
-    const win = window.open('', '', 'width=700,height=500');
-    win.document.write('<html><head><title>Machote de Campo</title></head><body style="font-family:sans-serif;text-align:center;"><h2>Machote de Levantamiento en Campo</h2>' + contenido + '<p style="margin-top:40px;color:#666;">Anotar medidas verificadas, retiros y croquis de construcción encima.</p></body></html>');
+    const win = window.open('', '', 'width=750,height=550');
+    win.document.write('<html><head><title>Machote de Campo</title></head><body style="font-family:sans-serif;text-align:center;"><h2>Plano de Forma, Medidas y Colindancias (Machote)</h2>' + contenido + '<p style="margin-top:30px;color:#666;">Anotar medidas verificadas en campo y huella de mejoras.</p></body></html>');
     win.document.close();
     win.print();
-  }
-
-  async function iniciarFase2() {
-    const expId = document.getElementById('expFase2Select').value;
-    const files = document.getElementById('filesFase2').files;
-    if (!expId || !files.length) return alert('Selecciona el expediente y sube tus fotos o pre-avalúo anotado.');
-    const btn = document.getElementById('btnFase2');
-    const st = document.getElementById('statusFase2');
-    btn.disabled = true;
-
-    await subirArchivosAExpediente(expId, files, st);
-
-    const expObj = EXPEDIENTES_CACHE.find(x => x.id === expId);
-    st.innerText = 'Analizando notas manuscritas, fotos y calculando edificaciones...';
-    const res = await apiCall({
-      action: 'procesar_fase2',
-      expediente_id: expId,
-      datos_fase1: expObj ? expObj.json : '{}'
-    });
-
-    btn.disabled = false;
-    if (res.ok) {
-      st.innerText = '¡Cierre de campo completado! Revisa la previsualización editable arriba.';
-      EXPEDIENTE_ACTUAL_ID = expId;
-      DATOS_ACTUALES = res.data;
-      llenarEditorVisual(expId, res.data);
-      cargarExpedientes();
-    } else {
-      st.innerText = 'Error: ' + res.error;
-    }
   }
 </script>
 </body>
