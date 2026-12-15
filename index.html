@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ValúaPro HN — Plataforma de Avalúos Inmobiliarios</title>
+  <style>
+    :root { --navy: #0A1931; --blue: #1D4ED8; --bg: #F8FAFC; --card: #FFFFFF; --border: #E2E8F0; --text: #1E293B; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header { background: #FFF; border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 1.2rem; color: var(--navy); letter-spacing: -0.3px; }
+    .container { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media(max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--navy); }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; margin-bottom: 12px; }
+    button { background: var(--blue); color: #FFF; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.sec { background: #E2E8F0; color: var(--navy); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th { background: #F1F5F9; color: var(--navy); }
+    .badge { padding: 4px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; background: #DBEAFE; color: #1E40AF; }
+    .hidden { display: none; }
+    #machoteBox { background: #FFF; border: 1px dashed #94A3B8; border-radius: 8px; padding: 12px; text-align: center; }
+    .loader { color: var(--blue); font-weight: 600; margin-top: 8px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>ValúaPro HN</h1>
+  <div id="userBar" class="hidden">
+    <span id="userEmailLabel" style="font-size:0.85rem; margin-right:12px; color:#475569;"></span>
+    <button class="sec" onclick="logout()">Salir</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- PANTALLA DE LOGIN OTP -->
+  <div id="loginView" class="card" style="max-width:420px; margin:60px auto;">
+    <h2 style="margin-top:0; color:var(--navy);">Acceso al Sistema</h2>
+    <div id="stepEmail">
+      <label>Correo autorizado</label>
+      <input type="email" id="loginEmail" placeholder="stevensbrocato@gmail.com" />
+      <button onclick="requestOtp()" id="btnReqOtp" style="width:100%;">Enviar código de acceso</button>
+    </div>
+    <div id="stepCode" class="hidden">
+      <label>Código de 4 dígitos enviado a tu correo</label>
+      <input type="text" id="loginCode" maxlength="4" placeholder="1234" />
+      <button onclick="verifyOtp()" id="btnVerOtp" style="width:100%;">Ingresar al panel</button>
+    </div>
+    <p id="loginMsg" class="loader"></p>
+  </div>
+
+  <!-- PANEL PRINCIPAL -->
+  <div id="appView" class="hidden">
+    <!-- FASE 1: GABINETE Y MACHOTE -->
+    <div class="card">
+      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">1. Fase Gabinete — Pre-Avalúo y Machote de Campo</h2>
+      <div class="grid-2">
+        <div>
+          <label>Entidad / Formato Bancario</label>
+          <select id="formatoSelect">
+            <option value="BAC Credomatic (Excel CASA BAC v4)">BAC Credomatic (Excel CASA BAC v4)</option>
+            <option value="CACEENP Ltda. (Word SA-FOR-01)">CACEENP Ltda. (Word SA-FOR-01)</option>
+            <option value="Avalúo Particular / Privado (Word)">Avalúo Particular / Privado (Word)</option>
+          </select>
+          <label>Nombre del Solicitante / Cliente (Opcional si aparece en documento)</label>
+          <input type="text" id="clienteInput" placeholder="Ej. Zucely Maribel Márquez Ramos" />
+          <label>Subir Escritura Pública y Folio Real SURE (PDF o Imágenes)</label>
+          <input type="file" id="filesFase1" multiple accept=".pdf,image/*" />
+          <button onclick="iniciarFase1()" id="btnFase1">Analizar Documentos y Dibujar Machote</button>
+          <div id="statusFase1" class="loader"></div>
+        </div>
+        <div>
+          <label>Machote Esquemático de Campo (Generado automáticamente)</label>
+          <div id="machoteBox">
+            <svg id="machoteSvg" width="100%" height="260" viewBox="0 0 400 260">
+              <text x="200" y="130" text-anchor="middle" fill="#94A3B8" font-size="13">Sube escritura/folio para dibujar el polígono</text>
+            </svg>
+          </div>
+          <div style="margin-top:8px; text-align:right;">
+            <button class="sec" onclick="imprimirMachote()">Imprimir Machote para Campo</button>
+          </div>
+        </div>
+      </div>
+      <div id="resultadoFase1" class="hidden" style="margin-top:16px; border-top:1px solid var(--border); padding-top:16px;">
+        <h3 style="margin-top:0; font-size:0.95rem; color:var(--navy);">Datos Legales y Registrales Extraídos</h3>
+        <textarea id="jsonFase1Editor" rows="9" style="font-family:monospace; font-size:0.85rem;"></textarea>
+      </div>
+    </div>
+
+    <!-- FASE 2: CIERRE DE CAMPO -->
+    <div class="card">
+      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">2. Fase Campo — Cierre con Notas a Mano, Fotos y Edificaciones</h2>
+      <div class="grid-2">
+        <div>
+          <label>Seleccionar Expediente en Curso</label>
+          <select id="expFase2Select"></select>
+          <label>Subir Pre-Avalúo rayado a mano, Croquis y Fotos de Inspección</label>
+          <input type="file" id="filesFase2" multiple accept=".pdf,image/*" />
+          <button onclick="iniciarFase2()" id="btnFase2">Procesar Inspección y Calcular Mejoras</button>
+          <div id="statusFase2" class="loader"></div>
+        </div>
+        <div>
+          <label>Resultado Técnico, Acabados y Cálculo Ross-Heidecke</label>
+          <textarea id="jsonFase2Editor" rows="10" style="font-family:monospace; font-size:0.85rem;" placeholder="Aquí aparecerán los acabados detectados, áreas verificadas y cálculo VRN/VNR..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORIAL DE EXPEDIENTES -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0; font-size:1.1rem; color:var(--navy);">Expedientes Registrados</h2>
+        <button class="sec" onclick="cargarExpedientes()" style="padding:6px 12px; font-size:0.85rem;">Actualizar lista</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Formato</th><th>Estado</th><th>Propietario</th><th>Matrícula</th><th>Carpeta Drive</th></tr>
+          </thead>
+          <tbody id="tablaExpedientes"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyf4TPQAXukHeNOlKpVkARSmCvCv4BUKq1eaN7Ccp-2vg-1L_iLektGSGOg6gmF3SDD/exec';
+  let USER_EMAIL = localStorage.getItem('vp_email') || '';
+  let SESSION_TOKEN = localStorage.getItem('vp_token') || '';
+  let EXPEDIENTES_CACHE = [];
+
+  window.onload = () => {
+    if (USER_EMAIL && SESSION_TOKEN) showApp();
+  };
+
+  async function apiCall(payload) {
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ email: USER_EMAIL, token: SESSION_TOKEN }, payload))
+    });
+    const data = await res.json();
+    if (data.auth_expired) logout();
+    return data;
+  }
+
+  async function requestOtp() {
+    const email = document.getElementById('loginEmail').value.trim();
+    if (!email) return;
+    document.getElementById('btnReqOtp').disabled = true;
+    document.getElementById('loginMsg').innerText = 'Enviando código de acceso...';
+    const res = await apiCall({ action: 'request_otp', email });
+    document.getElementById('btnReqOtp').disabled = false;
+    if (res.ok) {
+      USER_EMAIL = email;
+      document.getElementById('stepEmail').classList.add('hidden');
+      document.getElementById('stepCode').classList.remove('hidden');
+      document.getElementById('loginMsg').innerText = 'Revisa tu correo e ingresa el código de 4 dígitos.';
+    } else {
+      document.getElementById('loginMsg').innerText = res.error;
+    }
+  }
+
+  async function verifyOtp() {
+    const code = document.getElementById('loginCode').value.trim();
+    document.getElementById('btnVerOtp').disabled = true;
+    document.getElementById('loginMsg').innerText = 'Verificando código...';
+    const res = await apiCall({ action: 'verify_otp', email: USER_EMAIL, code });
+    document.getElementById('btnVerOtp').disabled = false;
+    if (res.ok) {
+      SESSION_TOKEN = res.token;
+      localStorage.setItem('vp_email', USER_EMAIL);
+      localStorage.setItem('vp_token', SESSION_TOKEN);
+      showApp();
+    } else {
+      document.getElementById('loginMsg').innerText = res.error;
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('vp_email');
+    localStorage.removeItem('vp_token');
+    location.reload();
+  }
+
+  function showApp() {
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    document.getElementById('userBar').classList.remove('hidden');
+    document.getElementById('userEmailLabel').innerText = USER_EMAIL;
+    cargarExpedientes();
+  }
+
+  async function cargarExpedientes() {
+    const res = await apiCall({ action: 'list_expedientes' });
+    if (!res.ok) return;
+    EXPEDIENTES_CACHE = res.rows;
+    const tbody = document.getElementById('tablaExpedientes');
+    const sel = document.getElementById('expFase2Select');
+    tbody.innerHTML = '';
+    sel.innerHTML = '';
+    res.rows.forEach(r => {
+      tbody.innerHTML += `<tr>
+        <td><b>${r.id}</b></td><td>${r.formato}</td><td><span class="badge">${r.estado}</span></td>
+        <td>${r.propietario || r.cliente}</td><td>${r.matricula}</td>
+        <td><a href="${r.folderUrl}" target="_blank">Abrir Drive</a></td>
+      </tr>`;
+      sel.innerHTML += `<option value="${r.id}">${r.id} — ${r.propietario || r.cliente} (${r.formato})</option>`;
+    });
+  }
+
+  function optimizeImage(file, maxDim = 1800) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve({ base64: c.toDataURL('image/jpeg', 0.85).split(',')[1], mimetype: 'image/jpeg' });
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = e => resolve({ base64: e.target.result.split(',')[1], mimetype: file.type || 'application/pdf' });
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function iniciarFase1() {
+    const files = document.getElementById('filesFase1').files;
+    if (!files.length) return alert('Adjunta al menos la escritura o el Folio Real.');
+    const btn = document.getElementById('btnFase1');
+    const st = document.getElementById('statusFase1');
+    btn.disabled = true;
+
+    const expId = 'AV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random()*900);
+    for (let i = 0; i < files.length; i++) {
+      st.innerText = `Subiendo documento ${i+1} de ${files.length} a Drive...`;
+      const isImg = files[i].type.startsWith('image/');
+      const prep = isImg ? await optimizeImage(files[i]) : await fileToBase64(files[i]);
+      await apiCall({ action: 'upload_doc', expediente_id: expId, filename: files[i].name, mimetype: prep.mimetype, base64: prep.base64 });
+    }
+
+    st.innerText = 'Analizando escritura y Folio Real con IA...';
+    const res = await apiCall({
+      action: 'procesar_fase1',
+      expediente_id: expId,
+      formato: document.getElementById('formatoSelect').value,
+      cliente: document.getElementById('clienteInput').value
+    });
+
+    btn.disabled = false;
+    if (res.ok) {
+      st.innerText = '¡Pre-Avalúo generado con éxito!';
+      document.getElementById('resultadoFase1').classList.remove('hidden');
+      document.getElementById('jsonFase1Editor').value = JSON.stringify(res.data, null, 2);
+      dibujarMachote(res.data);
+      cargarExpedientes();
+    } else {
+      st.innerText = 'Error: ' + res.error;
+    }
+  }
+
+  function dibujarMachote(data) {
+    const svg = document.getElementById('machoteSvg');
+    const linderos = data.linderos || [];
+    const getL = (r) => linderos.find(x => x.rumbo.toLowerCase().includes(r)) || { medida_m: '?', colindante: 'Sin dato' };
+    const n = getL('norte'), s = getL('sur'), e = getL('este'), o = getL('oeste');
+
+    svg.innerHTML = `
+      <rect x="110" y="65" width="180" height="130" fill="#F8FAFC" stroke="#0A1931" stroke-width="2.5" />
+      <polygon points="365,30 358,50 372,50" fill="#0A1931" />
+      <text x="365" y="24" text-anchor="middle" font-weight="bold" font-size="13">N</text>
+      <text x="200" y="42" text-anchor="middle" font-size="11" font-weight="bold">NORTE: ${n.medida_m} m</text>
+      <text x="200" y="56" text-anchor="middle" font-size="10" fill="#475569">${String(n.colindante).slice(0,35)}</text>
+      <text x="200" y="212" text-anchor="middle" font-size="11" font-weight="bold">SUR: ${s.medida_m} m</text>
+      <text x="200" y="226" text-anchor="middle" font-size="10" fill="#475569">${String(s.colindante).slice(0,35)}</text>
+      <text x="55" y="125" text-anchor="middle" font-size="11" font-weight="bold">OESTE: ${o.medida_m} m</text>
+      <text x="55" y="139" text-anchor="middle" font-size="9" fill="#475569">${String(o.colindante).slice(0,18)}</text>
+      <text x="345" y="125" text-anchor="middle" font-size="11" font-weight="bold">ESTE: ${e.medida_m} m</text>
+      <text x="345" y="139" text-anchor="middle" font-size="9" fill="#475569">${String(e.colindante).slice(0,18)}</text>
+      <text x="200" y="125" text-anchor="middle" font-size="12" font-weight="bold" fill="#1D4ED8">${data.area_m2} m² / ${data.area_v2} v²</text>
+      <text x="200" y="142" text-anchor="middle" font-size="10" fill="#64748B">Matrícula: ${data.matricula}</text>
+    `;
+  }
+
+  function imprimirMachote() {
+    const contenido = document.getElementById('machoteBox').innerHTML;
+    const win = window.open('', '', 'width=700,height=500');
+    win.document.write('<html><head><title>Machote de Campo</title></head><body style="font-family:sans-serif;text-align:center;"><h2>Machote de Levantamiento en Campo</h2>' + contenido + '<p style="margin-top:40px;color:#666;">Anotar medidas verificadas, retiros y croquis de construcción encima.</p></body></html>');
+    win.document.close();
+    win.print();
+  }
+
+  async function iniciarFase2() {
+    const expId = document.getElementById('expFase2Select').value;
+    const files = document.getElementById('filesFase2').files;
+    if (!expId || !files.length) return alert('Selecciona el expediente y sube tus fotos o pre-avalúo anotado.');
+    const btn = document.getElementById('btnFase2');
+    const st = document.getElementById('statusFase2');
+    btn.disabled = true;
+
+    for (let i = 0; i < files.length; i++) {
+      st.innerText = `Subiendo foto/anotación ${i+1} de ${files.length}...`;
+      const isImg = files[i].type.startsWith('image/');
+      const prep = isImg ? await optimizeImage(files[i]) : await fileToBase64(files[i]);
+      await apiCall({ action: 'upload_doc', expediente_id: expId, filename: 'CAMPO_' + files[i].name, mimetype: prep.mimetype, base64: prep.base64 });
+    }
+
+    const expObj = EXPEDIENTES_CACHE.find(x => x.id === expId);
+    st.innerText = 'Analizando notas manuscritas, fotos y calculando edificaciones...';
+    const res = await apiCall({
+      action: 'procesar_fase2',
+      expediente_id: expId,
+      datos_fase1: expObj ? expObj.json : '{}'
+    });
+
+    btn.disabled = false;
+    if (res.ok) {
+      st.innerText = '¡Cierre de campo completado!';
+      document.getElementById('jsonFase2Editor').value = JSON.stringify(res.data, null, 2);
+      cargarExpedientes();
+    } else {
+      st.innerText = 'Error: ' + res.error;
+    }
+  }
+</script>
+</body>
+</html>
