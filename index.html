@@ -5,33 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ValúaPro HN — Plataforma de Avalúos Inmobiliarios</title>
   <style>
-    :root { --navy: #0A1931; --blue: #1D4ED8; --bg: #F8FAFC; --card: #FFFFFF; --border: #E2E8F0; --text: #1E293B; }
+    :root { --navy: #0A1931; --blue: #1D4ED8; --bg: #F8FAFC; --card: #FFFFFF; --border: #CBD5E1; --text: #1E293B; }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
     header { background: #FFF; border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 1.2rem; color: var(--navy); letter-spacing: -0.3px; }
-    .container { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
+    header h1 { margin: 0; font-size: 1.2rem; color: var(--navy); }
+    .container { max-width: 1180px; margin: 24px auto; padding: 0 16px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    @media(max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--navy); }
-    input, select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; margin-bottom: 12px; }
-    button { background: var(--blue); color: #FFF; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media(max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--navy); }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem; margin-bottom: 10px; transition: background 0.2s; }
+    .faltante { background-color: #FEF9C3 !important; border-color: #EAB308 !important; }
+    button { background: var(--blue); color: #FFF; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.sec { background: #E2E8F0; color: var(--navy); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    button.ok { background: #15803D; color: #FFF; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 9px; border-bottom: 1px solid var(--border); }
     th { background: #F1F5F9; color: var(--navy); }
     .badge { padding: 4px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; background: #DBEAFE; color: #1E40AF; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     #machoteBox { background: #FFF; border: 1px dashed #94A3B8; border-radius: 8px; padding: 12px; text-align: center; }
     .loader { color: var(--blue); font-weight: 600; margin-top: 8px; font-size: 0.9rem; }
+    .preventana { background: #EFF6FF; border: 1px solid #93C5FD; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+    .sec-title { font-size: 0.95rem; font-weight: 700; color: var(--navy); border-bottom: 2px solid #E2E8F0; padding-bottom: 4px; margin: 16px 0 10px; }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>ValúaPro HN</h1>
+  <h1>ValúaPro HN — Sistema de Avalúos</h1>
   <div id="userBar" class="hidden">
     <span id="userEmailLabel" style="font-size:0.85rem; margin-right:12px; color:#475569;"></span>
     <button class="sec" onclick="logout()">Salir</button>
@@ -39,7 +44,7 @@
 </header>
 
 <div class="container">
-  <!-- PANTALLA DE LOGIN OTP -->
+  <!-- LOGIN OTP -->
   <div id="loginView" class="card" style="max-width:420px; margin:60px auto;">
     <h2 style="margin-top:0; color:var(--navy);">Acceso al Sistema</h2>
     <div id="stepEmail">
@@ -57,9 +62,9 @@
 
   <!-- PANEL PRINCIPAL -->
   <div id="appView" class="hidden">
-    <!-- FASE 1: GABINETE Y MACHOTE -->
+    <!-- FASE 1: GABINETE -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">1. Fase Gabinete — Pre-Avalúo y Machote de Campo</h2>
+      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">1. Fase Gabinete — Escritura, Consulta SURE y Machote</h2>
       <div class="grid-2">
         <div>
           <label>Entidad / Formato Bancario</label>
@@ -69,14 +74,33 @@
             <option value="Avalúo Particular / Privado (Word)">Avalúo Particular / Privado (Word)</option>
           </select>
           <label>Nombre del Solicitante / Cliente (Opcional si aparece en documento)</label>
-          <input type="text" id="clienteInput" placeholder="Ej. Zucely Maribel Márquez Ramos" />
-          <label>Subir Escritura Pública y Folio Real SURE (PDF o Imágenes)</label>
+          <input type="text" id="clienteInput" placeholder="Ej. Christian Josué Munguía Melgar" />
+          <label>Paso A: Subir Escritura Pública (para extraer Matrícula rápida) o Todo el Paquete Legal</label>
           <input type="file" id="filesFase1" multiple accept=".pdf,image/*" />
-          <button onclick="iniciarFase1()" id="btnFase1">Analizar Documentos y Dibujar Machote</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="sec" onclick="detectarMatriculasRapido()" id="btnMat">1. Ver Matrícula (Para SURE)</button>
+            <button onclick="iniciarFase1()" id="btnFase1">2. Generar Pre-Avalúo y Machote</button>
+          </div>
           <div id="statusFase1" class="loader"></div>
+
+          <!-- PREVENTANA DE MATRÍCULAS -->
+          <div id="boxPreventana" class="preventana hidden" style="margin-top:12px;">
+            <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Matrícula(s) Detectada(s) en Escritura:</div>
+            <div id="infoMatriculas" style="font-size:0.9rem; margin-bottom:8px;"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="sec" onclick="copiarMatricula()" style="padding:6px 12px; font-size:0.82rem;">Copiar Matrícula Principal</button>
+              <a href="https://surepub.sinap.hn/consultas/folioreal/" target="_blank" style="background:#0A1931; color:#FFF; text-decoration:none; padding:6px 12px; border-radius:6px; font-size:0.82rem; font-weight:600;">Abrir SURE / SINAP ↗</a>
+            </div>
+            <div style="margin-top:10px; border-top:1px solid #BFDBFE; padding-top:8px;">
+              <label>Anexar Capturas / PDF del Folio Real SURE al mismo expediente:</label>
+              <input type="file" id="filesSureExtra" multiple accept=".pdf,image/*" />
+              <button onclick="anexarSureYProcesar()" id="btnSureExtra" style="padding:7px 14px; font-size:0.85rem;">Subir SURE y Generar Pre-Avalúo Completo</button>
+            </div>
+          </div>
         </div>
+
         <div>
-          <label>Machote Esquemático de Campo (Generado automáticamente)</label>
+          <label>Machote Esquemático de Campo</label>
           <div id="machoteBox">
             <svg id="machoteSvg" width="100%" height="260" viewBox="0 0 400 260">
               <text x="200" y="130" text-anchor="middle" fill="#94A3B8" font-size="13">Sube escritura/folio para dibujar el polígono</text>
@@ -87,32 +111,80 @@
           </div>
         </div>
       </div>
-      <div id="resultadoFase1" class="hidden" style="margin-top:16px; border-top:1px solid var(--border); padding-top:16px;">
-        <h3 style="margin-top:0; font-size:0.95rem; color:var(--navy);">Datos Legales y Registrales Extraídos</h3>
-        <textarea id="jsonFase1Editor" rows="9" style="font-family:monospace; font-size:0.85rem;"></textarea>
+    </div>
+
+    <!-- PREVISUALIZACIÓN EDITABLE DEL AVALÚO (CUADROS AMARILLOS = PENDIENTE) -->
+    <div id="editorVisualCard" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--border); padding-bottom:12px;">
+        <div>
+          <h2 style="margin:0; font-size:1.1rem; color:var(--navy);">Previsualización Editable del Avalúo (<span id="lblExpActual"></span>)</h2>
+          <small style="color:#854D0E; background:#FEF9C3; padding:2px 6px; border-radius:4px;">Las casillas en amarillo indican información pendiente por confirmar o completar.</small>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="sec" onclick="guardarCambiosVisuales()">Guardar Cambios</button>
+          <button class="ok" onclick="descargarDocumentoWord()">Descargar Avalúo Editable (.doc)</button>
+        </div>
       </div>
+
+      <div class="sec-title">A. Datos Generales y Registrales</div>
+      <div class="grid-3">
+        <div><label>Solicitante / Cliente</label><input id="ed_cliente" oninput="marcarAmarillos()" /></div>
+        <div><label>Propietario Registral</label><input id="ed_propietario" oninput="marcarAmarillos()" /></div>
+        <div><label>Matrícula Definitiva</label><input id="ed_matricula" oninput="marcarAmarillos()" /></div>
+        <div><label>Asiento Vigente</label><input id="ed_asiento" oninput="marcarAmarillos()" /></div>
+        <div><label>Tipo de Dominio</label><input id="ed_dominio" oninput="marcarAmarillos()" /></div>
+        <div><label>Gravámenes Vigentes</label><input id="ed_gravamenes" oninput="marcarAmarillos()" /></div>
+        <div><label>Instrumento y Notario</label><input id="ed_notario" oninput="marcarAmarillos()" /></div>
+        <div><label>Clave Catastral</label><input id="ed_catastro" oninput="marcarAmarillos()" /></div>
+        <div><label>Municipio / Aldea</label><input id="ed_municipio" oninput="marcarAmarillos()" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Dirección según Escritura</label><input id="ed_dir_esc" oninput="marcarAmarillos()" /></div>
+        <div><label>Dirección de Visita y Coordenadas</label><input id="ed_dir_vis" oninput="marcarAmarillos()" /></div>
+      </div>
+
+      <div class="sec-title">B. Superficie y Valoración de Terreno</div>
+      <div class="grid-3">
+        <div><label>Área Escritura (m²)</label><input type="number" step="0.01" id="ed_area_m2" oninput="marcarAmarillos()" /></div>
+        <div><label>Área Escritura (v²)</label><input type="number" step="0.01" id="ed_area_v2" oninput="marcarAmarillos()" /></div>
+        <div><label>Valor Unitario Terreno (Lps / v²)</label><input type="number" step="0.01" id="ed_vu_v2" oninput="marcarAmarillos()" /></div>
+      </div>
+
+      <div class="sec-title">C. Características Constructivas y Ambientes</div>
+      <div class="grid-3">
+        <div><label>Pisos</label><input id="ed_piso" oninput="marcarAmarillos()" /></div>
+        <div><label>Paredes</label><input id="ed_paredes" oninput="marcarAmarillos()" /></div>
+        <div><label>Cielo Falso</label><input id="ed_cielo" oninput="marcarAmarillos()" /></div>
+        <div><label>Techo</label><input id="ed_techo" oninput="marcarAmarillos()" /></div>
+        <div><label>Puertas</label><input id="ed_puertas" oninput="marcarAmarillos()" /></div>
+        <div><label>Ventanas</label><input id="ed_ventanas" oninput="marcarAmarillos()" /></div>
+      </div>
+      <div><label>Distribución de Ambientes</label><textarea id="ed_ambientes" rows="2" oninput="marcarAmarillos()"></textarea></div>
+      <div><label>Observaciones Técnicas / Legales</label><textarea id="ed_obs" rows="2" oninput="marcarAmarillos()"></textarea></div>
     </div>
 
     <!-- FASE 2: CIERRE DE CAMPO -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">2. Fase Campo — Cierre con Notas a Mano, Fotos y Edificaciones</h2>
+      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">2. Fase Campo — Subir Notas Rayadas a Mano, Croquis y Fotos</h2>
       <div class="grid-2">
         <div>
           <label>Seleccionar Expediente en Curso</label>
-          <select id="expFase2Select"></select>
-          <label>Subir Pre-Avalúo rayado a mano, Croquis y Fotos de Inspección</label>
+          <select id="expFase2Select" onchange="cargarExpedienteEnEditor(this.value)"></select>
+          <label>Subir Pre-Avalúo rayado a mano, Croquis de Campo y Fotos de Inspección</label>
           <input type="file" id="filesFase2" multiple accept=".pdf,image/*" />
-          <button onclick="iniciarFase2()" id="btnFase2">Procesar Inspección y Calcular Mejoras</button>
+          <button onclick="iniciarFase2()" id="btnFase2">Procesar Inspección y Completar Avalúo</button>
           <div id="statusFase2" class="loader"></div>
         </div>
-        <div>
-          <label>Resultado Técnico, Acabados y Cálculo Ross-Heidecke</label>
-          <textarea id="jsonFase2Editor" rows="10" style="font-family:monospace; font-size:0.85rem;" placeholder="Aquí aparecerán los acabados detectados, áreas verificadas y cálculo VRN/VNR..."></textarea>
+        <div style="background:#F8FAFC; padding:14px; border-radius:8px; border:1px solid var(--border);">
+          <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Flujo de Cierre:</div>
+          <p style="font-size:0.88rem; margin:0 0 8px;">1. Selecciona el expediente arriba para cargar sus datos en la Previsualización Editable.</p>
+          <p style="font-size:0.88rem; margin:0 0 8px;">2. Adjunta las fotos de tu visita y tus hojas anotadas a mano.</p>
+          <p style="font-size:0.88rem; margin:0;">3. La IA rellenará automáticamente las casillas amarillas pendientes y calculará el VRN/VNR de las mejoras.</p>
         </div>
       </div>
     </div>
 
-    <!-- HISTORIAL DE EXPEDIENTES -->
+    <!-- HISTORIAL -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h2 style="margin:0; font-size:1.1rem; color:var(--navy);">Expedientes Registrados</h2>
@@ -121,7 +193,7 @@
       <div style="overflow-x:auto;">
         <table>
           <thead>
-            <tr><th>ID</th><th>Formato</th><th>Estado</th><th>Propietario</th><th>Matrícula</th><th>Carpeta Drive</th></tr>
+            <tr><th>ID</th><th>Formato</th><th>Estado</th><th>Propietario</th><th>Matrícula</th><th>Acciones</th></tr>
           </thead>
           <tbody id="tablaExpedientes"></tbody>
         </table>
@@ -135,10 +207,11 @@
   let USER_EMAIL = localStorage.getItem('vp_email') || '';
   let SESSION_TOKEN = localStorage.getItem('vp_token') || '';
   let EXPEDIENTES_CACHE = [];
+  let EXPEDIENTE_ACTUAL_ID = '';
+  let DATOS_ACTUALES = {};
+  let MATRICULA_COPIAR = '';
 
-  window.onload = () => {
-    if (USER_EMAIL && SESSION_TOKEN) showApp();
-  };
+  window.onload = () => { if (USER_EMAIL && SESSION_TOKEN) showApp(); };
 
   async function apiCall(payload) {
     const res = await fetch(APPS_SCRIPT_URL, {
@@ -162,7 +235,7 @@
       USER_EMAIL = email;
       document.getElementById('stepEmail').classList.add('hidden');
       document.getElementById('stepCode').classList.remove('hidden');
-      document.getElementById('loginMsg').innerText = 'Revisa tu correo e ingresa el código de 4 dígitos.';
+      document.getElementById('loginMsg').innerText = 'Revisa tu correo e ingresa el código.';
     } else {
       document.getElementById('loginMsg').innerText = res.error;
     }
@@ -171,7 +244,7 @@
   async function verifyOtp() {
     const code = document.getElementById('loginCode').value.trim();
     document.getElementById('btnVerOtp').disabled = true;
-    document.getElementById('loginMsg').innerText = 'Verificando código...';
+    document.getElementById('loginMsg').innerText = 'Verificando...';
     const res = await apiCall({ action: 'verify_otp', email: USER_EMAIL, code });
     document.getElementById('btnVerOtp').disabled = false;
     if (res.ok) {
@@ -205,12 +278,15 @@
     const tbody = document.getElementById('tablaExpedientes');
     const sel = document.getElementById('expFase2Select');
     tbody.innerHTML = '';
-    sel.innerHTML = '';
+    sel.innerHTML = '<option value="">-- Selecciona un expediente --</option>';
     res.rows.forEach(r => {
       tbody.innerHTML += `<tr>
         <td><b>${r.id}</b></td><td>${r.formato}</td><td><span class="badge">${r.estado}</span></td>
         <td>${r.propietario || r.cliente}</td><td>${r.matricula}</td>
-        <td><a href="${r.folderUrl}" target="_blank">Abrir Drive</a></td>
+        <td>
+          <button class="sec" style="padding:4px 8px; font-size:0.78rem;" onclick="cargarExpedienteEnEditor('${r.id}')">Editar / Ver</button>
+          <a href="${r.folderUrl}" target="_blank" style="margin-left:6px; font-size:0.82rem;">Drive</a>
+        </td>
       </tr>`;
       sel.innerHTML += `<option value="${r.id}">${r.id} — ${r.propietario || r.cliente} (${r.formato})</option>`;
     });
@@ -246,34 +322,89 @@
     });
   }
 
+  async function subirArchivosAExpediente(expId, fileList, statusEl) {
+    for (let i = 0; i < fileList.length; i++) {
+      statusEl.innerText = `Subiendo archivo ${i+1} de ${fileList.length} a Drive...`;
+      const isImg = fileList[i].type.startsWith('image/');
+      const prep = isImg ? await optimizeImage(fileList[i]) : await fileToBase64(fileList[i]);
+      await apiCall({ action: 'upload_doc', expediente_id: expId, filename: fileList[i].name, mimetype: prep.mimetype, base64: prep.base64 });
+    }
+  }
+
+  // PREVENTANA RÁPIDA DE MATRÍCULAS
+  async function detectarMatriculasRapido() {
+    const files = document.getElementById('filesFase1').files;
+    if (!files.length) return alert('Selecciona primero la escritura pública.');
+    const btn = document.getElementById('btnMat');
+    const st = document.getElementById('statusFase1');
+    btn.disabled = true;
+
+    EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random()*900);
+    await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st);
+
+    st.innerText = 'Extrayendo matrícula para consulta en SURE...';
+    const res = await apiCall({ action: 'extraer_matriculas', expediente_id: EXPEDIENTE_ACTUAL_ID });
+    btn.disabled = false;
+
+    if (res.ok) {
+      st.innerText = 'Matrícula detectada. Consúltala en el SURE y adjunta las capturas abajo.';
+      MATRICULA_COPIAR = res.data.matricula_principal || '';
+      document.getElementById('boxPreventana').classList.remove('hidden');
+      document.getElementById('infoMatriculas').innerHTML = `
+        <b>Matrícula Principal:</b> <span style="font-size:1.05rem; color:#1D4ED8; font-weight:700;">${res.data.matricula_principal || 'No detectada'}</span><br>
+        <b>Antecedentes / Matriz:</b> ${(res.data.matriculas_antecedentes || []).join(', ') || 'Ninguna'}<br>
+        <b>Clave Catastral:</b> ${res.data.clave_catastral || 'Pendiente'} | <b>Propietario:</b> ${res.data.propietario_actual || ''}
+      `;
+    } else {
+      st.innerText = 'Error: ' + res.error;
+    }
+  }
+
+  function copiarMatricula() {
+    if (!MATRICULA_COPIAR) return;
+    navigator.clipboard.writeText(MATRICULA_COPIAR);
+    alert('Matrícula copiada: ' + MATRICULA_COPIAR);
+  }
+
+  async function anexarSureYProcesar() {
+    const filesSure = document.getElementById('filesSureExtra').files;
+    const btn = document.getElementById('btnSureExtra');
+    const st = document.getElementById('statusFase1');
+    btn.disabled = true;
+    if (filesSure.length) {
+      await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, filesSure, st);
+    }
+    await ejecutarProcesamientoFase1(EXPEDIENTE_ACTUAL_ID, st);
+    btn.disabled = false;
+  }
+
   async function iniciarFase1() {
     const files = document.getElementById('filesFase1').files;
-    if (!files.length) return alert('Adjunta al menos la escritura o el Folio Real.');
+    if (!files.length && !EXPEDIENTE_ACTUAL_ID) return alert('Adjunta la escritura o el Folio Real.');
     const btn = document.getElementById('btnFase1');
     const st = document.getElementById('statusFase1');
     btn.disabled = true;
 
-    const expId = 'AV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random()*900);
-    for (let i = 0; i < files.length; i++) {
-      st.innerText = `Subiendo documento ${i+1} de ${files.length} a Drive...`;
-      const isImg = files[i].type.startsWith('image/');
-      const prep = isImg ? await optimizeImage(files[i]) : await fileToBase64(files[i]);
-      await apiCall({ action: 'upload_doc', expediente_id: expId, filename: files[i].name, mimetype: prep.mimetype, base64: prep.base64 });
+    if (!EXPEDIENTE_ACTUAL_ID) {
+      EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random()*900);
+      await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st);
     }
+    await ejecutarProcesamientoFase1(EXPEDIENTE_ACTUAL_ID, st);
+    btn.disabled = false;
+  }
 
-    st.innerText = 'Analizando escritura y Folio Real con IA...';
+  async function ejecutarProcesamientoFase1(expId, st) {
+    st.innerText = 'Analizando documentos legales y dibujando machote con IA...';
     const res = await apiCall({
       action: 'procesar_fase1',
       expediente_id: expId,
       formato: document.getElementById('formatoSelect').value,
       cliente: document.getElementById('clienteInput').value
     });
-
-    btn.disabled = false;
     if (res.ok) {
-      st.innerText = '¡Pre-Avalúo generado con éxito!';
-      document.getElementById('resultadoFase1').classList.remove('hidden');
-      document.getElementById('jsonFase1Editor').value = JSON.stringify(res.data, null, 2);
+      st.innerText = '¡Pre-Avalúo listo! Revisa los cuadros amarillos abajo.';
+      DATOS_ACTUALES = res.data;
+      llenarEditorVisual(expId, res.data);
       dibujarMachote(res.data);
       cargarExpedientes();
     } else {
@@ -281,10 +412,133 @@
     }
   }
 
+  function cargarExpedienteEnEditor(expId) {
+    if (!expId) return;
+    const exp = EXPEDIENTES_CACHE.find(x => x.id === expId);
+    if (!exp) return;
+    EXPEDIENTE_ACTUAL_ID = exp.id;
+    DATOS_ACTUALES = JSON.parse(exp.json || '{}');
+    llenarEditorVisual(exp.id, DATOS_ACTUALES);
+    dibujarMachote(DATOS_ACTUALES);
+  }
+
+  function llenarEditorVisual(expId, d) {
+    document.getElementById('editorVisualCard').classList.remove('hidden');
+    document.getElementById('lblExpActual').innerText = expId;
+    document.getElementById('ed_cliente').value = d.cliente || '';
+    document.getElementById('ed_propietario').value = d.propietario || '';
+    document.getElementById('ed_matricula').value = d.matricula || '';
+    document.getElementById('ed_asiento').value = d.asiento || '';
+    document.getElementById('ed_dominio').value = d.tipo_dominio || '';
+    document.getElementById('ed_gravamenes').value = d.gravamenes || '';
+    document.getElementById('ed_notario').value = (d.instrumento ? 'Inst. ' + d.instrumento + ' - ' : '') + (d.notario || '');
+    document.getElementById('ed_catastro').value = d.clave_catastral || '';
+    document.getElementById('ed_municipio').value = [d.municipio, d.aldea].filter(Boolean).join(', ');
+    document.getElementById('ed_dir_esc').value = d.direccion_escritura || '';
+    document.getElementById('ed_dir_vis').value = [d.direccion_visita, d.coordenadas].filter(Boolean).join(' | ');
+    document.getElementById('ed_area_m2').value = d.area_campo_m2 || d.area_m2 || '';
+    document.getElementById('ed_area_v2').value = d.area_campo_v2 || d.area_v2 || '';
+    document.getElementById('ed_vu_v2').value = d.valor_unitario_v2 || '';
+
+    const mat = d.materiales || {};
+    document.getElementById('ed_piso').value = mat.piso || '';
+    document.getElementById('ed_paredes').value = [mat.paredes_ext, mat.paredes_int].filter(Boolean).join(' / ');
+    document.getElementById('ed_cielo').value = mat.cielo_falso || '';
+    document.getElementById('ed_techo').value = mat.techo || '';
+    document.getElementById('ed_puertas').value = mat.puertas || '';
+    document.getElementById('ed_ventanas').value = mat.ventanas || '';
+    document.getElementById('ed_ambientes').value = d.ambientes || '';
+    document.getElementById('ed_obs').value = d.observaciones_finales || d.observaciones_legales || '';
+    marcarAmarillos();
+  }
+
+  function marcarAmarillos() {
+    const ids = ['ed_cliente','ed_propietario','ed_matricula','ed_asiento','ed_dominio','ed_gravamenes','ed_notario','ed_catastro','ed_municipio','ed_dir_esc','ed_dir_vis','ed_area_m2','ed_area_v2','ed_vu_v2','ed_piso','ed_paredes','ed_cielo','ed_techo','ed_puertas','ed_ventanas','ed_ambientes','ed_obs'];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el.value || el.value === '0') el.classList.add('faltante');
+      else el.classList.remove('faltante');
+    });
+  }
+
+  async function guardarCambiosVisuales() {
+    if (!EXPEDIENTE_ACTUAL_ID) return;
+    DATOS_ACTUALES.cliente = document.getElementById('ed_cliente').value;
+    DATOS_ACTUALES.propietario = document.getElementById('ed_propietario').value;
+    DATOS_ACTUALES.matricula = document.getElementById('ed_matricula').value;
+    DATOS_ACTUALES.asiento = document.getElementById('ed_asiento').value;
+    DATOS_ACTUALES.tipo_dominio = document.getElementById('ed_dominio').value;
+    DATOS_ACTUALES.gravamenes = document.getElementById('ed_gravamenes').value;
+    DATOS_ACTUALES.clave_catastral = document.getElementById('ed_catastro').value;
+    DATOS_ACTUALES.direccion_escritura = document.getElementById('ed_dir_esc').value;
+    DATOS_ACTUALES.direccion_visita = document.getElementById('ed_dir_vis').value;
+    DATOS_ACTUALES.area_m2 = parseFloat(document.getElementById('ed_area_m2').value) || 0;
+    DATOS_ACTUALES.area_v2 = parseFloat(document.getElementById('ed_area_v2').value) || 0;
+    DATOS_ACTUALES.valor_unitario_v2 = parseFloat(document.getElementById('ed_vu_v2').value) || 0;
+    DATOS_ACTUALES.ambientes = document.getElementById('ed_ambientes').value;
+    DATOS_ACTUALES.observaciones_finales = document.getElementById('ed_obs').value;
+    DATOS_ACTUALES.materiales = {
+      piso: document.getElementById('ed_piso').value,
+      paredes_ext: document.getElementById('ed_paredes').value,
+      cielo_falso: document.getElementById('ed_cielo').value,
+      techo: document.getElementById('ed_techo').value,
+      puertas: document.getElementById('ed_puertas').value,
+      ventanas: document.getElementById('ed_ventanas').value
+    };
+    const res = await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
+    if (res.ok) { alert('Cambios guardados en la base de datos.'); cargarExpedientes(); }
+  }
+
+  function descargarDocumentoWord() {
+    const d = DATOS_ACTUALES;
+    const areaV2 = parseFloat(document.getElementById('ed_area_v2').value) || 0;
+    const vu = parseFloat(document.getElementById('ed_vu_v2').value) || 0;
+    const totalTerreno = (areaV2 * vu).toLocaleString('es-HN', { minimumFractionDigits: 2 });
+    const linderosRows = (d.linderos || []).map(l => `<tr><td>${l.rumbo}</td><td>${l.medida_m} m</td><td>${l.colindante}</td></tr>`).join('');
+    const mejorasRows = (d.mejoras_calculo || []).map(m => `<tr><td>${m.descripcion}</td><td>${m.area} ${m.unidad}</td><td>L. ${m.pu_lps}</td><td>L. ${m.vnr_lps}</td></tr>`).join('');
+
+    const html = `
+      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      <head><meta charset='utf-8'><title>Avalúo ${EXPEDIENTE_ACTUAL_ID}</title>
+      <style>body{font-family:Arial,sans-serif;font-size:10.5pt;} table{width:100%;border-collapse:collapse;margin-bottom:12px;} th,td{border:1px solid #333;padding:6px;} th{background:#E2E8F0;}</style></head>
+      <body>
+        <h2 style="text-align:center;">INFORME DE AVALÚO INMOBILIARIO (${EXPEDIENTE_ACTUAL_ID})</h2>
+        <p><b>Elaborado por:</b> Ing. Carlos Alberto Murillo Zambrano | CICH #5279 | CNBS #REGRV-VA-66-2025</p>
+        <table>
+          <tr><th>Solicitante</th><td>${document.getElementById('ed_cliente').value}</td><th>Propietario</th><td>${document.getElementById('ed_propietario').value}</td></tr>
+          <tr><th>Matrícula</th><td>${document.getElementById('ed_matricula').value}</td><th>Asiento / Dominio</th><td>${document.getElementById('ed_asiento').value} - ${document.getElementById('ed_dominio').value}</td></tr>
+          <tr><th>Gravámenes</th><td>${document.getElementById('ed_gravamenes').value}</td><th>Clave Catastral</th><td>${document.getElementById('ed_catastro').value}</td></tr>
+          <tr><th>Dirección Escritura</th><td colspan="3">${document.getElementById('ed_dir_esc').value}</td></tr>
+          <tr><th>Dirección Visita / GPS</th><td colspan="3">${document.getElementById('ed_dir_vis').value}</td></tr>
+        </table>
+        <h3>Medidas y Colindancias</h3>
+        <table><tr><th>Rumbo</th><th>Medida</th><th>Colindante</th></tr>${linderosRows}</table>
+        <h3>Valoración del Terreno</h3>
+        <table><tr><th>Área (m²)</th><th>Área (v²)</th><th>Valor Unitario</th><th>Total Terreno</th></tr>
+        <tr><td>${document.getElementById('ed_area_m2').value}</td><td>${areaV2}</td><td>L. ${vu}</td><td><b>L. ${totalTerreno}</b></td></tr></table>
+        <h3>Características Constructivas y Ambientes</h3>
+        <table>
+          <tr><th>Pisos</th><td>${document.getElementById('ed_piso').value}</td><th>Paredes</th><td>${document.getElementById('ed_paredes').value}</td></tr>
+          <tr><th>Cielo Falso</th><td>${document.getElementById('ed_cielo').value}</td><th>Techo</th><td>${document.getElementById('ed_techo').value}</td></tr>
+          <tr><th>Puertas</th><td>${document.getElementById('ed_puertas').value}</td><th>Ventanas</th><td>${document.getElementById('ed_ventanas').value}</td></tr>
+          <tr><th>Ambientes</th><td colspan="3">${document.getElementById('ed_ambientes').value}</td></tr>
+        </table>
+        ${mejorasRows ? `<h3>Valoración de Edificaciones (VNR)</h3><table><tr><th>Descripción</th><th>Área</th><th>P.U.</th><th>VNR</th></tr>${mejorasRows}</table>` : ''}
+        <p><b>Observaciones:</b> ${document.getElementById('ed_obs').value}</p>
+      </body></html>`;
+
+    const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Avaluo_${EXPEDIENTE_ACTUAL_ID}.doc`;
+    a.click();
+  }
+
   function dibujarMachote(data) {
     const svg = document.getElementById('machoteSvg');
     const linderos = data.linderos || [];
-    const getL = (r) => linderos.find(x => x.rumbo.toLowerCase().includes(r)) || { medida_m: '?', colindante: 'Sin dato' };
+    const getL = (r) => linderos.find(x => String(x.rumbo).toLowerCase().includes(r)) || { medida_m: '?', colindante: 'Sin dato' };
     const n = getL('norte'), s = getL('sur'), e = getL('este'), o = getL('oeste');
 
     svg.innerHTML = `
@@ -320,12 +574,7 @@
     const st = document.getElementById('statusFase2');
     btn.disabled = true;
 
-    for (let i = 0; i < files.length; i++) {
-      st.innerText = `Subiendo foto/anotación ${i+1} de ${files.length}...`;
-      const isImg = files[i].type.startsWith('image/');
-      const prep = isImg ? await optimizeImage(files[i]) : await fileToBase64(files[i]);
-      await apiCall({ action: 'upload_doc', expediente_id: expId, filename: 'CAMPO_' + files[i].name, mimetype: prep.mimetype, base64: prep.base64 });
-    }
+    await subirArchivosAExpediente(expId, files, st);
 
     const expObj = EXPEDIENTES_CACHE.find(x => x.id === expId);
     st.innerText = 'Analizando notas manuscritas, fotos y calculando edificaciones...';
@@ -337,8 +586,10 @@
 
     btn.disabled = false;
     if (res.ok) {
-      st.innerText = '¡Cierre de campo completado!';
-      document.getElementById('jsonFase2Editor').value = JSON.stringify(res.data, null, 2);
+      st.innerText = '¡Cierre de campo completado! Revisa la previsualización editable arriba.';
+      EXPEDIENTE_ACTUAL_ID = expId;
+      DATOS_ACTUALES = res.data;
+      llenarEditorVisual(expId, res.data);
       cargarExpedientes();
     } else {
       st.innerText = 'Error: ' + res.error;
