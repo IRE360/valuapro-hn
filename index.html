@@ -3,54 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ValúaPro HN — Plataforma de Avalúos Inmobiliarios</title>
+  <title>ValúaPro HN — Plataforma de Valuación Inmobiliaria</title>
   <style>
-    :root { --navy: #0A1931; --blue: #1D4ED8; --bg: #F8FAFC; --card: #FFFFFF; --border: #CBD5E1; --text: #1E293B; }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    :root {
+      --navy: #0B192C;
+      --navy-light: #1E3E62;
+      --gold: #C59B27;
+      --blue: #1D4ED8;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --border: #CBD5E1;
+      --text: #1E293B;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
-    header { background: #FFF; border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 1.2rem; color: var(--navy); }
-    .container { max-width: 1220px; margin: 24px auto; padding: 0 16px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .grid-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-top: 14px; }
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #FFF;
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(11, 25, 44, 0.15);
+      border-bottom: 3px solid var(--gold);
+    }
+    header h1 { margin: 0; font-size: 1.3rem; letter-spacing: 0.3px; }
+    header small { color: #CBD5E1; font-size: 0.82rem; }
+    .container { max-width: 1240px; margin: 26px auto; padding: 0 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      transition: box-shadow 0.2s;
+    }
+    .card:hover { box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
     @media(max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--navy); }
-    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; margin-bottom: 8px; transition: background 0.2s; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; color: var(--navy); }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      background: #FFF;
+      transition: all 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
     .faltante { background-color: #FEF9C3 !important; border-color: #EAB308 !important; }
-    button { background: var(--blue); color: #FFF; border: none; padding: 9px 15px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
+    button {
+      background: var(--blue);
+      color: #FFF;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 7px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: transform 0.1s, opacity 0.2s, background 0.2s;
+    }
+    button:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.sec { background: #E2E8F0; color: var(--navy); }
     button.ok { background: #15803D; color: #FFF; }
+    button.gold { background: var(--gold); color: #FFF; }
     button.warn { background: #D97706; color: #FFF; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
-    th { background: #F1F5F9; color: var(--navy); }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #E2E8F0; }
+    th { background: #F8FAFC; color: var(--navy); font-weight: 700; }
     .badge { padding: 4px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; background: #DBEAFE; color: #1E40AF; }
     .badge-warn { background: #FEF3C7; color: #92400E; }
     .hidden { display: none !important; }
-    #machoteBox { background: #FFF; border: 1px dashed #94A3B8; border-radius: 8px; padding: 12px; text-align: center; }
+    #machoteBox { background: #FFF; border: 1px dashed #94A3B8; border-radius: 10px; padding: 14px; text-align: center; }
     .loader { color: var(--blue); font-weight: 600; margin-top: 8px; font-size: 0.9rem; }
     .preventana { background: #EFF6FF; border: 1px solid #93C5FD; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
-    .sec-title { font-size: 0.95rem; font-weight: 700; color: var(--navy); border-bottom: 2px solid #E2E8F0; padding-bottom: 4px; margin: 16px 0 10px; }
-    .foto-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: #F8FAFC; }
-    .foto-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 6px; border: 1px solid #CBD5E1; margin-bottom: 8px; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(10,25,49,0.75); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
-    .modal-box { background: #FFF; border-radius: 10px; max-width: 860px; width: 100%; padding: 18px; max-height: 92vh; overflow-y: auto; }
-    #polyCanvas { max-width: 100%; border: 2px solid var(--navy); cursor: crosshair; display: block; margin: 0 auto; }
+    .sec-title { font-size: 0.96rem; font-weight: 700; color: var(--navy); border-bottom: 2px solid #E2E8F0; padding-bottom: 5px; margin: 18px 0 12px; }
+    .foto-card { border: 1px solid #CBD5E1; border-radius: 10px; padding: 12px; background: #FFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .foto-card img { width: 100%; height: 165px; object-fit: contain; background: #0F172A; border-radius: 6px; margin-bottom: 8px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(11,25,44,0.82); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+    .modal-box { background: #FFF; border-radius: 12px; max-width: 920px; width: 100%; padding: 20px; max-height: 94vh; overflow-y: auto; }
+    #polyCanvas { max-width: 100%; border: 2px solid var(--navy); cursor: crosshair; display: block; margin: 0 auto; border-radius: 6px; }
+    .step-pill { display: inline-block; background: var(--navy); color: #FFF; font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; margin-right: 6px; vertical-align: middle; }
   </style>
 </head>
 <body>
 
 <header>
   <div>
-    <h1>ValúaPro HN — Sistema Inteligente de Avalúos</h1>
-    <small style="color:#475569;">Perito Responsable: <b>Ing. Carlos Alberto Murillo Zambrano</b> | CICH #5279 | CNBS #REGRV-VA-66-2025</small>
+    <h1>ValúaPro HN — Sistema Profesional de Avalúos</h1>
+    <small>Perito Valuador Responsable: <b>Ing. Carlos Alberto Murillo Zambrano</b> | CICH #5279 | CNBS #REGRV-VA-66-2025</small>
   </div>
   <div id="userBar" class="hidden">
-    <span id="userEmailLabel" style="font-size:0.85rem; margin-right:12px; color:#475569;"></span>
-    <button class="sec" onclick="logout()">Salir</button>
+    <span id="userEmailLabel" style="font-size:0.85rem; margin-right:12px; color:#E2E8F0;"></span>
+    <button class="sec" onclick="logout()">Cerrar Sesión</button>
   </div>
 </header>
 
@@ -59,9 +114,9 @@
   <div id="loginView" class="card" style="max-width:420px; margin:60px auto;">
     <h2 style="margin-top:0; color:var(--navy);">Acceso al Sistema</h2>
     <div id="stepEmail">
-      <label>Correo autorizado</label>
-      <input type="email" id="loginEmail" placeholder="stevensbrocato@gmail.com" />
-      <button onclick="requestOtp()" id="btnReqOtp" style="width:100%;">Enviar código de acceso</button>
+      <label>Correo electrónico autorizado</label>
+      <input type="email" id="loginEmail" placeholder="usuario@dominio.com" />
+      <button onclick="requestOtp()" id="btnReqOtp" style="width:100%;">Enviar código de verificación</button>
     </div>
     <div id="stepCode" class="hidden">
       <label>Código de 4 dígitos enviado a tu correo</label>
@@ -75,39 +130,39 @@
   <div id="appView" class="hidden">
     <!-- FASE 1: GABINETE -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">1. Fase Gabinete — Escritura, SURE, Geolocalización Real y Croquis</h2>
+      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">FASE 1</span>Estudio Legal, Registral, Geolocalización y Croquis</h2>
       <div class="grid-2">
         <div>
-          <label>Entidad / Formato Bancario</label>
+          <label>Entidad / Plantilla Oficial de Destino</label>
           <select id="formatoSelect">
-            <option value="BAC Credomatic (Excel CASA BAC v4)">BAC Credomatic (Excel CASA BAC v4)</option>
-            <option value="CACEENP Ltda. (Word SA-FOR-01)">CACEENP Ltda. (Word SA-FOR-01)</option>
-            <option value="Avalúo Particular / Privado (Word)">Avalúo Particular / Privado (Word)</option>
+            <option value="BAC Credomatic (Excel CASA BAC v4)">BAC Credomatic (Plantilla Oficial Excel .xlsx)</option>
+            <option value="CACEENP Ltda. (Word SA-FOR-01)">Cooperativa CACEENP (Plantilla Oficial Word .docx)</option>
+            <option value="Avalúo Particular / Privado (Word)">Avalúo Particular / Privado (Plantilla Word .docx)</option>
           </select>
-          <label>Nombre del Solicitante / Cliente (Opcional si aparece en documento)</label>
-          <input type="text" id="clienteInput" placeholder="Ej. Christian Josué Munguía Melgar" />
-          <label>Link de Google Maps o Coordenadas (Se cruza con búsqueda geográfica real)</label>
-          <input type="text" id="coordsLinkInput" placeholder="Ej. 15°51'21.70&quot;N 87°56'41.38&quot;O o https://maps.app.goo.gl/..." />
-          <label>Subir Escritura, Capturas SINAP/SURE y Capturas Google Earth/Maps</label>
+          <label>Nombre del Solicitante / Cliente (Opcional si consta en escritura)</label>
+          <input type="text" id="clienteInput" placeholder="Nombre completo del solicitante" />
+          <label>Enlace de Google Maps o Coordenadas Geográficas</label>
+          <input type="text" id="coordsLinkInput" placeholder="Ej. 15°51'21.70&quot;N 87°56'41.38&quot;O o enlace de Google Maps" />
+          <label>Documentación Base (Escritura Pública, Capturas SURE/SINAP, Google Earth/Maps)</label>
           <input type="file" id="filesFase1" multiple accept=".pdf,image/*" />
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="sec" onclick="detectarMatriculasRapido()" id="btnMat">1. Ver Matrícula (Para SURE)</button>
-            <button onclick="iniciarFase1()" id="btnFase1">2. Analizar Todo y Dibujar Croquis</button>
+            <button class="sec" onclick="detectarMatriculasRapido()" id="btnMat">1. Consultar Matrícula (SURE)</button>
+            <button onclick="iniciarFase1()" id="btnFase1">2. Procesar Documentos y Croquis</button>
           </div>
           <div id="statusFase1" class="loader"></div>
 
           <!-- PREVENTANA DE MATRÍCULAS -->
           <div id="boxPreventana" class="preventana hidden" style="margin-top:12px;">
-            <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Matrícula(s) Detectada(s) en Escritura:</div>
+            <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Matrícula(s) Detectada(s):</div>
             <div id="infoMatriculas" style="font-size:0.9rem; margin-bottom:8px;"></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="sec" onclick="copiarMatricula()" style="padding:6px 12px; font-size:0.82rem;">Copiar Matrícula Principal</button>
-              <a href="https://surepub.sinap.hn/consultas/folioreal/" target="_blank" style="background:#0A1931; color:#FFF; text-decoration:none; padding:6px 12px; border-radius:6px; font-size:0.82rem; font-weight:600;">Abrir SURE / SINAP ↗</a>
+              <a href="https://surepub.sinap.hn/consultas/folioreal/" target="_blank" style="background:var(--navy); color:#FFF; text-decoration:none; padding:6px 12px; border-radius:6px; font-size:0.82rem; font-weight:600;">Abrir Consulta SURE ↗</a>
             </div>
             <div style="margin-top:10px; border-top:1px solid #BFDBFE; padding-top:8px;">
-              <label>Anexar Capturas / PDF del Folio Real SURE y Maps al mismo expediente:</label>
+              <label>Anexar Capturas / PDF del Folio Real SURE y Mapas:</label>
               <input type="file" id="filesSureExtra" multiple accept=".pdf,image/*" />
-              <button onclick="anexarSureYProcesar()" id="btnSureExtra" style="padding:7px 14px; font-size:0.85rem;">Subir y Generar Pre-Avalúo Completo</button>
+              <button onclick="anexarSureYProcesar()" id="btnSureExtra" style="padding:7px 14px; font-size:0.85rem;">Subir y Generar Pre-Avalúo</button>
             </div>
           </div>
         </div>
@@ -116,12 +171,12 @@
           <label>Croquis Esquemático de Forma, Medidas y Colindancias</label>
           <div id="machoteBox">
             <svg id="machoteSvg" width="100%" height="310" viewBox="0 0 460 310" xmlns="http://www.w3.org/2000/svg">
-              <text x="230" y="155" text-anchor="middle" fill="#94A3B8" font-size="13">Sube escritura/folio para generar el croquis a escala</text>
+              <text x="230" y="155" text-anchor="middle" fill="#94A3B8" font-size="13">Carga la documentación legal para generar el croquis proporcional</text>
             </svg>
           </div>
           <div style="margin-top:8px; display:flex; gap:8px; justify-content:flex-end;">
             <button class="sec" onclick="descargarCroquisPNG()">Descargar Croquis (PNG)</button>
-            <button class="sec" onclick="imprimirMachote()">Imprimir Machote</button>
+            <button class="sec" onclick="imprimirMachote()">Imprimir / PDF Machote</button>
           </div>
         </div>
       </div>
@@ -129,24 +184,25 @@
 
     <!-- PREVISUALIZACIÓN EDITABLE DEL AVALÚO -->
     <div id="editorVisualCard" class="card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--border); padding-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #E2E8F0; padding-bottom:12px;">
         <div>
-          <h2 style="margin:0; font-size:1.1rem; color:var(--navy);">Previsualización Editable del Avalúo (<span id="lblExpActual"></span>)</h2>
-          <small style="color:#854D0E; background:#FEF9C3; padding:2px 6px; border-radius:4px;">Las casillas en amarillo son los campos que quedan libres/pendientes para que el Ing. Carlos Murillo los complete o revise.</small>
+          <h2 style="margin:0; font-size:1.12rem; color:var(--navy);">Ficha Técnica Editable (<span id="lblExpActual"></span>)</h2>
+          <small style="color:#854D0E; background:#FEF9C3; padding:2px 8px; border-radius:4px;">Las casillas resaltadas en amarillo requieren confirmación o ingreso del perito valuador.</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="sec" onclick="guardarCambiosVisuales()">Guardar Cambios</button>
-          <button class="ok" onclick="descargarDocumentoWord()">Descargar Avalúo Editable (.doc)</button>
+          <button class="ok" onclick="exportarPlantillaOficial()" id="btnExportarOficial">Exportar Informe Oficial (Plantilla Drive)</button>
         </div>
       </div>
+      <div id="exportStatusBox" class="loader"></div>
 
-      <div class="sec-title">A. Datos Generales y Registrales (Cruce Escritura + SURE)</div>
+      <div class="sec-title">A. Información General y Registral (Cruce Escritura + SURE)</div>
       <div class="grid-3">
         <div><label>Solicitante / Cliente</label><input id="ed_cliente" oninput="marcarAmarillos()" /></div>
         <div><label>Propietario Registral</label><input id="ed_propietario" oninput="marcarAmarillos()" /></div>
         <div><label>Matrícula Definitiva</label><input id="ed_matricula" oninput="marcarAmarillos()" /></div>
         <div><label>Asiento Vigente (SURE)</label><input id="ed_asiento" oninput="marcarAmarillos()" /></div>
-        <div><label>Tipo de Dominio (Pleno / Útil)</label><input id="ed_dominio" oninput="marcarAmarillos()" /></div>
+        <div><label>Régimen de Dominio (Pleno / Útil)</label><input id="ed_dominio" oninput="marcarAmarillos()" /></div>
         <div><label>Gravámenes Vigentes</label><input id="ed_gravamenes" oninput="marcarAmarillos()" /></div>
         <div><label>Instrumento y Notario</label><input id="ed_notario" oninput="marcarAmarillos()" /></div>
         <div><label>Clave Catastral</label><input id="ed_catastro" oninput="marcarAmarillos()" /></div>
@@ -154,27 +210,34 @@
       </div>
       <div class="grid-3">
         <div><label>Dirección según Escritura</label><input id="ed_dir_esc" oninput="marcarAmarillos()" /></div>
-        <div><label>Dirección según Visita / Google Earth</label><input id="ed_dir_vis" oninput="marcarAmarillos()" /></div>
+        <div><label>Dirección según Visita / Referencia</label><input id="ed_dir_vis" oninput="marcarAmarillos()" /></div>
         <div><label>Coordenadas Geográficas</label><input id="ed_coords" oninput="marcarAmarillos()" /></div>
       </div>
 
-      <div class="sec-title">B. Equipamiento Urbano y Lugares Cercanos (Geolocalización Real)</div>
+      <div class="sec-title">B. Equipamiento Urbano y Servicios Cercanos</div>
       <div class="grid-2">
-        <div><label>Centros Educativos Cercanos</label><input id="ed_edu" oninput="marcarAmarillos()" /></div>
+        <div><label>Centros Educativos</label><input id="ed_edu" oninput="marcarAmarillos()" /></div>
         <div><label>Establecimientos de Salud</label><input id="ed_med" oninput="marcarAmarillos()" /></div>
         <div><label>Centros Comerciales / Comercios</label><input id="ed_com" oninput="marcarAmarillos()" /></div>
-        <div><label>Centros de Recreación / Playas / Parques</label><input id="ed_rec" oninput="marcarAmarillos()" /></div>
+        <div><label>Áreas Recreativas / Playas / Parques</label><input id="ed_rec" oninput="marcarAmarillos()" /></div>
       </div>
 
-      <div class="sec-title">C. Superficie, Medidas y Colindancias</div>
+      <div class="sec-title">C. Superficie, Medidas y Valoración del Terreno</div>
       <div class="grid-3">
-        <div><label>Área Escritura (m²)</label><input type="number" step="0.01" id="ed_area_m2" oninput="marcarAmarillos()" /></div>
-        <div><label>Área Escritura (v²)</label><input type="number" step="0.01" id="ed_area_v2" oninput="marcarAmarillos()" /></div>
-        <div><label>Valor Unitario Terreno (Lps / v²) — Para revisión de Carlos</label><input type="number" step="0.01" id="ed_vu_v2" placeholder="Pendiente perito principal" oninput="marcarAmarillos()" /></div>
+        <div><label>Área Total (m²)</label><input type="number" step="0.01" id="ed_area_m2" oninput="marcarAmarillos()" /></div>
+        <div><label>Área Total (v²)</label><input type="number" step="0.01" id="ed_area_v2" oninput="marcarAmarillos()" /></div>
+        <div>
+          <label>Valor Unitario Terreno (Lps / v²)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" step="0.01" id="ed_vu_v2" placeholder="Pendiente" oninput="marcarAmarillos()" style="margin-bottom:0;" />
+            <button class="gold" type="button" onclick="sugerirValorV2()" id="btnSugerirV2" style="white-space:nowrap; padding:8px 10px; font-size:0.8rem;">Sugerir Lps/v²</button>
+          </div>
+          <small id="lblSugerenciaV2" style="color:#1E40AF; display:block; margin-top:4px;"></small>
+        </div>
       </div>
       <div id="tablaLinderosContainer" style="margin-bottom:12px;"></div>
 
-      <div class="sec-title">D. Características Constructivas y Ambientes</div>
+      <div class="sec-title">D. Características Constructivas y Distribución</div>
       <div class="grid-3">
         <div><label>Pisos</label><input id="ed_piso" oninput="marcarAmarillos()" /></div>
         <div><label>Paredes</label><input id="ed_paredes" oninput="marcarAmarillos()" /></div>
@@ -187,45 +250,45 @@
       <div><label>Observaciones Técnicas / Legales</label><textarea id="ed_obs" rows="2" oninput="marcarAmarillos()"></textarea></div>
     </div>
 
-    <!-- FASE 2: GESTOR INTELIGENTE DE FOTOS (HASTA 50+ FOTOS) Y CIERRE DE CAMPO -->
+    <!-- FASE 2: GESTOR INTELIGENTE DE FOTOS Y CIERRE DE CAMPO -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);">2. Fase Campo — Gestor Inteligente de Fotos y Notas para Cierre</h2>
+      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">FASE 2</span>Gestor Fotográfico, Trazado de Linderos y Cierre de Inspección</h2>
       <div class="grid-2">
         <div>
-          <label>Seleccionar Expediente en Curso</label>
+          <label>Expediente Activo</label>
           <select id="expFase2Select" onchange="cargarExpedienteEnEditor(this.value)"></select>
-          <label>Subir Todas las Fotos de Inspección, Dron, Calles y Notas a Mano</label>
+          <label>Cargar Fotografías de Inspección, Tomas Aéreas y Notas de Campo</label>
           <input type="file" id="filesFase2" multiple accept=".pdf,image/*" />
-          <label>Notas / Parámetros del Perito (Opcional: áreas medidas, PU o instrucciones de Carlos)</label>
-          <textarea id="notasCalculosInput" rows="2" placeholder="Ej. Casa principal 145 m2 a L.14,500/m2, edad 5 años, estado bueno... (o dejar vacío para que Carlos lo llene en el Word)"></textarea>
+          <label>Notas de Campo / Parámetros de Construcción (Opcional)</label>
+          <textarea id="notasCalculosInput" rows="2" placeholder="Ej. Área construida 140 m², edad 5 años, estado bueno..."></textarea>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button onclick="clasificarYSubirFotos()" id="btnClasificarFotos">1. Clasificar y Subir Fotos por Lotes</button>
-            <button class="ok" onclick="iniciarFase2()" id="btnFase2">2. Procesar Campo y Preparar Reporte</button>
+            <button onclick="clasificarYSubirFotos()" id="btnClasificarFotos">1. Clasificar y Subir Fotos Nuevas</button>
+            <button class="sec" onclick="recuperarFotosDrive()" id="btnRecFotos">Recuperar Fotos de Drive</button>
+            <button class="ok" onclick="iniciarFase2()" id="btnFase2">2. Procesar Inspección</button>
           </div>
           <div id="statusFase2" class="loader"></div>
         </div>
-        <div style="background:#F8FAFC; padding:14px; border-radius:8px; border:1px solid var(--border);">
-          <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Flujo de Trabajo en Equipo (Stevens + Carlos):</div>
-          <p style="font-size:0.86rem; margin:0 0 6px;">• <b>1. Avance listo para revisión:</b> Todo lo legal, registral, mapa, croquis y fotos clasificadas sale firmado con las credenciales del <b>Ing. Carlos Alberto Murillo Zambrano</b>.</p>
-          <p style="font-size:0.86rem; margin:0 0 6px;">• <b>2. Campos de cálculo limpios:</b> Si aún no tienes los valores unitarios o áreas de construcción, el Word descargable deja una tabla limpia y resaltada en amarillo para que Carlos solo ponga los números finales.</p>
-          <p style="font-size:0.86rem; margin:0;">• <b>3. Polígono en fotos:</b> Usa el botón <b>Trazar Linderos</b> para marcar las esquinas del predio en amarillo/rojo antes de descargar.</p>
+        <div style="background:#F8FAFC; padding:14px; border-radius:8px; border:1px solid #E2E8F0;">
+          <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Herramientas del Módulo Fotográfico:</div>
+          <p style="font-size:0.86rem; margin:0 0 6px;">• <b>Anti-duplicados automático:</b> Si vuelves a seleccionar una carpeta completa para añadir fotos nuevas, las imágenes ya cargadas en el expediente se omiten automáticamente.</p>
+          <p style="font-size:0.86rem; margin:0 0 6px;">• <b>Trazado de Polígono o Línea de Frente:</b> Haz clic en <b>Trazar Linderos / Línea</b> en cualquier fotografía aérea, fachada o calle para marcar límites en amarillo y arrastrar los vértices con el mouse.</p>
+          <p style="font-size:0.86rem; margin:0;">• <b>Exportación Directa:</b> Al finalizar, presiona <b>Exportar Informe Oficial (Plantilla Drive)</b> para descargar el Excel (.xlsx) o Word (.docx) institucional.</p>
         </div>
       </div>
 
-      <!-- GALERÍA DE FOTOS CLASIFICADAS -->
       <div id="galeriaFotosContainer" class="grid-fotos"></div>
     </div>
 
     <!-- HISTORIAL -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h2 style="margin:0; font-size:1.1rem; color:var(--navy);">Expedientes Registrados</h2>
-        <button class="sec" onclick="cargarExpedientes()" style="padding:6px 12px; font-size:0.85rem;">Actualizar lista</button>
+        <h2 style="margin:0; font-size:1.12rem; color:var(--navy);">Expedientes Registrados</h2>
+        <button class="sec" onclick="cargarExpedientes()" style="padding:6px 12px; font-size:0.85rem;">Actualizar Lista</button>
       </div>
       <div style="overflow-x:auto;">
         <table>
           <thead>
-            <tr><th>ID</th><th>Formato</th><th>Estado</th><th>Propietario</th><th>Matrícula</th><th>Acciones</th></tr>
+            <tr><th>ID Expediente</th><th>Plantilla</th><th>Estado</th><th>Propietario</th><th>Matrícula</th><th>Acciones</th></tr>
           </thead>
           <tbody id="tablaExpedientes"></tbody>
         </table>
@@ -234,21 +297,36 @@
   </div>
 </div>
 
-<!-- MODAL EDITOR DE POLÍGONO SOBRE FOTO -->
+<!-- MODAL EDITOR INTERACTIVO DE POLÍGONO Y LÍNEA SOBRE FOTO -->
 <div id="modalPoligono" class="modal-bg hidden">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="margin:0; color:var(--navy);">Trazar Linderos del Terreno sobre Fotografía</h3>
+      <h3 style="margin:0; color:var(--navy);">Editor de Linderos y Líneas de Frente sobre Fotografía</h3>
       <button class="sec" onclick="cerrarModalPoligono()">Cerrar</button>
     </div>
-    <p style="font-size:0.86rem; margin:0 0 10px; color:#475569;">Haz clic sobre las esquinas del predio en la foto para trazar la línea discontinua. Luego presiona <b>Guardar Foto Rayada</b>.</p>
-    <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-      <select id="polyColor" style="width:auto; margin:0;">
-        <option value="#FACC15">Amarillo (Estándar CACEENP/BAC)</option>
-        <option value="#EF4444">Rojo (Resaltado)</option>
-      </select>
-      <button class="sec" onclick="limpiarPuntosPoligono()">Limpiar Puntos</button>
-      <button class="ok" onclick="guardarPoligonoEnFoto()" id="btnGuardarPoly">Guardar Foto Rayada en Expediente</button>
+    <p style="font-size:0.85rem; margin:0 0 10px; color:#475569;">Haz clic para colocar puntos. Puedes <b>arrastrar cualquier vértice con el mouse</b> en todo momento para ajustarlo con precisión.</p>
+    <div style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; align-items:center; background:#F8FAFC; padding:10px; border-radius:8px; border:1px solid #CBD5E1;">
+      <div>
+        <label style="margin:0 0 2px;">Modo de Trazo</label>
+        <select id="polyMode" onchange="redibujarPoligonoCanvas()" style="width:auto; margin:0; padding:6px;">
+          <option value="closed">Polígono Cerrado (Dron / Aérea)</option>
+          <option value="open">Línea Abierta (Fachada / Calle)</option>
+        </select>
+      </div>
+      <div>
+        <label style="margin:0 0 2px;">Color</label>
+        <select id="polyColor" onchange="redibujarPoligonoCanvas()" style="width:auto; margin:0; padding:6px;">
+          <option value="#FACC15">Amarillo Estándar</option>
+          <option value="#EF4444">Rojo Resaltado</option>
+        </select>
+      </div>
+      <div>
+        <label style="margin:0 0 2px;">Grosor Línea: <span id="lblGrosor">5</span>px</label>
+        <input type="range" id="polyWidth" min="2" max="14" value="5" oninput="document.getElementById('lblGrosor').innerText=this.value; redibujarPoligonoCanvas();" style="width:120px; margin:0;" />
+      </div>
+      <button class="sec" onclick="deshacerUltimoPunto()">Deshacer Punto</button>
+      <button class="sec" onclick="limpiarPuntosPoligono()">Limpiar Todo</button>
+      <button class="ok" onclick="guardarPoligonoEnFoto()" id="btnGuardarPoly">Guardar Trazo en Foto</button>
     </div>
     <canvas id="polyCanvas"></canvas>
   </div>
@@ -266,6 +344,7 @@
   let POLY_EDIT_IDX = -1;
   let POLY_POINTS = [];
   let POLY_IMG_OBJ = null;
+  let DRAG_POINT_IDX = -1;
 
   window.onload = () => { if (USER_EMAIL && SESSION_TOKEN) showApp(); };
 
@@ -284,7 +363,7 @@
     const email = document.getElementById('loginEmail').value.trim();
     if (!email) return;
     document.getElementById('btnReqOtp').disabled = true;
-    document.getElementById('loginMsg').innerText = 'Enviando código de acceso...';
+    document.getElementById('loginMsg').innerText = 'Enviando código de verificación...';
     const res = await apiCall({ action: 'request_otp', email });
     document.getElementById('btnReqOtp').disabled = false;
     if (res.ok) {
@@ -300,7 +379,7 @@
   async function verifyOtp() {
     const code = document.getElementById('loginCode').value.trim();
     document.getElementById('btnVerOtp').disabled = true;
-    document.getElementById('loginMsg').innerText = 'Verificando...';
+    document.getElementById('loginMsg').innerText = 'Verificando credenciales...';
     const res = await apiCall({ action: 'verify_otp', email: USER_EMAIL, code });
     document.getElementById('btnVerOtp').disabled = false;
     if (res.ok) {
@@ -340,8 +419,8 @@
         <td><b>${r.id}</b></td><td>${r.formato}</td><td><span class="badge">${r.estado}</span></td>
         <td>${r.propietario || r.cliente}</td><td>${r.matricula}</td>
         <td>
-          <button class="sec" style="padding:4px 8px; font-size:0.78rem;" onclick="cargarExpedienteEnEditor('${r.id}')">Editar / Ver</button>
-          <a href="${r.folderUrl}" target="_blank" style="margin-left:6px; font-size:0.82rem;">Drive</a>
+          <button class="sec" style="padding:4px 9px; font-size:0.78rem;" onclick="cargarExpedienteEnEditor('${r.id}')">Abrir / Editar</button>
+          <a href="${r.folderUrl}" target="_blank" style="margin-left:8px; font-size:0.82rem; color:var(--blue); font-weight:600;">Carpeta Drive</a>
         </td>
       </tr>`;
       sel.innerHTML += `<option value="${r.id}">${r.id} — ${r.propietario || r.cliente} (${r.formato})</option>`;
@@ -362,7 +441,7 @@
           const c = document.createElement('canvas');
           c.width = w; c.height = h;
           c.getContext('2d').drawImage(img, 0, 0, w, h);
-          resolve({ base64: c.toDataURL('image/jpeg', 0.80).split(',')[1], mimetype: 'image/jpeg' });
+          resolve({ base64: c.toDataURL('image/jpeg', 0.82).split(',')[1], mimetype: 'image/jpeg' });
         };
         img.src = ev.target.result;
       };
@@ -447,7 +526,7 @@
   }
 
   async function ejecutarProcesamientoFase1(expId, st) {
-    st.innerText = 'Analizando escritura, SURE y geolocalizando entorno real con IA...';
+    st.innerText = 'Analizando escritura, SURE y geolocalizando entorno con IA...';
     const res = await apiCall({
       action: 'procesar_fase1',
       expediente_id: expId,
@@ -456,7 +535,7 @@
       coords_link: document.getElementById('coordsLinkInput').value
     });
     if (res.ok) {
-      st.innerText = '¡Pre-Avalúo, Geolocalización y Croquis generados! Revisa los datos abajo.';
+      st.innerText = '¡Pre-Avalúo y Croquis generados! Revisa la ficha técnica abajo.';
       DATOS_ACTUALES = res.data;
       llenarEditorVisual(expId, res.data);
       dibujarMachote(res.data);
@@ -466,15 +545,31 @@
     }
   }
 
-  function cargarExpedienteEnEditor(expId) {
+  async function cargarExpedienteEnEditor(expId) {
     if (!expId) return;
     const exp = EXPEDIENTES_CACHE.find(x => x.id === expId);
     if (!exp) return;
     EXPEDIENTE_ACTUAL_ID = exp.id;
     document.getElementById('expFase2Select').value = exp.id;
+    if (exp.formato) document.getElementById('formatoSelect').value = exp.formato;
     DATOS_ACTUALES = JSON.parse(exp.json || '{}');
     llenarEditorVisual(exp.id, DATOS_ACTUALES);
     dibujarMachote(DATOS_ACTUALES);
+    await recuperarFotosDrive();
+  }
+
+  async function recuperarFotosDrive() {
+    if (!EXPEDIENTE_ACTUAL_ID) return;
+    const st = document.getElementById('statusFase2');
+    st.innerText = 'Buscando fotografías guardadas en Drive para ' + EXPEDIENTE_ACTUAL_ID + '...';
+    const res = await apiCall({ action: 'list_fotos_drive', expediente_id: EXPEDIENTE_ACTUAL_ID });
+    if (res.ok && res.fotos && res.fotos.length > 0) {
+      FOTOS_EXPEDIENTE = res.fotos.map((f, i) => Object.assign({ index: i }, f));
+      renderGaleriaFotos();
+      st.innerText = `Se recuperaron ${FOTOS_EXPEDIENTE.length} fotografías guardadas desde Drive.`;
+    } else {
+      st.innerText = 'No hay fotografías previas guardadas en Drive para este expediente.';
+    }
   }
 
   function llenarEditorVisual(expId, d) {
@@ -536,8 +631,31 @@
     });
   }
 
-  async function guardarCambiosVisuales() {
-    if (!EXPEDIENTE_ACTUAL_ID) return;
+  async function sugerirValorV2() {
+    const btn = document.getElementById('btnSugerirV2');
+    const lbl = document.getElementById('lblSugerenciaV2');
+    btn.disabled = true;
+    lbl.innerText = 'Consultando comparables e historial...';
+    const res = await apiCall({
+      action: 'sugerir_valor_v2',
+      municipio: document.getElementById('ed_municipio').value,
+      ubicacion: document.getElementById('ed_dir_vis').value || document.getElementById('ed_dir_esc').value,
+      dominio: document.getElementById('ed_dominio').value,
+      coordenadas: document.getElementById('ed_coords').value
+    });
+    btn.disabled = false;
+    if (res.ok && res.data) {
+      if (res.data.valor_sugerido_v2 > 0) {
+        document.getElementById('ed_vu_v2').value = res.data.valor_sugerido_v2;
+        marcarAmarillos();
+      }
+      lbl.innerText = `Rango ref.: L.${res.data.rango_min || '?'} - L.${res.data.rango_max || '?'}/v². ${res.data.justificacion || ''}`;
+    } else {
+      lbl.innerText = 'No se pudo estimar rango.';
+    }
+  }
+
+  function sincronizarObjetoDatos() {
     DATOS_ACTUALES.cliente = document.getElementById('ed_cliente').value;
     DATOS_ACTUALES.propietario = document.getElementById('ed_propietario').value;
     DATOS_ACTUALES.matricula = document.getElementById('ed_matricula').value;
@@ -567,12 +685,56 @@
       puertas: document.getElementById('ed_puertas').value,
       ventanas: document.getElementById('ed_ventanas').value
     };
-    dibujarMachote(DATOS_ACTUALES);
-    const res = await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
-    if (res.ok) { alert('Cambios guardados en la base de datos.'); cargarExpedientes(); }
+    DATOS_ACTUALES.fotos_clasificadas = FOTOS_EXPEDIENTE.map(f => ({
+      filename: f.filename,
+      anexo: f.anexo,
+      etiqueta: f.etiqueta,
+      requiere_poligono: f.requiere_poligono,
+      incluir: f.incluir,
+      driveUrl: f.driveUrl
+    }));
   }
 
-  // --- GESTOR INTELIGENTE DE FOTOS POR LOTES ---
+  async function guardarCambiosVisuales() {
+    if (!EXPEDIENTE_ACTUAL_ID) return;
+    sincronizarObjetoDatos();
+    dibujarMachote(DATOS_ACTUALES);
+    const res = await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
+    if (res.ok) {
+      alert('Cambios guardados correctamente.');
+      cargarExpedientes();
+    }
+  }
+
+  // --- EXPORTAR DESDE PLANTILLA OFICIAL EN DRIVE (.xlsx o .docx) ---
+  async function exportarPlantillaOficial() {
+    if (!EXPEDIENTE_ACTUAL_ID) return alert('Abre o crea primero un expediente.');
+    const btn = document.getElementById('btnExportarOficial');
+    const st = document.getElementById('exportStatusBox');
+    btn.disabled = true;
+    sincronizarObjetoDatos();
+
+    st.innerText = 'Generando archivo oficial desde plantilla de Google Drive...';
+    await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
+
+    const res = await apiCall({
+      action: 'generar_reporte_oficial',
+      expediente_id: EXPEDIENTE_ACTUAL_ID,
+      formato: document.getElementById('formatoSelect').value,
+      data: DATOS_ACTUALES,
+      fotos: DATOS_ACTUALES.fotos_clasificadas
+    });
+
+    btn.disabled = false;
+    if (res.ok) {
+      st.innerHTML = `¡Informe generado! <a href="${res.downloadUrl}" target="_blank" style="color:#15803D; font-weight:700; text-decoration:underline;">Descargar ${res.filename}</a> | <a href="${res.viewUrl}" target="_blank">Abrir en Google Drive</a>`;
+      window.open(res.downloadUrl, '_blank');
+    } else {
+      st.innerText = 'Error al generar plantilla: ' + res.error;
+    }
+  }
+
+  // --- GESTOR INTELIGENTE DE FOTOS CON ANTI-DUPLICADOS ---
   async function clasificarYSubirFotos() {
     const expId = document.getElementById('expFase2Select').value || EXPEDIENTE_ACTUAL_ID;
     const files = document.getElementById('filesFase2').files;
@@ -583,28 +745,42 @@
     const btn = document.getElementById('btnClasificarFotos');
     const st = document.getElementById('statusFase2');
     btn.disabled = true;
-    FOTOS_EXPEDIENTE = [];
+
+    // Filtrar duplicados por nombre contra las fotos ya cargadas en FOTOS_EXPEDIENTE
+    const existentesNames = new Set(FOTOS_EXPEDIENTE.map(x => x.filename));
+    const nuevas = [];
+    let omitidas = 0;
 
     for (let i = 0; i < files.length; i++) {
-      st.innerText = `Optimizando imagen ${i+1} de ${files.length}...`;
+      if (existentesNames.has(files[i].name)) {
+        omitidas++;
+        continue;
+      }
+      st.innerText = `Optimizando imagen nueva ${nuevas.length + 1}...`;
       const isImg = files[i].type.startsWith('image/');
-      const prep = isImg ? await optimizeImage(files[i], 1200) : await fileToBase64(files[i]);
-      const exifHint = `Modificada: ${new Date(files[i].lastModified).toLocaleString()}`;
-      FOTOS_EXPEDIENTE.push({
-        index: i,
+      const prep = isImg ? await optimizeImage(files[i], 1300) : await fileToBase64(files[i]);
+      const exifHint = `Fecha captura: ${new Date(files[i].lastModified).toLocaleString()}`;
+      nuevas.push({
+        index: FOTOS_EXPEDIENTE.length + nuevas.length,
         filename: files[i].name,
         base64: prep.base64,
         mimetype: prep.mimetype,
         exifHint: exifHint,
         anexo: 'Anexo 4: Áreas Interiores y Acabados',
-        etiqueta: files[i].name,
+        etiqueta: 'Vista interior del inmueble',
         requiere_poligono: false,
         incluir: isImg,
         driveUrl: ''
       });
     }
 
-    const soloImgs = FOTOS_EXPEDIENTE.filter(f => f.mimetype.startsWith('image/'));
+    if (!nuevas.length) {
+      btn.disabled = false;
+      st.innerText = `Las ${omitidas} fotos seleccionadas ya estaban guardadas en el expediente (0 duplicados subidos).`;
+      return;
+    }
+
+    const soloImgs = nuevas.filter(f => f.mimetype.startsWith('image/'));
     const batchSize = 6;
     const contexto = `${document.getElementById('ed_dir_vis').value} | Coords: ${document.getElementById('ed_coords').value}`;
 
@@ -630,9 +806,9 @@
       }
     }
 
-    for (let i = 0; i < FOTOS_EXPEDIENTE.length; i++) {
-      st.innerText = `Guardando en Drive archivo ${i+1} de ${FOTOS_EXPEDIENTE.length}...`;
-      const f = FOTOS_EXPEDIENTE[i];
+    for (let i = 0; i < nuevas.length; i++) {
+      st.innerText = `Guardando en Drive archivo ${i+1} de ${nuevas.length}...`;
+      const f = nuevas[i];
       const up = await apiCall({
         action: 'upload_doc',
         expediente_id: expId,
@@ -641,11 +817,13 @@
         base64: f.base64
       });
       if (up.ok) f.driveUrl = up.directUrl;
+      FOTOS_EXPEDIENTE.push(f);
     }
 
     btn.disabled = false;
-    st.innerText = `¡${FOTOS_EXPEDIENTE.length} archivos clasificados y guardados! Revisa las etiquetas o traza linderos antes de cerrar.`;
+    st.innerText = `¡${nuevas.length} archivos nuevos clasificados y guardados! (${omitidas} duplicados omitidos).`;
     renderGaleriaFotos();
+    await guardarCambiosVisuales();
   }
 
   function renderGaleriaFotos() {
@@ -656,7 +834,10 @@
       cont.innerHTML += `
         <div class="foto-card">
           <img src="data:${f.mimetype};base64,${f.base64}" />
-          ${f.requiere_poligono ? `<div style="margin-bottom:6px;"><span class="badge badge-warn">Sugerido: Trazar Polígono</span> <button class="warn" style="padding:3px 8px; font-size:0.75rem;" onclick="abrirEditorPoligono(${idx})">Trazar Linderos</button></div>` : `<div style="margin-bottom:6px;"><button class="sec" style="padding:3px 8px; font-size:0.75rem;" onclick="abrirEditorPoligono(${idx})">Trazar Linderos</button></div>`}
+          <div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+            ${f.requiere_poligono ? '<span class="badge badge-warn">Sugerido: Linderos</span>' : '<span class="badge">Vista</span>'}
+            <button class="warn" style="padding:4px 9px; font-size:0.76rem;" onclick="abrirEditorPoligono(${idx})">Trazar Linderos / Línea</button>
+          </div>
           <label>Sección / Anexo</label>
           <select onchange="FOTOS_EXPEDIENTE[${idx}].anexo=this.value">
             <option ${f.anexo.includes('Anexo 1')?'selected':''}>Anexo 1: Ubicación y Entorno</option>
@@ -668,17 +849,19 @@
           </select>
           <label>Pie de Foto</label>
           <input value="${f.etiqueta}" onchange="FOTOS_EXPEDIENTE[${idx}].etiqueta=this.value" />
-          <label style="display:flex; align-items:center; gap:6px; font-weight:normal;">
-            <input type="checkbox" ${f.incluir?'checked':''} onchange="FOTOS_EXPEDIENTE[${idx}].incluir=this.checked" style="width:auto; margin:0;" /> Incluir en reporte descargable
+          <label style="display:flex; align-items:center; gap:6px; font-weight:normal; margin-top:4px;">
+            <input type="checkbox" ${f.incluir?'checked':''} onchange="FOTOS_EXPEDIENTE[${idx}].incluir=this.checked" style="width:auto; margin:0;" /> Incluir en reporte oficial
           </label>
         </div>
       `;
     });
   }
 
+  // --- EDITOR INTERACTIVO DE POLÍGONO Y LÍNEA CON ARRASTRE DE VÉRTICES ---
   function abrirEditorPoligono(idx) {
     POLY_EDIT_IDX = idx;
     POLY_POINTS = [];
+    DRAG_POINT_IDX = -1;
     const f = FOTOS_EXPEDIENTE[idx];
     document.getElementById('modalPoligono').classList.remove('hidden');
     const canvas = document.getElementById('polyCanvas');
@@ -691,12 +874,40 @@
     };
     POLY_IMG_OBJ.src = `data:${f.mimetype};base64,${f.base64}`;
 
-    canvas.onclick = (e) => {
+    const getCoords = (e) => {
       const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const scaleY = canvas.height / rect.height;
-      POLY_POINTS.push({ x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY });
+      return {
+        x: (e.clientX - rect.left) * (canvas.width / rect.width),
+        y: (e.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    };
+
+    canvas.onmousedown = (e) => {
+      const pos = getCoords(e);
+      const hitRadius = Math.max(14, canvas.width / 65);
+      // Verificar si tocó un vértice existente para arrastrarlo
+      for (let i = 0; i < POLY_POINTS.length; i++) {
+        const dx = POLY_POINTS[i].x - pos.x;
+        const dy = POLY_POINTS[i].y - pos.y;
+        if (Math.hypot(dx, dy) <= hitRadius) {
+          DRAG_POINT_IDX = i;
+          return;
+        }
+      }
+      // Si no tocó vértice, agregar nuevo punto
+      POLY_POINTS.push(pos);
+      DRAG_POINT_IDX = POLY_POINTS.length - 1;
       redibujarPoligonoCanvas();
+    };
+
+    canvas.onmousemove = (e) => {
+      if (DRAG_POINT_IDX < 0) return;
+      POLY_POINTS[DRAG_POINT_IDX] = getCoords(e);
+      redibujarPoligonoCanvas();
+    };
+
+    canvas.onmouseup = () => {
+      DRAG_POINT_IDX = -1;
     };
   }
 
@@ -708,24 +919,39 @@
     if (!POLY_POINTS.length) return;
 
     const color = document.getElementById('polyColor').value;
+    const mode = document.getElementById('polyMode').value;
+    const lineW = parseInt(document.getElementById('polyWidth').value, 10) || 5;
+    const scaleFactor = Math.max(1, canvas.width / 1000);
+
     ctx.strokeStyle = color;
-    ctx.lineWidth = Math.max(4, Math.round(canvas.width / 180));
-    ctx.setLineDash([16, 10]);
+    ctx.lineWidth = lineW * scaleFactor;
+    ctx.setLineDash([14 * scaleFactor, 8 * scaleFactor]);
     ctx.beginPath();
     ctx.moveTo(POLY_POINTS[0].x, POLY_POINTS[0].y);
     for (let i = 1; i < POLY_POINTS.length; i++) {
       ctx.lineTo(POLY_POINTS[i].x, POLY_POINTS[i].y);
     }
-    if (POLY_POINTS.length >= 3) ctx.closePath();
+    if (mode === 'closed' && POLY_POINTS.length >= 3) {
+      ctx.closePath();
+    }
     ctx.stroke();
 
+    // Vértices finos y discretos
     ctx.setLineDash([]);
     ctx.fillStyle = color;
+    ctx.strokeStyle = '#0B192C';
+    ctx.lineWidth = 1.5 * scaleFactor;
     POLY_POINTS.forEach(p => {
       ctx.beginPath();
-      ctx.arc(p.x, p.y, ctx.lineWidth * 1.4, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, (lineW * 0.9) * scaleFactor, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
     });
+  }
+
+  function deshacerUltimoPunto() {
+    POLY_POINTS.pop();
+    redibujarPoligonoCanvas();
   }
 
   function limpiarPuntosPoligono() {
@@ -741,7 +967,26 @@
     if (POLY_EDIT_IDX < 0) return;
     const btn = document.getElementById('btnGuardarPoly');
     btn.disabled = true;
+    // Dibujar versión final limpia sin círculos de agarre en los vértices
     const canvas = document.getElementById('polyCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(POLY_IMG_OBJ, 0, 0);
+    if (POLY_POINTS.length >= 2) {
+      const color = document.getElementById('polyColor').value;
+      const mode = document.getElementById('polyMode').value;
+      const lineW = parseInt(document.getElementById('polyWidth').value, 10) || 5;
+      const scaleFactor = Math.max(1, canvas.width / 1000);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineW * scaleFactor;
+      ctx.setLineDash([14 * scaleFactor, 8 * scaleFactor]);
+      ctx.beginPath();
+      ctx.moveTo(POLY_POINTS[0].x, POLY_POINTS[0].y);
+      for (let i = 1; i < POLY_POINTS.length; i++) ctx.lineTo(POLY_POINTS[i].x, POLY_POINTS[i].y);
+      if (mode === 'closed' && POLY_POINTS.length >= 3) ctx.closePath();
+      ctx.stroke();
+    }
+
     const newB64 = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
     const f = FOTOS_EXPEDIENTE[POLY_EDIT_IDX];
     f.base64 = newB64;
@@ -758,6 +1003,7 @@
     btn.disabled = false;
     cerrarModalPoligono();
     renderGaleriaFotos();
+    await guardarCambiosVisuales();
   }
 
   async function iniciarFase2() {
@@ -768,8 +1014,15 @@
     btn.disabled = true;
 
     const expObj = EXPEDIENTES_CACHE.find(x => x.id === expId);
-    st.innerText = 'Procesando inspección y preparando reporte para revisión de Carlos Murillo...';
-    const fotosMeta = FOTOS_EXPEDIENTE.map(f => ({ anexo: f.anexo, etiqueta: f.etiqueta, incluir: f.incluir, driveUrl: f.driveUrl }));
+    st.innerText = 'Procesando datos de inspección y preparando informe...';
+    const fotosMeta = FOTOS_EXPEDIENTE.map(f => ({
+      filename: f.filename,
+      anexo: f.anexo,
+      etiqueta: f.etiqueta,
+      requiere_poligono: f.requiere_poligono,
+      incluir: f.incluir,
+      driveUrl: f.driveUrl
+    }));
 
     const res = await apiCall({
       action: 'procesar_fase2',
@@ -781,7 +1034,7 @@
 
     btn.disabled = false;
     if (res.ok) {
-      st.innerText = '¡Reporte preparado! Descarga el Word editable para que Carlos complete los valores unitarios.';
+      st.innerText = '¡Inspección procesada! Usa "Exportar Informe Oficial (Plantilla Drive)" arriba.';
       EXPEDIENTE_ACTUAL_ID = expId;
       DATOS_ACTUALES = res.data;
       llenarEditorVisual(expId, res.data);
@@ -789,87 +1042,6 @@
     } else {
       st.innerText = 'Error: ' + res.error;
     }
-  }
-
-  function descargarDocumentoWord() {
-    const d = DATOS_ACTUALES;
-    const areaV2 = parseFloat(document.getElementById('ed_area_v2').value) || 0;
-    const vu = parseFloat(document.getElementById('ed_vu_v2').value) || 0;
-    const totalTerreno = vu > 0 ? 'L. ' + (areaV2 * vu).toLocaleString('es-HN', { minimumFractionDigits: 2 }) : '<span style="background:#FEF9C3;">[PENDIENTE PERITO]</span>';
-    const vuDisplay = vu > 0 ? 'L. ' + vu.toLocaleString('es-HN', { minimumFractionDigits: 2 }) : '<span style="background:#FEF9C3;">[L. ____ / v²]</span>';
-
-    const linderosRows = (d.linderos || []).map(l => `<tr><td>${l.rumbo}</td><td>${l.medida_m} m</td><td>${l.colindante}</td></tr>`).join('');
-
-    let mejorasSection = '';
-    if (d.mejoras_calculo && d.mejoras_calculo.length > 0) {
-      const mRows = d.mejoras_calculo.map(m => `<tr><td>${m.descripcion}</td><td>${m.area} ${m.unidad}</td><td>L. ${m.pu_lps}</td><td>${m.vut}</td><td>${m.edad}</td><td>L. ${m.vnr_lps}</td></tr>`).join('');
-      mejorasSection = `<h3>Valoración de Edificaciones (Método Ross-Heidecke)</h3><table><tr><th>Descripción</th><th>Área</th><th>P.U.</th><th>VUT</th><th>Edad</th><th>VNR</th></tr>${mRows}</table>`;
-    } else {
-      mejorasSection = `<h3>Valoración de Edificaciones (Cuadro para completar por Ing. Carlos Murillo)</h3>
-        <table>
-          <tr><th>Descripción de la Mejora</th><th>Área (m²/ml)</th><th>Precio Unitario (Lps)</th><th>VUT</th><th>Edad</th><th>VRN (Lps)</th><th>VNR (Lps)</th></tr>
-          <tr style="background:#FEF9C3;"><td>Vivienda / Construcción Principal</td><td></td><td></td><td>60</td><td></td><td></td><td></td></tr>
-          <tr style="background:#FEF9C3;"><td>Obras Complementarias / Cerco / Porche</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-        </table>`;
-    }
-
-    let fotosHtml = '';
-    const incluidas = FOTOS_EXPEDIENTE.filter(f => f.incluir && f.mimetype.startsWith('image/'));
-    if (incluidas.length) {
-      fotosHtml += '<h3>Anexos Fotográficos</h3><table>';
-      for (let i = 0; i < incluidas.length; i += 2) {
-        const f1 = incluidas[i];
-        const f2 = incluidas[i+1];
-        fotosHtml += `<tr>
-          <td style="width:50%; text-align:center;"><img src="data:${f1.mimetype};base64,${f1.base64}" width="260"/><br><b>${f1.anexo}</b><br>${f1.etiqueta}</td>
-          <td style="width:50%; text-align:center;">${f2 ? `<img src="data:${f2.mimetype};base64,${f2.base64}" width="260"/><br><b>${f2.anexo}</b><br>${f2.etiqueta}` : ''}</td>
-        </tr>`;
-      }
-      fotosHtml += '</table>';
-    }
-
-    const html = `
-      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-      <head><meta charset='utf-8'><title>Avalúo ${EXPEDIENTE_ACTUAL_ID}</title>
-      <style>body{font-family:Arial,sans-serif;font-size:10.5pt;} table{width:100%;border-collapse:collapse;margin-bottom:12px;} th,td{border:1px solid #333;padding:6px;} th{background:#E2E8F0;}</style></head>
-      <body>
-        <h2 style="text-align:center;">INFORME DE AVALÚO INMOBILIARIO (${EXPEDIENTE_ACTUAL_ID})</h2>
-        <p><b>Perito Valuador Responsable:</b> Ing. Carlos Alberto Murillo Zambrano | CICH #5279 | CNBS #REGRV-VA-66-2025 | Tel. 9944-0432 | ing.murillo2015@gmail.com</p>
-        <table>
-          <tr><th>Solicitante</th><td>${document.getElementById('ed_cliente').value}</td><th>Propietario</th><td>${document.getElementById('ed_propietario').value}</td></tr>
-          <tr><th>Matrícula</th><td>${document.getElementById('ed_matricula').value}</td><th>Asiento / Dominio</th><td>${document.getElementById('ed_asiento').value} - ${document.getElementById('ed_dominio').value}</td></tr>
-          <tr><th>Gravámenes</th><td>${document.getElementById('ed_gravamenes').value}</td><th>Clave Catastral</th><td>${document.getElementById('ed_catastro').value}</td></tr>
-          <tr><th>Dirección Escritura</th><td colspan="3">${document.getElementById('ed_dir_esc').value}</td></tr>
-          <tr><th>Dirección Visita</th><td>${document.getElementById('ed_dir_vis').value}</td><th>Coordenadas</th><td>${document.getElementById('ed_coords').value}</td></tr>
-        </table>
-        <h3>Equipamiento Urbano Cercano</h3>
-        <table>
-          <tr><th>Educativos</th><td>${document.getElementById('ed_edu').value}</td><th>Salud</th><td>${document.getElementById('ed_med').value}</td></tr>
-          <tr><th>Comerciales</th><td>${document.getElementById('ed_com').value}</td><th>Recreación</th><td>${document.getElementById('ed_rec').value}</td></tr>
-        </table>
-        <h3>Medidas y Colindancias</h3>
-        <table><tr><th>Rumbo</th><th>Medida</th><th>Colindante</th></tr>${linderosRows}</table>
-        <h3>Valoración del Terreno</h3>
-        <table><tr><th>Área (m²)</th><th>Área (v²)</th><th>Valor Unitario</th><th>Total Terreno</th></tr>
-        <tr><td>${document.getElementById('ed_area_m2').value}</td><td>${areaV2}</td><td>${vuDisplay}</td><td><b>${totalTerreno}</b></td></tr></table>
-        ${mejorasSection}
-        <h3>Características Constructivas y Ambientes</h3>
-        <table>
-          <tr><th>Pisos</th><td>${document.getElementById('ed_piso').value}</td><th>Paredes</th><td>${document.getElementById('ed_paredes').value}</td></tr>
-          <tr><th>Cielo Falso</th><td>${document.getElementById('ed_cielo').value}</td><th>Techo</th><td>${document.getElementById('ed_techo').value}</td></tr>
-          <tr><th>Puertas</th><td>${document.getElementById('ed_puertas').value}</td><th>Ventanas</th><td>${document.getElementById('ed_ventanas').value}</td></tr>
-          <tr><th>Ambientes</th><td colspan="3">${document.getElementById('ed_ambientes').value}</td></tr>
-        </table>
-        <p><b>Observaciones:</b> ${document.getElementById('ed_obs').value}</p>
-        ${fotosHtml}
-      </body></html>`;
-
-    const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Avaluo_${EXPEDIENTE_ACTUAL_ID}.doc`;
-    a.click();
   }
 
   function dibujarMachote(data) {
@@ -899,17 +1071,17 @@
     svg.innerHTML = `
       <rect x="0" y="0" width="460" height="310" fill="#FFFFFF" />
       <polygon points="${x1Top},${y1} ${x2Top},${y1} ${x2Bot},${y2} ${x1Bot},${y2}" fill="#F0FDF4" stroke="#DC2626" stroke-width="2.5" />
-      <circle cx="425" cy="35" r="18" fill="none" stroke="#0A1931" stroke-width="1.5" />
-      <polygon points="425,19 419,37 425,33 431,37" fill="#0A1931" />
-      <text x="425" y="50" text-anchor="middle" font-weight="bold" font-size="11" fill="#0A1931">N</text>
-      <text x="${cx}" y="${y1 - 18}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0A1931">${String(n.colindante).slice(0,38)}</text>
+      <circle cx="425" cy="35" r="18" fill="none" stroke="#0B192C" stroke-width="1.5" />
+      <polygon points="425,19 419,37 425,33 431,37" fill="#0B192C" />
+      <text x="425" y="50" text-anchor="middle" font-weight="bold" font-size="11" fill="#0B192C">N</text>
+      <text x="${cx}" y="${y1 - 18}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0B192C">${String(n.colindante).slice(0,38)}</text>
       <text x="${cx}" y="${y1 - 5}" text-anchor="middle" font-size="11" font-weight="bold" fill="#B45309">${n.medida_m} m</text>
       <text x="${cx}" y="${y2 + 14}" text-anchor="middle" font-size="11" font-weight="bold" fill="#B45309">${s.medida_m} m</text>
-      <text x="${cx}" y="${y2 + 28}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0A1931">${String(s.colindante).slice(0,38)}</text>
+      <text x="${cx}" y="${y2 + 28}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0B192C">${String(s.colindante).slice(0,38)}</text>
       <text x="${Math.min(x1Top, x1Bot) - 10}" y="${cy - 4}" text-anchor="end" font-size="11" font-weight="bold" fill="#B45309">${o.medida_m} m</text>
-      <text x="${Math.min(x1Top, x1Bot) - 10}" y="${cy + 10}" text-anchor="end" font-size="10" fill="#0A1931">${String(o.colindante).slice(0,22)}</text>
+      <text x="${Math.min(x1Top, x1Bot) - 10}" y="${cy + 10}" text-anchor="end" font-size="10" fill="#0B192C">${String(o.colindante).slice(0,22)}</text>
       <text x="${Math.max(x2Top, x2Bot) + 10}" y="${cy - 4}" text-anchor="start" font-size="11" font-weight="bold" fill="#B45309">${e.medida_m} m</text>
-      <text x="${Math.max(x2Top, x2Bot) + 10}" y="${cy + 10}" text-anchor="start" font-size="10" fill="#0A1931">${String(e.colindante).slice(0,22)}</text>
+      <text x="${Math.max(x2Top, x2Bot) + 10}" y="${cy + 10}" text-anchor="start" font-size="10" fill="#0B192C">${String(e.colindante).slice(0,22)}</text>
       <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="11" font-weight="bold" fill="#1D4ED8">Área: ${data.area_m2 || 0} m²</text>
       <text x="${cx}" y="${cy + 11}" text-anchor="middle" font-size="10" font-weight="bold" fill="#1E293B">(${data.area_v2 || 0} v²)</text>
     `;
