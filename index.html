@@ -184,7 +184,7 @@
           </div>
           <div style="margin-top:8px; display:flex; gap:8px; justify-content:flex-end;">
             <button class="sec" onclick="descargarCroquisPNG()">Descargar Croquis (PNG)</button>
-            <button class="sec" onclick="imprimirMachote()">Imprimir / PDF Machote</button>
+            <button class="sec" onclick="imprimirMachote()">Imprimir / PDF Croquis</button>
           </div>
         </div>
       </div>
@@ -263,7 +263,7 @@
 
     <!-- FASE 2: GESTOR INTELIGENTE DE FOTOS, LINDEROS Y CROQUIS DE UBICACIÓN (ANEXO 10.2) -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">FASE 2</span>Gestor Fotográfico, Trazado de Linderos y Croquis de Ubicación (Anexo 10.2)</h2>
+      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">FASE 2</span>Gestor Fotográfico, Trazado de Linderos y Croquis de Ubicación</h2>
       <div class="grid-2">
         <div>
           <label>Expediente Activo</label>
@@ -274,19 +274,19 @@
           <textarea id="notasCalculosInput" rows="2" placeholder="Ej. Casa principal 145 m², porche 18 m², lavandería 12 m², edad 5 años..."></textarea>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button onclick="clasificarYSubirFotos()" id="btnClasificarFotos">1. Clasificar y Subir Fotos</button>
-            <button class="sec" onclick="jalarFotosFase1()" id="btnJalarF1">Jalar Fotos de Fase 1</button>
+            <button class="sec" onclick="jalarFotosFase1()" id="btnJalarF1">Extraer Fotos de Fase 1</button>
             <button class="sec" onclick="recuperarFotosDrive()" id="btnRecFotos">Recuperar Fotos de Drive</button>
             <button class="ok" onclick="iniciarFase2()" id="btnFase2">2. Reprocesar Inspección</button>
           </div>
           <div id="statusFase2" class="loader"></div>
         </div>
         <div style="background:#F8FAFC; padding:14px; border-radius:8px; border:1px solid #E2E8F0;">
-          <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Herramientas Visuales y Anexo 10.2:</div>
+          <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Herramientas Visuales y Croquis de Ubicación:</div>
           <p style="font-size:0.86rem; margin:0 0 6px;">• <b>Trazado de Polígono o Línea de Frente:</b> Haz clic en <b>Trazar Linderos / Línea</b> en cualquier foto aérea o fachada para marcar límites en amarillo y arrastrar vértices.</p>
-          <p style="font-size:0.86rem; margin:0 0 8px;">• <b>Generador de Láminas Anexo 10.2 (Macro y Micro Ubicación):</b> Crea croquis con flecha de Norte, etiquetas arrastrables para calles/hitos/colindantes y flechas direccionales para incrustarlos directo en el Anexo 10.2.</p>
+          <p style="font-size:0.86rem; margin:0 0 8px;">• <b>Generador de Croquis de Ubicación (Macro y Micro):</b> Crea croquis con flecha de Norte, etiquetas arrastrables para calles/hitos/colindantes y flechas direccionales para anexarlos en cualquier formato.</p>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="gold" type="button" onclick="abrirEditorCroquis102('Macro Ubicación')">Crear Lámina 1: Macro Ubicación (10.2)</button>
-            <button class="gold" type="button" onclick="abrirEditorCroquis102('Micro Ubicación')">Crear Lámina 2: Micro Ubicación (10.2)</button>
+            <button class="gold" type="button" onclick="abrirEditorCroquis102('Macro Ubicación')">Crear Croquis: Macro Ubicación</button>
+            <button class="gold" type="button" onclick="abrirEditorCroquis102('Micro Ubicación')">Crear Croquis: Micro Ubicación</button>
           </div>
         </div>
       </div>
@@ -337,7 +337,7 @@
         <select id="polyMode" onchange="redibujarPoligonoCanvas()" style="width:auto; margin:0; padding:6px;">
           <option value="closed">Polígono Cerrado (Dron / Aérea)</option>
           <option value="open">Línea Abierta (Fachada / Calle)</option>
-          <option value="croquis102">Croquis de Ubicación / Entorno (Anexo 10.2)</option>
+          <option value="croquis102">Croquis de Ubicación / Entorno</option>
         </select>
       </div>
       <div>
@@ -996,7 +996,7 @@
     document.getElementById('modalPoligono').classList.remove('hidden');
     document.getElementById('croquis102Tools').classList.remove('hidden');
     document.getElementById('polyMode').value = 'croquis102';
-    document.getElementById('modalPolyTitle').innerText = 'Generador de Croquis de ' + tipoLamina + ' (Anexo 10.2)';
+    document.getElementById('modalPolyTitle').innerText = 'Generador de Croquis de ' + tipoLamina';
 
     const linderos = DATOS_ACTUALES.linderos || [];
     const getL = (r) => linderos.find(x => String(x.rumbo).toLowerCase().includes(r)) || { colindante: r.toUpperCase() };
@@ -1395,7 +1395,7 @@
   function imprimirMachote() {
     const contenido = document.getElementById('machoteBox').innerHTML;
     const win = window.open('', '', 'width=750,height=550');
-    win.document.write('<html><head><title>Machote de Campo</title></head><body style="font-family:sans-serif;text-align:center;"><h2>Plano de Forma, Medidas y Colindancias (Machote)</h2>' + contenido + '<p style="margin-top:30px;color:#666;">Anotar medidas verificadas en campo y huella de mejoras.</p></body></html>');
+    win.document.write('<html><head><title>Croquis de Campo</title></head><body style="font-family:sans-serif;text-align:center;"><h2>Plano de Forma, Medidas y Colindancias</h2>' + contenido + '<p style="margin-top:30px;color:#666;">Anotar medidas verificadas en campo y huella de mejoras.</p></body></html>');
     win.document.close();
     win.print();
   }
