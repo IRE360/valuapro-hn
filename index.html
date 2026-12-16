@@ -155,7 +155,7 @@
 
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
             <button class="sec" onclick="detectarMatriculasRapido()" id="btnMat">1. Consultar Matrícula (SURE)</button>
-            <button onclick="iniciarFase1()" id="btnFase1">2. Procesar Todo en Una Sola Pasada</button>
+            <button onclick="iniciarFase1()" id="btnFase1">2. Procesar</button>
           </div>
           <div id="statusFase1" class="loader"></div>
 
@@ -170,7 +170,7 @@
             <div style="margin-top:10px; border-top:1px solid #BFDBFE; padding-top:8px;">
               <label>Anexar Capturas / PDF del Folio Real SURE y Mapas:</label>
               <input type="file" id="filesSureExtra" multiple accept=".pdf,image/*" />
-              <button onclick="anexarSureYProcesar()" id="btnSureExtra" style="padding:7px 14px; font-size:0.85rem;">Subir y Procesar Todo</button>
+              <button onclick="anexarSureYProcesar()" id="btnSureExtra" style="padding:7px 14px; font-size:0.85rem;">Subir y Procesar</button>
             </div>
           </div>
         </div>
@@ -274,6 +274,7 @@
           <textarea id="notasCalculosInput" rows="2" placeholder="Ej. Casa principal 145 m², porche 18 m², lavandería 12 m², edad 5 años..."></textarea>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button onclick="clasificarYSubirFotos()" id="btnClasificarFotos">1. Clasificar y Subir Fotos</button>
+            <button class="sec" onclick="jalarFotosFase1()" id="btnJalarF1">Jalar Fotos de Fase 1</button>
             <button class="sec" onclick="recuperarFotosDrive()" id="btnRecFotos">Recuperar Fotos de Drive</button>
             <button class="ok" onclick="iniciarFase2()" id="btnFase2">2. Reprocesar Inspección</button>
           </div>
@@ -617,6 +618,24 @@
     llenarEditorVisual(exp.id, DATOS_ACTUALES);
     dibujarMachote(DATOS_ACTUALES);
     await recuperarFotosDrive();
+  }
+
+  
+  async function jalarFotosFase1() {
+    const fotosF1 = document.getElementById('filesFotosUnificado').files;
+    const st = document.getElementById('statusFase2');
+    if (fotosF1 && fotosF1.length > 0) {
+      if (!EXPEDIENTE_ACTUAL_ID) {
+        EXPEDIENTE_ACTUAL_ID = document.getElementById('expFase2Select').value;
+      }
+      if (!EXPEDIENTE_ACTUAL_ID) return alert('Selecciona primero un expediente activo o procesa Fase 1.');
+      await procesarLoteArchivosFotos(EXPEDIENTE_ACTUAL_ID, fotosF1, st);
+      st.innerText = 'Fotografías de Fase 1 sincronizadas en el Gestor Fotográfico (sin duplicados).';
+    } else if (EXPEDIENTE_ACTUAL_ID) {
+      await recuperarFotosDrive();
+    } else {
+      alert('No hay fotografías cargadas en el campo 2 de Fase 1.');
+    }
   }
 
   async function recuperarFotosDrive() {
