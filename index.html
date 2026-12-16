@@ -577,8 +577,9 @@
     document.getElementById('lblExpActual').innerText = expId;
     document.getElementById('ed_cliente').value = d.cliente || '';
     document.getElementById('ed_propietario').value = d.propietario || '';
-    document.getElementById('ed_matricula').value = d.matricula || '';
-    document.getElementById('ed_asiento').value = d.asiento || '';
+    document.getElementById('ed_matricula').value = (d.matricula || '').replace(/\s*-\s*0+\s*$/, '').replace(/\b0+(\d+)/g, '$1');
+    const _asMatch = String(d.asiento || '').match(/Asiento\s*(\d+)/i);
+    document.getElementById('ed_asiento').value = _asMatch ? _asMatch[1] : (d.asiento || '');
     document.getElementById('ed_dominio').value = d.tipo_dominio || '';
     document.getElementById('ed_gravamenes').value = d.gravamenes || '';
     document.getElementById('ed_notario').value = (d.instrumento ? 'Inst. ' + d.instrumento + ' - ' : '') + (d.notario || '');
