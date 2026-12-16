@@ -996,7 +996,7 @@
     document.getElementById('modalPoligono').classList.remove('hidden');
     document.getElementById('croquis102Tools').classList.remove('hidden');
     document.getElementById('polyMode').value = 'croquis102';
-    document.getElementById('modalPolyTitle').innerText = 'Generador de Croquis de ' + tipoLamina';
+    document.getElementById('modalPolyTitle').innerText = 'Generador de Croquis de ' + tipoLamina;
 
     const linderos = DATOS_ACTUALES.linderos || [];
     const getL = (r) => linderos.find(x => String(x.rumbo).toLowerCase().includes(r)) || { colindante: r.toUpperCase() };
