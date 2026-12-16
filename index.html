@@ -279,6 +279,17 @@
       <div id="galeriaFotosContainer" class="grid-fotos"></div>
     </div>
 
+    <!-- ENTRENAMIENTO PRIVADO DE IA -->
+    <div class="card">
+      <h2 style="margin-top:0; font-size:1.08rem; color:var(--navy);"><span class="step-pill">IA PRIVADA</span>Entrenar Base de Conocimiento con Avalúos Terminados</h2>
+      <p style="font-size:0.86rem; color:#475569; margin-top:0;">Sube un avalúo finalizado y revisado (.xlsx o .docx) para que el sistema aprenda tu estilo de redacción técnica, valores de zona y nomenclatura de fotografías en tu base privada.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <input type="file" id="fileEntrenarIA" accept=".xlsx,.docx" style="max-width:420px; margin:0;" />
+        <button class="gold" onclick="entrenarConEjemploFinal()" id="btnEntrenarIA">Guardar en Memoria Privada IA</button>
+      </div>
+      <div id="statusEntrenarIA" class="loader"></div>
+    </div>
+
     <!-- HISTORIAL -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -1040,6 +1051,30 @@
       DATOS_ACTUALES = res.data;
       llenarEditorVisual(expId, res.data);
       cargarExpedientes();
+    } else {
+      st.innerText = 'Error: ' + res.error;
+    }
+  }
+
+  
+  async function entrenarConEjemploFinal() {
+    const f = document.getElementById('fileEntrenarIA').files[0];
+    if (!f) return alert('Selecciona un archivo .xlsx o .docx finalizado.');
+    const btn = document.getElementById('btnEntrenarIA');
+    const st = document.getElementById('statusEntrenarIA');
+    btn.disabled = true;
+    st.innerText = 'Analizando avalúo terminado y guardando patrones en memoria privada...';
+    const prep = await fileToBase64(f);
+    const res = await apiCall({
+      action: 'entrenar_ejemplo_final',
+      filename: f.name,
+      formato: document.getElementById('formatoSelect').value,
+      mimetype: prep.mimetype,
+      base64: prep.base64
+    });
+    btn.disabled = false;
+    if (res.ok) {
+      st.innerText = '¡Aprendizaje guardado! La IA aplicará estas referencias en los próximos avalúos.';
     } else {
       st.innerText = 'Error: ' + res.error;
     }
