@@ -200,6 +200,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="sec" onclick="guardarCambiosVisuales()">Guardar Cambios</button>
+          <button class="sec" onclick="actualizarConIA()" id="btnActualizarIA">Actualizar</button>
           <button class="ok" onclick="exportarPlantillaOficial()" id="btnExportarOficial">Exportar Informe</button>
           <button class="gold" onclick="generarHojaCalculos()" id="btnGenerarCalculos">Generar Cálculos</button>
         </div>
@@ -789,6 +790,16 @@
       incluir: f.incluir,
       driveUrl: f.driveUrl
     }));
+  }
+
+  
+  async function actualizarConIA() {
+    if (!EXPEDIENTE_ACTUAL_ID) return alert('Abre primero un expediente registrado.');
+    const btn = document.getElementById('btnActualizarIA');
+    const st = document.getElementById('exportStatusBox');
+    btn.disabled = true;
+    await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st);
+    btn.disabled = false;
   }
 
   async function guardarCambiosVisuales() {
