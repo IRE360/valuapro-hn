@@ -848,8 +848,10 @@
     }
   }
 
-  async function guardarCambiosVisuales() {
+  async function guardarCambiosVisuales(silencioso = false) {
     if (!EXPEDIENTE_ACTUAL_ID) return;
+    const st = document.getElementById('exportStatusBox');
+    if (!silencioso && st) st.innerText = 'Guardando cambios en el expediente...';
     sincronizarObjetoDatos();
     dibujarMachote(DATOS_ACTUALES);
     const res = await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
@@ -858,7 +860,10 @@
         DATOS_ACTUALES = res.data;
         llenarEditorVisual(EXPEDIENTE_ACTUAL_ID, DATOS_ACTUALES);
       }
-      alert('Cambios guardados y validados correctamente.');
+      if (!silencioso && st) {
+        st.innerHTML = '<span style="color:#15803D;">¡Cambios guardados correctamente!</span>';
+        setTimeout(() => { if (st.innerText.includes('Cambios guardados')) st.innerText = ''; }, 3000);
+      }
       cargarExpedientes();
     }
   }
@@ -1498,9 +1503,11 @@
     }
 
     btn.disabled = false;
-    document.getElementById('statusModalPoly').innerText = '¡Vista guardada en el expediente! Puedes seguir editando o presionar Cerrar.';
+    const polySt = document.getElementById('statusModalPoly');
+    polySt.innerHTML = '<span style="color:#15803D;">¡Polígono guardado en Drive! Puedes cerrar o seguir con la siguiente foto.</span>';
+    setTimeout(() => { if (polySt.innerText.includes('Polígono guardado')) polySt.innerText = ''; }, 3000);
     renderGaleriaFotos();
-    await guardarCambiosVisuales();
+    guardarCambiosVisuales(true);
   }
 
   async function iniciarFase2() {
