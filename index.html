@@ -201,6 +201,7 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="sec" onclick="guardarCambiosVisuales()">Guardar Cambios</button>
           <button class="ok" onclick="exportarPlantillaOficial()" id="btnExportarOficial">Exportar Informe</button>
+          <button class="gold" onclick="generarHojaCalculos()" id="btnGenerarCalculos">Generar Cálculos</button>
         </div>
       </div>
       <div id="exportStatusBox" class="loader"></div>
@@ -812,7 +813,7 @@
     btn.disabled = true;
     sincronizarObjetoDatos();
 
-    st.innerText = 'Generando archivo oficial + Memoria Ross-Heidecke desde Google Drive...';
+    st.innerText = 'Generando informe oficial...';
     await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
 
     const res = await apiCall({
@@ -825,15 +826,35 @@
 
     btn.disabled = false;
     if (res.ok) {
-      let linksHtml = `¡Informe generado! <a href="${res.downloadUrl}" target="_blank" style="color:#15803D; font-weight:700; text-decoration:underline;">Descargar ${res.filename}</a>`;
-      if (res.rossDownloadUrl) {
-        linksHtml += ` | <a href="${res.rossDownloadUrl}" target="_blank" style="color:#B45309; font-weight:700; text-decoration:underline;">Descargar Memoria Ross-Heidecke (.xlsx)</a>`;
-      }
-      linksHtml += ` | <a href="${res.viewUrl}" target="_blank">Abrir en Google Drive</a>`;
-      st.innerHTML = linksHtml;
+      st.innerHTML = `¡Informe generado! <a href="${res.downloadUrl}" target="_blank" style="color:#15803D; font-weight:700; text-decoration:underline;">Descargar ${res.filename}</a> | <a href="${res.viewUrl}" target="_blank">Abrir en Drive</a>`;
       window.open(res.downloadUrl, '_blank');
     } else {
-      st.innerText = 'Error al generar plantilla: ' + res.error;
+      st.innerText = 'Error: ' + res.error;
+    }
+  }
+
+  async function generarHojaCalculos() {
+    if (!EXPEDIENTE_ACTUAL_ID) return alert('Abre o crea primero un expediente.');
+    const btn = document.getElementById('btnGenerarCalculos');
+    const st = document.getElementById('exportStatusBox');
+    btn.disabled = true;
+    sincronizarObjetoDatos();
+
+    st.innerText = 'Generando hoja de cálculos...';
+    await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
+
+    const res = await apiCall({
+      action: 'generar_calculos',
+      expediente_id: EXPEDIENTE_ACTUAL_ID,
+      data: DATOS_ACTUALES
+    });
+
+    btn.disabled = false;
+    if (res.ok) {
+      st.innerHTML = `¡Cálculos generados! <a href="${res.downloadUrl}" target="_blank" style="color:#B45309; font-weight:700; text-decoration:underline;">Descargar ${res.filename}</a>`;
+      window.open(res.downloadUrl, '_blank');
+    } else {
+      st.innerText = 'Error: ' + res.error;
     }
   }
 
@@ -1306,7 +1327,7 @@
 
     btn.disabled = false;
     if (res.ok) {
-      st.innerText = '¡Inspección actualizada! Usa "Exportar Informe" arriba.';
+      st.innerText = '¡Inspección actualizada!';
       EXPEDIENTE_ACTUAL_ID = expId;
       DATOS_ACTUALES = res.data;
       llenarEditorVisual(expId, res.data);
