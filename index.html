@@ -246,7 +246,7 @@
 
       <div class="sec-title">C. Superficie, Medidas y Valoración del Terreno</div>
       <div class="grid-3">
-        <div><label>Área Total (m²)</label><input type="number" step="0.01" id="ed_area_m2" oninput="marcarAmarillos()" /></div>
+        <div><label>Área Total (m²)</label><input type="number" step="0.01" id="ed_area_m2" oninput="const m=parseFloat(this.value)||0; if(m>0) document.getElementById('ed_area_v2').value=(m*1.434267).toFixed(2); marcarAmarillos();" /></div>
         <div><label>Área Total (v² = m² × 1.434267)</label><input type="number" step="0.01" id="ed_area_v2" oninput="marcarAmarillos()" /></div>
         <div>
           <label>Valor Unitario Terreno (Lps / v²)</label>
@@ -834,9 +834,18 @@
     const st = document.getElementById('exportStatusBox');
     btn.disabled = true;
     sincronizarObjetoDatos();
-    await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
-    await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st, DATOS_ACTUALES);
+    st.innerText = 'Recalculando áreas, conversiones y guardando tus cambios...';
+    const res = await apiCall({ action: 'reaplicar_reglas_sin_ia', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
     btn.disabled = false;
+    if (res.ok && res.data) {
+      DATOS_ACTUALES = res.data;
+      llenarEditorVisual(EXPEDIENTE_ACTUAL_ID, DATOS_ACTUALES);
+      dibujarMachote(DATOS_ACTUALES);
+      cargarExpedientes();
+      st.innerText = '¡Ficha actualizada y guardada conservando todas tus ediciones!';
+    } else {
+      st.innerText = 'Error: ' + (res.error || 'No se pudo actualizar.');
+    }
   }
 
   async function guardarCambiosVisuales() {
@@ -972,6 +981,7 @@
             lote[c.index].anexo = c.anexo;
             lote[c.index].etiqueta = c.etiqueta;
             lote[c.index].requiere_poligono = c.requiere_poligono;
+            if (String(c.anexo || '').includes('Solo lectura IA')) lote[c.index].incluir = false;
           }
         });
       }
@@ -1025,13 +1035,14 @@
             <button class="warn" style="padding:4px 9px; font-size:0.76rem;" onclick="abrirEditorPoligono(${idx})">Trazar Linderos / Línea</button>
           </div>
           <label>Sección / Anexo</label>
-          <select onchange="FOTOS_EXPEDIENTE[${idx}].anexo=this.value">
+          <select onchange="FOTOS_EXPEDIENTE[${idx}].anexo=this.value; if(this.value.includes('Solo lectura IA')){ FOTOS_EXPEDIENTE[${idx}].incluir=false; renderGaleriaFotos(); }">
             <option ${f.anexo.includes('Anexo 1')?'selected':''}>Anexo 1: Ubicación y Entorno</option>
             <option ${f.anexo.includes('Anexo 2')?'selected':''}>Anexo 2: Fachadas y Exteriores</option>
             <option ${f.anexo.includes('Anexo 3')?'selected':''}>Anexo 3: Terreno y Calles de Acceso</option>
             <option ${f.anexo.includes('Anexo 4')?'selected':''}>Anexo 4: Áreas Interiores y Acabados</option>
             <option ${f.anexo.includes('10.2')?'selected':''}>Anexo 10.2: Planos y Croquis de Ubicación</option>
             <option ${f.anexo.includes('Anexo 6')?'selected':''}>Anexo 6: Riesgos y Hallazgos</option>
+            <option ${f.anexo.includes('Solo lectura IA') || f.anexo.includes('Croquis de Campo')?'selected':''}>Croquis / Cotas de Construcción (Solo lectura IA)</option>
           </select>
           <label>Pie de Foto</label>
           <input value="${f.etiqueta}" onchange="FOTOS_EXPEDIENTE[${idx}].etiqueta=this.value" />
