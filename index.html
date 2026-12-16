@@ -103,9 +103,10 @@
     <h1>ValúaPro HN — Sistema Profesional de Avalúos</h1>
     <small>Gestión Inteligente de Avalúos Inmobiliarios | Honduras</small>
   </div>
-  <div id="userBar" class="hidden">
-    <span id="userEmailLabel" style="font-size:0.85rem; margin-right:12px; color:#E2E8F0;"></span>
-    <button class="sec" onclick="logout()">Cerrar Sesión</button>
+  <div id="userBar" class="hidden" style="display:flex; align-items:center; gap:10px;">
+    <span id="userEmailLabel" style="font-size:0.85rem; color:#E2E8F0;"></span>
+    <button class="gold" onclick="abrirModalBaseDatos()" style="padding:7px 13px; font-size:0.84rem;">Base de Datos</button>
+    <button class="sec" onclick="logout()" style="padding:7px 13px; font-size:0.84rem;">Cerrar Sesión</button>
   </div>
 </header>
 
@@ -130,7 +131,7 @@
   <div id="appView" class="hidden">
     <!-- FASE 1: FLUJO UNIFICADO -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">FASE 1</span>Estudio Legal, Registral, Geolocalización y Croquis (Flujo Unificado)</h2>
+      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">FASE 1</span>Estudio Legal y Geolocalización</h2>
       <div class="grid-2">
         <div>
           <label>Entidad / Plantilla Oficial de Destino</label>
@@ -139,23 +140,23 @@
             <option value="CACEENP Ltda. (Word SA-FOR-01)">Cooperativa CACEENP (Plantilla Oficial Word .docx)</option>
             <option value="Avalúo Particular / Privado (Word)">Avalúo Particular / Privado (Plantilla Word .docx)</option>
           </select>
-          <label>Nombre del Solicitante / Cliente (Opcional si consta en escritura)</label>
+          <label>Solicitante / Cliente</label>
           <input type="text" id="clienteInput" placeholder="Nombre completo del solicitante" />
           <label>Enlace de Google Maps o Coordenadas Geográficas</label>
           <input type="text" id="coordsLinkInput" placeholder="Ej. 15°51'21.70&quot;N 87°56'41.38&quot;O o enlace de Google Maps" />
 
-          <label>1. Documentación Base (Escritura Pública, Capturas SURE/SINAP, Google Earth/Maps)</label>
+          <label>1. Documentación Base (Escritura, SURE, Mapas)</label>
           <input type="file" id="filesFase1" multiple accept=".pdf,image/*" />
 
-          <label>2. Fotografías de Inspección (Opcional — permite análisis visual desde la generación inicial)</label>
+          <label>2. Fotografías de Inspección</label>
           <input type="file" id="filesFotosUnificado" multiple accept="image/*" />
 
-          <label>3. Croquis de Levantamiento de Campo / Medidas a mano alzada (Opcional — para extracción de m² de edificaciones)</label>
+          <label>3. Croquis de Campo (Medidas)</label>
           <input type="file" id="filesCroquisUnificado" multiple accept=".pdf,image/*" />
 
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
-            <button class="sec" onclick="detectarMatriculasRapido()" id="btnMat">1. Consultar Matrícula (SURE)</button>
-            <button onclick="iniciarFase1()" id="btnFase1">2. Procesar</button>
+            <button class="sec" onclick="detectarMatriculasRapido()" id="btnMat">Consultar SURE</button>
+            <button onclick="iniciarFase1()" id="btnFase1">Procesar</button>
           </div>
           <div id="statusFase1" class="loader"></div>
 
@@ -199,7 +200,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="sec" onclick="guardarCambiosVisuales()">Guardar Cambios</button>
-          <button class="ok" onclick="exportarPlantillaOficial()" id="btnExportarOficial">Exportar Informe Oficial + Ross-Heidecke</button>
+          <button class="ok" onclick="exportarPlantillaOficial()" id="btnExportarOficial">Exportar Informe</button>
         </div>
       </div>
       <div id="exportStatusBox" class="loader"></div>
@@ -263,7 +264,7 @@
 
     <!-- FASE 2: GESTOR INTELIGENTE DE FOTOS, LINDEROS Y CROQUIS DE UBICACIÓN (ANEXO 10.2) -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">FASE 2</span>Gestor Fotográfico, Trazado de Linderos y Croquis de Ubicación</h2>
+      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">FASE 2</span>Gestor Fotográfico y Croquis</h2>
       <div class="grid-2">
         <div>
           <label>Expediente Activo</label>
@@ -273,20 +274,18 @@
           <label>Notas de Campo / Parámetros de Construcción (Opcional)</label>
           <textarea id="notasCalculosInput" rows="2" placeholder="Ej. Casa principal 145 m², porche 18 m², lavandería 12 m², edad 5 años..."></textarea>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button onclick="clasificarYSubirFotos()" id="btnClasificarFotos">1. Clasificar y Subir Fotos</button>
-            <button class="sec" onclick="jalarFotosFase1()" id="btnJalarF1">Extraer Fotos de Fase 1</button>
-            <button class="sec" onclick="recuperarFotosDrive()" id="btnRecFotos">Recuperar Fotos de Drive</button>
-            <button class="ok" onclick="iniciarFase2()" id="btnFase2">2. Reprocesar Inspección</button>
+            <button onclick="clasificarYSubirFotos()" id="btnClasificarFotos">Clasificar Fotos</button>
+            <button class="sec" onclick="jalarFotosFase1()" id="btnJalarF1">Extraer de Fase 1</button>
+            <button class="sec" onclick="recuperarFotosDrive()" id="btnRecFotos">Recuperar de Drive</button>
+            <button class="ok" onclick="iniciarFase2()" id="btnFase2">Reprocesar</button>
           </div>
           <div id="statusFase2" class="loader"></div>
         </div>
-        <div style="background:#F8FAFC; padding:14px; border-radius:8px; border:1px solid #E2E8F0;">
-          <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Herramientas Visuales y Croquis de Ubicación:</div>
-          <p style="font-size:0.86rem; margin:0 0 6px;">• <b>Trazado de Polígono o Línea de Frente:</b> Haz clic en <b>Trazar Linderos / Línea</b> en cualquier foto aérea o fachada para marcar límites en amarillo y arrastrar vértices.</p>
-          <p style="font-size:0.86rem; margin:0 0 8px;">• <b>Generador de Croquis de Ubicación (Macro y Micro):</b> Crea croquis con flecha de Norte, etiquetas arrastrables para calles/hitos/colindantes y flechas direccionales para anexarlos en cualquier formato.</p>
+        <div style="background:#F8FAFC; padding:14px; border-radius:8px; border:1px solid #E2E8F0; display:flex; flex-direction:column; justify-content:center;">
+          <label style="margin-bottom:8px;">Croquis de Ubicación</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="gold" type="button" onclick="abrirEditorCroquis102('Macro Ubicación')">Crear Croquis: Macro Ubicación</button>
-            <button class="gold" type="button" onclick="abrirEditorCroquis102('Micro Ubicación')">Crear Croquis: Micro Ubicación</button>
+            <button class="gold" type="button" onclick="abrirEditorCroquis102('Macro Ubicación')">Macro Ubicación</button>
+            <button class="gold" type="button" onclick="abrirEditorCroquis102('Micro Ubicación')">Micro Ubicación</button>
           </div>
         </div>
       </div>
@@ -294,16 +293,7 @@
       <div id="galeriaFotosContainer" class="grid-fotos"></div>
     </div>
 
-    <!-- ENTRENAMIENTO PRIVADO DE IA -->
-    <div class="card">
-      <h2 style="margin-top:0; font-size:1.08rem; color:var(--navy);"><span class="step-pill">IA PRIVADA</span>Entrenar Base de Conocimiento con Avalúos y Cuadros de Costos</h2>
-      <p style="font-size:0.86rem; color:#475569; margin-top:0;">Sube un avalúo finalizado (.xlsx/.docx) o un cuadro de costos unitarios de edificaciones (.xlsx) para ampliar la memoria interna privada.</p>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-        <input type="file" id="fileEntrenarIA" accept=".xlsx,.docx" style="max-width:420px; margin:0;" />
-        <button class="gold" onclick="entrenarConEjemploFinal()" id="btnEntrenarIA">Guardar en Memoria Privada IA</button>
-      </div>
-      <div id="statusEntrenarIA" class="loader"></div>
-    </div>
+
 
     <!-- HISTORIAL -->
     <div class="card">
@@ -320,6 +310,24 @@
         </table>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- MODAL BASE DE DATOS -->
+<div id="modalBaseDatos" class="modal-bg hidden">
+  <div class="modal-box" style="max-width:520px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 style="margin:0; color:var(--navy);">Base de Datos (.pdf, .xlsx, .docx)</h3>
+      <button class="sec" onclick="cerrarModalBaseDatos()">Cerrar</button>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <input type="file" id="fileEntrenarIA" multiple accept=".pdf,.xlsx,.docx" style="margin:0;" />
+      <button class="ok" onclick="entrenarConEjemploFinal()" id="btnEntrenarIA" style="display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Subir
+      </button>
+    </div>
+    <div id="statusEntrenarIA" class="loader"></div>
   </div>
 </div>
 
@@ -1298,7 +1306,7 @@
 
     btn.disabled = false;
     if (res.ok) {
-      st.innerText = '¡Inspección actualizada! Usa "Exportar Informe Oficial + Ross-Heidecke" arriba.';
+      st.innerText = '¡Inspección actualizada! Usa "Exportar Informe" arriba.';
       EXPEDIENTE_ACTUAL_ID = expId;
       DATOS_ACTUALES = res.data;
       llenarEditorVisual(expId, res.data);
@@ -1308,27 +1316,58 @@
     }
   }
 
+  
+  function abrirModalBaseDatos() {
+    document.getElementById('modalBaseDatos').classList.remove('hidden');
+  }
+  function cerrarModalBaseDatos() {
+    document.getElementById('modalBaseDatos').classList.add('hidden');
+  }
+
   async function entrenarConEjemploFinal() {
-    const f = document.getElementById('fileEntrenarIA').files[0];
-    if (!f) return alert('Selecciona un archivo .xlsx o .docx finalizado.');
+    const files = document.getElementById('fileEntrenarIA').files;
+    if (!files || !files.length) return alert('Selecciona uno o varios archivos (.pdf, .xlsx o .docx) para subir.');
     const btn = document.getElementById('btnEntrenarIA');
     const st = document.getElementById('statusEntrenarIA');
     btn.disabled = true;
-    st.innerText = 'Analizando archivo y guardando patrones en memoria privada...';
-    const prep = await fileToBase64(f);
-    const res = await apiCall({
-      action: 'entrenar_ejemplo_final',
-      filename: f.name,
-      formato: document.getElementById('formatoSelect').value,
-      mimetype: prep.mimetype,
-      base64: prep.base64
-    });
-    btn.disabled = false;
-    if (res.ok) {
-      st.innerText = '¡Aprendizaje guardado! La IA aplicará estas referencias en los próximos avalúos.';
-    } else {
-      st.innerText = 'Error: ' + res.error;
+
+    const vistosEnLote = new Set();
+    let guardados = 0;
+    let repetidos = 0;
+    let errores = 0;
+
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      const key = f.name.trim().toLowerCase();
+      if (vistosEnLote.has(key)) {
+        repetidos++;
+        continue;
+      }
+      vistosEnLote.add(key);
+      st.innerText = `Procesando archivo ${i + 1} de ${files.length}: ${f.name}...`;
+      try {
+        const prep = await fileToBase64(f);
+        const res = await apiCall({
+          action: 'entrenar_ejemplo_final',
+          filename: f.name,
+          formato: 'Base Histórica',
+          mimetype: prep.mimetype,
+          base64: prep.base64
+        });
+        if (res.ok) {
+          if (res.duplicado) repetidos++;
+          else guardados++;
+        } else {
+          errores++;
+        }
+      } catch (e) {
+        errores++;
+      }
     }
+
+    btn.disabled = false;
+    document.getElementById('fileEntrenarIA').value = '';
+    st.innerText = `Carga masiva completada: ${guardados} nuevos guardados en Base de Datos, ${repetidos} repetidos omitidos${errores ? ', ' + errores + ' con error' : ''}.`;
   }
 
   function dibujarMachote(data) {
