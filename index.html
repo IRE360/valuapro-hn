@@ -349,46 +349,48 @@
       <h3 style="margin:0; color:var(--navy);" id="modalPolyTitle">Editor de Linderos y Croquis de Ubicación</h3>
       <button class="sec" onclick="cerrarModalPoligono()">Cerrar</button>
     </div>
-    <p style="font-size:0.84rem; margin:0 0 10px; color:#475569;" id="modalPolyHelp">Haz clic para trazar puntos y <b>arrastra vértices o etiquetas con el mouse</b>. Usa el control de escala para ajustar el tamaño de las etiquetas.</p>
+    <p style="font-size:0.84rem; margin:0 0 10px; color:#475569;" id="modalPolyHelp">
+      <b>Arrastra cada cuadro de texto</b> para mover la etiqueta y <b>arrastra el punto rojo de la punta</b> para apuntar exactamente al inmueble, calle o comercio. Doble clic en un cuadro para editar su texto.
+    </p>
 
     <!-- Selector rápido de capturas ya subidas en el expediente -->
     <div id="croquis102GalleryPicker" class="hidden" style="margin-bottom:10px; background:#EFF6FF; padding:8px 10px; border-radius:8px; border:1px solid #BFDBFE;">
-      <div style="font-size:0.8rem; font-weight:700; color:var(--navy); margin-bottom:6px;">1. Elige una captura del expediente o sube una nueva abajo:</div>
+      <div style="font-size:0.8rem; font-weight:700; color:var(--navy); margin-bottom:6px;">1. Haz clic en uno de tus mapas subidos o carga una captura nueva abajo:</div>
       <div id="croquis102Thumbs" style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;"></div>
     </div>
 
-    <div style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; align-items:center; background:#F8FAFC; padding:10px; border-radius:8px; border:1px solid #CBD5E1;">
-      <div>
-        <label style="margin:0 0 2px;">Herramienta</label>
+    <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center; background:#F8FAFC; padding:10px; border-radius:8px; border:1px solid #CBD5E1;">
+      <div id="polyModeWrapper">
+        <label style="margin:0 0 2px;">Modo</label>
         <select id="polyMode" onchange="redibujarPoligonoCanvas()" style="width:auto; margin:0; padding:6px;">
           <option value="closed">Polígono Cerrado (Dron / Aérea)</option>
           <option value="open">Línea Abierta (Fachada / Calle)</option>
-          <option value="croquis102">Croquis de Ubicación / Entorno</option>
+          <option value="croquis102">Etiquetas con Flecha (Ubicación)</option>
         </select>
       </div>
-      <div>
-        <label style="margin:0 0 2px;">Color</label>
+      <div id="polyColorWrapper">
+        <label style="margin:0 0 2px;">Color Línea</label>
         <select id="polyColor" onchange="redibujarPoligonoCanvas()" style="width:auto; margin:0; padding:6px;">
           <option value="#FACC15">Amarillo Estándar</option>
           <option value="#EF4444">Rojo Resaltado</option>
         </select>
       </div>
-      <div>
-        <label style="margin:0 0 2px;">Línea: <span id="lblGrosor">5</span>px</label>
-        <input type="range" id="polyWidth" min="2" max="14" value="5" oninput="document.getElementById('lblGrosor').innerText=this.value; redibujarPoligonoCanvas();" style="width:85px; margin:0;" />
+      <div id="polyWidthWrapper">
+        <label style="margin:0 0 2px;">Grosor: <span id="lblGrosor">5</span>px</label>
+        <input type="range" id="polyWidth" min="2" max="14" value="5" oninput="document.getElementById('lblGrosor').innerText=this.value; redibujarPoligonoCanvas();" style="width:80px; margin:0;" />
       </div>
       <div>
-        <label style="margin:0 0 2px;">Escala Etiquetas: <span id="lblEscalaEtiq">85</span>%</label>
-        <input type="range" id="labelScaleRange" min="45" max="130" value="85" oninput="document.getElementById('lblEscalaEtiq').innerText=this.value; redibujarPoligonoCanvas();" style="width:95px; margin:0;" />
+        <label style="margin:0 0 2px;">Tamaño Etiquetas: <span id="lblEscalaEtiq">85</span>%</label>
+        <input type="range" id="labelScaleRange" min="45" max="135" value="85" oninput="document.getElementById('lblEscalaEtiq').innerText=this.value; redibujarPoligonoCanvas();" style="width:95px; margin:0;" />
       </div>
       <div id="croquis102Tools" class="hidden" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
         <input type="file" id="bgCroquis102File" accept="image/*" onchange="cargarFondoCroquis102(this)" style="width:185px; margin:0; padding:4px; font-size:0.78rem;" />
-        <input type="text" id="txtEtiquetaCroquis" placeholder="Calle / Hito / Distancia..." style="width:155px; margin:0; padding:5px;" />
-        <button class="sec" type="button" onclick="agregarEtiquetaCroquis()" style="padding:6px 10px;">+ Etiqueta</button>
-        <button class="sec" type="button" onclick="agregarFlechaCroquis()" style="padding:6px 10px;">+ Flecha</button>
+        <input type="text" id="txtEtiquetaCroquis" placeholder="Ej. Calle de acceso / CA-13..." style="width:170px; margin:0; padding:6px;" />
+        <button class="sec" type="button" onclick="agregarEtiquetaCroquis()" style="padding:6px 10px;">+ Etiqueta con Flecha</button>
+        <button class="sec" type="button" onclick="eliminarEtiquetaSeleccionada()" style="padding:6px 10px; color:#B91C1C;">Borrar Seleccionada</button>
       </div>
-      <button class="sec" type="button" onclick="deshacerUltimoPunto()">Deshacer</button>
-      <button class="sec" type="button" onclick="limpiarPuntosPoligono()">Limpiar</button>
+      <button class="sec" type="button" id="btnUndoPoly" onclick="deshacerUltimoPunto()">Deshacer</button>
+      <button class="sec" type="button" onclick="limpiarPuntosPoligono()">Limpiar Todo</button>
       <button class="ok" type="button" onclick="guardarPoligonoEnFoto()" id="btnGuardarPoly">Guardar Vista</button>
     </div>
     <div id="statusModalPoly" class="loader" style="margin-bottom:6px;"></div>
@@ -611,14 +613,15 @@
     btn.disabled = false;
   }
 
-  async function ejecutarProcesamientoUnificado(expId, st) {
+  async function ejecutarProcesamientoUnificado(expId, st, datosManuales = null) {
     st.innerText = 'Ejecutando cruce integral (Escritura + SURE + Mapas + Visión IA de Fotos/Croquis)...';
     const res = await apiCall({
       action: 'procesar_fase1',
       expediente_id: expId,
       formato: document.getElementById('formatoSelect').value,
       cliente: document.getElementById('clienteInput').value,
-      coords_link: document.getElementById('coordsLinkInput').value
+      coords_link: document.getElementById('coordsLinkInput').value,
+      datos_manuales: datosManuales
     });
     if (res.ok) {
       st.innerText = '¡Pre-Avalúo Integral y Croquis generados! Revisa la ficha técnica y las fotografías abajo.';
@@ -756,7 +759,9 @@
       municipio: document.getElementById('ed_municipio').value,
       ubicacion: document.getElementById('ed_dir_vis').value || document.getElementById('ed_dir_esc').value,
       dominio: document.getElementById('ed_dominio').value,
-      coordenadas: document.getElementById('ed_coords').value
+      coordenadas: document.getElementById('ed_coords').value,
+      clasificacion_zona: DATOS_ACTUALES.definir_area || '',
+      tipo_acceso: DATOS_ACTUALES.estado_calles || ''
     });
     btn.disabled = false;
     if (res.ok && res.data) {
@@ -828,7 +833,9 @@
     const btn = document.getElementById('btnActualizarIA');
     const st = document.getElementById('exportStatusBox');
     btn.disabled = true;
-    await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st);
+    sincronizarObjetoDatos();
+    await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
+    await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st, DATOS_ACTUALES);
     btn.disabled = false;
   }
 
@@ -854,7 +861,13 @@
     btn.disabled = true;
     sincronizarObjetoDatos();
 
-    st.innerText = 'Generando informe oficial...';
+    let secElapsed = 0;
+    st.innerText = 'Guardando ediciones y empaquetando informe oficial... (0s)';
+    const expTimer = setInterval(() => {
+      secElapsed++;
+      st.innerText = `Empaquetando documento y fotografías en Drive... (${secElapsed}s)`;
+    }, 1000);
+
     await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
 
     const res = await apiCall({
@@ -865,6 +878,7 @@
       fotos: DATOS_ACTUALES.fotos_clasificadas
     });
 
+    clearInterval(expTimer);
     btn.disabled = false;
     if (res.ok) {
       st.innerHTML = `¡Informe generado! <a href="${res.downloadUrl}" target="_blank" style="color:#15803D; font-weight:700; text-decoration:underline;">Descargar ${res.filename}</a> | <a href="${res.viewUrl}" target="_blank">Abrir en Drive</a>`;
@@ -1029,7 +1043,10 @@
     });
   }
 
-  // --- EDITOR INTERACTIVO: POLÍGONO, LÍNEA Y CROQUIS DE UBICACIÓN (ANEXO 10.2) ---
+  // --- EDITOR INTERACTIVO: POLÍGONO, LÍNEA Y ETIQUETAS CON FLECHA (CALLOUTS) ---
+  let DRAG_TIP_IDX = -1;
+  let SELECTED_LABEL_IDX = -1;
+
   function abrirEditorPoligono(idx) {
     POLY_EDIT_IDX = idx;
     POLY_POINTS = [];
@@ -1037,12 +1054,19 @@
     CROQUIS_ARROWS = [];
     DRAG_POINT_IDX = -1;
     DRAG_LABEL_IDX = -1;
+    DRAG_TIP_IDX = -1;
+    SELECTED_LABEL_IDX = -1;
     CROQUIS_102_TITULO = '';
     document.getElementById('croquis102Tools').classList.add('hidden');
     document.getElementById('croquis102GalleryPicker').classList.add('hidden');
+    document.getElementById('polyModeWrapper').classList.remove('hidden');
+    document.getElementById('polyColorWrapper').classList.remove('hidden');
+    document.getElementById('polyWidthWrapper').classList.remove('hidden');
+    document.getElementById('btnUndoPoly').classList.remove('hidden');
     document.getElementById('statusModalPoly').innerText = '';
     document.getElementById('polyMode').value = 'closed';
     document.getElementById('modalPolyTitle').innerText = 'Editor de Linderos y Líneas de Frente sobre Fotografía';
+    document.getElementById('modalPolyHelp').innerHTML = 'Haz clic sobre la fotografía para marcar las esquinas del terreno. Puedes <b>arrastrar cualquier punto amarillo</b> para ajustarlo.';
 
     const f = FOTOS_EXPEDIENTE[idx];
     document.getElementById('modalPoligono').classList.remove('hidden');
@@ -1063,41 +1087,61 @@
     POLY_EDIT_IDX = -2;
     CROQUIS_102_TITULO = tipoLamina;
     POLY_POINTS = [];
+    CROQUIS_ARROWS = [];
     DRAG_POINT_IDX = -1;
     DRAG_LABEL_IDX = -1;
+    DRAG_TIP_IDX = -1;
+    SELECTED_LABEL_IDX = 0;
+
     document.getElementById('statusModalPoly').innerText = '';
     document.getElementById('modalPoligono').classList.remove('hidden');
     document.getElementById('croquis102Tools').classList.remove('hidden');
     document.getElementById('croquis102GalleryPicker').classList.remove('hidden');
+    // Permitir alternar limpiamente entre Etiquetas con Flecha y Trazar Polígono en Croquis de Ubicación
+    document.getElementById('polyModeWrapper').classList.remove('hidden');
+    document.getElementById('polyColorWrapper').classList.remove('hidden');
+    document.getElementById('polyWidthWrapper').classList.remove('hidden');
+    document.getElementById('btnUndoPoly').classList.remove('hidden');
+
     document.getElementById('polyMode').value = 'croquis102';
     document.getElementById('modalPolyTitle').innerText = 'Generador de Croquis de ' + tipoLamina;
+    document.getElementById('modalPolyHelp').innerHTML = '<b>Arrastra cada cuadro</b> para acomodar la etiqueta y <b>arrastra el punto rojo</b> hasta el punto exacto donde señala la flecha. <b>Doble clic</b> en un cuadro para editar el texto.';
 
-    // Llenar miniaturas con las fotos/mapas ya subidos en el expediente
+    // Llenar miniaturas con TODOS los mapas y fotos del expediente (priorizando mapas satelitales)
     const thumbsCont = document.getElementById('croquis102Thumbs');
     thumbsCont.innerHTML = '';
+    const ordenadasThumb = FOTOS_EXPEDIENTE.slice().sort((a, b) => {
+      const aMap = (a.es_mapa_base || /mapa|earth|ubic|entorno/i.test(a.filename + ' ' + a.anexo)) ? 0 : 1;
+      const bMap = (b.es_mapa_base || /mapa|earth|ubic|entorno/i.test(b.filename + ' ' + b.anexo)) ? 0 : 1;
+      return aMap - bMap;
+    });
+
     let firstMapImg = null;
-    FOTOS_EXPEDIENTE.forEach((f, idx) => {
+    ordenadasThumb.forEach(f => {
       if (!f.mimetype || !f.mimetype.startsWith('image/')) return;
-      const isMapCandidate = /mapa|earth|ubic|entorno|a[ée]rea/i.test(f.filename + ' ' + f.anexo + ' ' + f.etiqueta);
-      if (!firstMapImg && isMapCandidate) firstMapImg = f;
+      const isMapCandidate = Boolean(f.es_mapa_base || /mapa|earth|ubic|entorno/i.test(f.filename + ' ' + f.anexo));
+      if (!firstMapImg) firstMapImg = f;
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'text-align:center; flex-shrink:0; cursor:pointer;';
       const imgEl = document.createElement('img');
       imgEl.src = `data:${f.mimetype};base64,${f.base64}`;
       imgEl.title = f.filename;
-      imgEl.style.cssText = 'width:76px; height:50px; object-fit:cover; border-radius:5px; cursor:pointer; border:2px solid ' + (isMapCandidate ? '#1D4ED8' : '#CBD5E1') + '; flex-shrink:0;';
-      imgEl.onclick = () => cargarImagenDesdeDataUrl(`data:${f.mimetype};base64,${f.base64}`);
-      thumbsCont.appendChild(imgEl);
+      imgEl.style.cssText = 'width:84px; height:54px; object-fit:cover; border-radius:6px; border:2px solid ' + (isMapCandidate ? '#1D4ED8' : '#CBD5E1') + '; display:block;';
+      const lbl = document.createElement('small');
+      lbl.innerText = f.filename.slice(0, 14);
+      lbl.style.cssText = 'font-size:0.68rem; color:#334155; display:block; margin-top:2px;';
+      wrap.appendChild(imgEl);
+      wrap.appendChild(lbl);
+      wrap.onclick = () => cargarImagenDesdeDataUrl(`data:${f.mimetype};base64,${f.base64}`);
+      thumbsCont.appendChild(wrap);
     });
-    if (!firstMapImg && FOTOS_EXPEDIENTE.length > 0) firstMapImg = FOTOS_EXPEDIENTE[0];
 
-    const srv = DATOS_ACTUALES.servicios_cercanos || {};
+    // Etiquetas estilo "Callout / Cuadro con pico direccional" (como en CROQUIS ROSA CHAVEZ.docx)
+    const propName = (DATOS_ACTUALES.propietario || 'INMUEBLE VALUADO').toUpperCase();
     CROQUIS_LABELS = [
-      { text: (DATOS_ACTUALES.propietario || 'INMUEBLE VALUADO') + ' (' + (DATOS_ACTUALES.matricula || '') + ')', x: 480, y: 280, bg: '#FEF08A' }
+      { text: propName, x: 480, y: 210, px: 480, py: 285, bg: '#FEF08A', isMain: true },
+      { text: 'CALLE DE ACCESO', x: 250, y: 340, px: 380, py: 310, bg: '#FFFFFF', isMain: false }
     ];
-    if (srv.comerciales) CROQUIS_LABELS.push({ text: srv.comerciales.slice(0, 42), x: 240, y: 150, bg: '#FFFFFF' });
-    if (srv.educativos) CROQUIS_LABELS.push({ text: srv.educativos.slice(0, 42), x: 710, y: 160, bg: '#FFFFFF' });
-    if (srv.recreacion) CROQUIS_LABELS.push({ text: srv.recreacion.slice(0, 42), x: 260, y: 420, bg: '#FFFFFF' });
-
-    CROQUIS_ARROWS = [{ x1: 360, y1: 360, x2: 465, y2: 295 }];
 
     const canvas = document.getElementById('polyCanvas');
     canvas.width = 960;
@@ -1134,15 +1178,19 @@
 
   function agregarEtiquetaCroquis() {
     const txt = document.getElementById('txtEtiquetaCroquis').value.trim();
-    if (!txt) return;
-    CROQUIS_LABELS.push({ text: txt, x: 300, y: 200, bg: '#FFFFFF' });
+    if (!txt) return alert('Escribe primero el texto de la etiqueta (ej. Carretera CA-13, Escuela, Calle de acceso).');
+    CROQUIS_LABELS.push({ text: txt.toUpperCase(), x: 260, y: 150, px: 340, py: 210, bg: '#FFFFFF', isMain: false });
+    SELECTED_LABEL_IDX = CROQUIS_LABELS.length - 1;
     document.getElementById('txtEtiquetaCroquis').value = '';
     redibujarPoligonoCanvas();
   }
 
-  function agregarFlechaCroquis() {
-    CROQUIS_ARROWS.push({ x1: 180, y1: 180, x2: 350, y2: 260 });
-    redibujarPoligonoCanvas();
+  function eliminarEtiquetaSeleccionada() {
+    if (SELECTED_LABEL_IDX >= 0 && CROQUIS_LABELS[SELECTED_LABEL_IDX]) {
+      CROQUIS_LABELS.splice(SELECTED_LABEL_IDX, 1);
+      SELECTED_LABEL_IDX = CROQUIS_LABELS.length - 1;
+      redibujarPoligonoCanvas();
+    }
   }
 
   function bindCanvasMouseEvents(canvas) {
@@ -1154,15 +1202,52 @@
       };
     };
 
-    canvas.onmousedown = (e) => {
+    canvas.ondblclick = (e) => {
+      if (POLY_EDIT_IDX !== -2) return;
       const pos = getCoords(e);
       for (let i = CROQUIS_LABELS.length - 1; i >= 0; i--) {
         const lb = CROQUIS_LABELS[i];
-        if (Math.abs(pos.x - lb.x) < 110 && Math.abs(pos.y - lb.y) < 22) {
-          DRAG_LABEL_IDX = i;
+        if (Math.abs(pos.x - lb.x) < 130 && Math.abs(pos.y - lb.y) < 24) {
+          const nuevo = prompt('Editar texto de la etiqueta:', lb.text);
+          if (nuevo !== null && nuevo.trim() !== '') {
+            lb.text = nuevo.trim();
+            redibujarPoligonoCanvas();
+          }
           return;
         }
       }
+    };
+
+    canvas.onmousedown = (e) => {
+      const pos = getCoords(e);
+      const mode = document.getElementById('polyMode').value;
+
+      if (mode === 'croquis102' || POLY_EDIT_IDX === -2) {
+        // 1. Verificar si hizo clic en la punta roja (pointer tip) de alguna flecha
+        for (let i = CROQUIS_LABELS.length - 1; i >= 0; i--) {
+          const lb = CROQUIS_LABELS[i];
+          if (Math.hypot(pos.x - lb.px, pos.y - lb.py) <= 16) {
+            DRAG_TIP_IDX = i;
+            SELECTED_LABEL_IDX = i;
+            redibujarPoligonoCanvas();
+            return;
+          }
+        }
+        // 2. Verificar si hizo clic en el cuadro de texto de alguna etiqueta
+        for (let i = CROQUIS_LABELS.length - 1; i >= 0; i--) {
+          const lb = CROQUIS_LABELS[i];
+          if (Math.abs(pos.x - lb.x) < 135 && Math.abs(pos.y - lb.y) < 24) {
+            DRAG_LABEL_IDX = i;
+            SELECTED_LABEL_IDX = i;
+            redibujarPoligonoCanvas();
+            return;
+          }
+        }
+        // En modo Croquis de Ubicación, hacer clic en el fondo NO crea polígonos accidentales
+        return;
+      }
+
+      // Modo Polígono / Línea sobre foto aérea o fachada
       const hitRadius = Math.max(14, canvas.width / 65);
       for (let i = 0; i < POLY_POINTS.length; i++) {
         if (Math.hypot(POLY_POINTS[i].x - pos.x, POLY_POINTS[i].y - pos.y) <= hitRadius) {
@@ -1177,9 +1262,19 @@
 
     canvas.onmousemove = (e) => {
       const pos = getCoords(e);
+      if (DRAG_TIP_IDX >= 0) {
+        CROQUIS_LABELS[DRAG_TIP_IDX].px = pos.x;
+        CROQUIS_LABELS[DRAG_TIP_IDX].py = pos.y;
+        redibujarPoligonoCanvas();
+        return;
+      }
       if (DRAG_LABEL_IDX >= 0) {
+        const dx = pos.x - CROQUIS_LABELS[DRAG_LABEL_IDX].x;
+        const dy = pos.y - CROQUIS_LABELS[DRAG_LABEL_IDX].y;
         CROQUIS_LABELS[DRAG_LABEL_IDX].x = pos.x;
         CROQUIS_LABELS[DRAG_LABEL_IDX].y = pos.y;
+        CROQUIS_LABELS[DRAG_LABEL_IDX].px += dx;
+        CROQUIS_LABELS[DRAG_LABEL_IDX].py += dy;
         redibujarPoligonoCanvas();
         return;
       }
@@ -1192,6 +1287,7 @@
     canvas.onmouseup = () => {
       DRAG_POINT_IDX = -1;
       DRAG_LABEL_IDX = -1;
+      DRAG_TIP_IDX = -1;
     };
   }
 
@@ -1221,6 +1317,63 @@
     ctx.restore();
   }
 
+  function drawCalloutBubble(ctx, lb, lblScale, isSelected, cleanExport) {
+    ctx.save();
+    const fontSize = Math.max(9, Math.round(13 * lblScale));
+    ctx.font = `bold ${fontSize}px Arial`;
+    const padX = Math.round(14 * lblScale);
+    const boxH = Math.round(25 * lblScale);
+    const w = ctx.measureText(lb.text).width + padX;
+    const bx = lb.x - w / 2;
+    const by = lb.y - boxH / 2;
+
+    // 1. Dibujar triángulo / pico direccional desde el borde del cuadro hasta (lb.px, lb.py)
+    const ang = Math.atan2(lb.py - lb.y, lb.px - lb.x);
+    const baseHalf = Math.min(10 * lblScale, w * 0.22);
+    const perpX = -Math.sin(ang) * baseHalf;
+    const perpY = Math.cos(ang) * baseHalf;
+
+    ctx.fillStyle = lb.bg || 'rgba(255, 255, 255, 0.94)';
+    ctx.strokeStyle = lb.isMain ? '#B45309' : '#0B192C';
+    ctx.lineWidth = lb.isMain ? 2 : 1.4;
+
+    ctx.beginPath();
+    ctx.moveTo(lb.x + perpX, lb.y + perpY);
+    ctx.lineTo(lb.px, lb.py);
+    ctx.lineTo(lb.x - perpX, lb.y - perpY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 2. Dibujar cuadro de etiqueta redondeado encima de la base del pico
+    ctx.fillRect(bx, by, w, boxH);
+    ctx.strokeRect(bx, by, w, boxH);
+
+    // Resaltar borde si está seleccionado (solo en vista de edición, no al guardar limpio)
+    if (!cleanExport && isSelected) {
+      ctx.strokeStyle = '#2563EB';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx - 2, by - 2, w + 4, boxH + 4);
+    }
+
+    // 3. Texto centrado
+    ctx.fillStyle = '#0B192C';
+    ctx.textAlign = 'center';
+    ctx.fillText(lb.text, lb.x, lb.y + Math.round(fontSize * 0.35));
+
+    // 4. Punto rojo arrastrable en la punta (solo en edición, desaparece al guardar)
+    if (!cleanExport) {
+      ctx.fillStyle = '#DC2626';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(lb.px, lb.py, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function redibujarPoligonoCanvas(cleanExport = false) {
     const canvas = document.getElementById('polyCanvas');
     const ctx = canvas.getContext('2d');
@@ -1242,14 +1395,14 @@
     const lblScale = (parseInt(document.getElementById('labelScaleRange').value, 10) || 85) / 100;
     const scaleFactor = Math.max(1, canvas.width / 1000);
 
-    if (POLY_POINTS.length > 0) {
+    if (mode !== 'croquis102' && POLY_EDIT_IDX !== -2 && POLY_POINTS.length > 0) {
       ctx.strokeStyle = color;
       ctx.lineWidth = lineW * scaleFactor;
       ctx.setLineDash([14 * scaleFactor, 8 * scaleFactor]);
       ctx.beginPath();
       ctx.moveTo(POLY_POINTS[0].x, POLY_POINTS[0].y);
       for (let i = 1; i < POLY_POINTS.length; i++) ctx.lineTo(POLY_POINTS[i].x, POLY_POINTS[i].y);
-      if ((mode === 'closed' || mode === 'croquis102') && POLY_POINTS.length >= 3) ctx.closePath();
+      if (mode === 'closed' && POLY_POINTS.length >= 3) ctx.closePath();
       ctx.stroke();
 
       if (!cleanExport) {
@@ -1268,41 +1421,8 @@
 
     if (mode === 'croquis102' || POLY_EDIT_IDX === -2) {
       drawNorthArrow(ctx, canvas.width - 45, 45);
-      CROQUIS_ARROWS.forEach(ar => {
-        ctx.save();
-        ctx.strokeStyle = '#DC2626';
-        ctx.fillStyle = '#DC2626';
-        ctx.lineWidth = Math.max(2, 3 * lblScale);
-        ctx.beginPath();
-        ctx.moveTo(ar.x1, ar.y1);
-        ctx.lineTo(ar.x2, ar.y2);
-        ctx.stroke();
-        const ang = Math.atan2(ar.y2 - ar.y1, ar.x2 - ar.x1);
-        const headLen = 12 * lblScale;
-        ctx.beginPath();
-        ctx.moveTo(ar.x2, ar.y2);
-        ctx.lineTo(ar.x2 - headLen * Math.cos(ang - 0.4), ar.y2 - headLen * Math.sin(ang - 0.4));
-        ctx.lineTo(ar.x2 - headLen * Math.cos(ang + 0.4), ar.y2 - headLen * Math.sin(ang + 0.4));
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      });
-      CROQUIS_LABELS.forEach(lb => {
-        ctx.save();
-        const fontSize = Math.max(9, Math.round(13 * lblScale));
-        ctx.font = `bold ${fontSize}px Arial`;
-        const padX = Math.round(14 * lblScale);
-        const boxH = Math.round(24 * lblScale);
-        const w = ctx.measureText(lb.text).width + padX;
-        ctx.fillStyle = lb.bg || 'rgba(255,255,255,0.92)';
-        ctx.strokeStyle = '#0B192C';
-        ctx.lineWidth = 1.2;
-        ctx.fillRect(lb.x - w / 2, lb.y - boxH / 2, w, boxH);
-        ctx.strokeRect(lb.x - w / 2, lb.y - boxH / 2, w, boxH);
-        ctx.fillStyle = '#0B192C';
-        ctx.textAlign = 'center';
-        ctx.fillText(lb.text, lb.x, lb.y + Math.round(fontSize * 0.35));
-        ctx.restore();
+      CROQUIS_LABELS.forEach((lb, idx) => {
+        drawCalloutBubble(ctx, lb, lblScale, idx === SELECTED_LABEL_IDX, cleanExport);
       });
     }
   }
@@ -1314,6 +1434,9 @@
 
   function limpiarPuntosPoligono() {
     POLY_POINTS = [];
+    if (POLY_EDIT_IDX === -2) {
+      CROQUIS_LABELS = [];
+    }
     redibujarPoligonoCanvas();
   }
 
@@ -1327,9 +1450,9 @@
     redibujarPoligonoCanvas(true);
     const canvas = document.getElementById('polyCanvas');
     const newB64 = canvas.toDataURL('image/jpeg', 0.88).split(',')[1];
+    redibujarPoligonoCanvas(false);
 
     if (POLY_EDIT_IDX === -2) {
-      // Guardar nueva lámina en Anexo 10.2
       const fname = 'Croquis_' + CROQUIS_102_TITULO.replace(/\s+/g, '_') + '_' + Date.now() + '.jpg';
       const up = await apiCall({
         action: 'upload_doc',
@@ -1364,7 +1487,7 @@
     }
 
     btn.disabled = false;
-    document.getElementById('statusModalPoly').innerText = '¡Vista guardada en el expediente! Puedes seguir ajustando o presionar Cerrar.';
+    document.getElementById('statusModalPoly').innerText = '¡Vista guardada en el expediente! Puedes seguir editando o presionar Cerrar.';
     renderGaleriaFotos();
     await guardarCambiosVisuales();
   }
