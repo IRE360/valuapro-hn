@@ -91,7 +91,7 @@
     .foto-card { border: 1px solid #CBD5E1; border-radius: 10px; padding: 12px; background: #FFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
     .foto-card img { width: 100%; height: 165px; object-fit: contain; background: #0F172A; border-radius: 6px; margin-bottom: 8px; }
     .modal-bg { position: fixed; inset: 0; background: rgba(11,25,44,0.82); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
-    .modal-box { background: #FFF; border-radius: 12px; max-width: 920px; width: 100%; padding: 20px; max-height: 94vh; overflow-y: auto; }
+    .modal-box { background: #FFF; border-radius: 12px; max-width: 960px; width: 100%; padding: 20px; max-height: 94vh; overflow-y: auto; }
     #polyCanvas { max-width: 100%; border: 2px solid var(--navy); cursor: crosshair; display: block; margin: 0 auto; border-radius: 6px; }
     .step-pill { display: inline-block; background: var(--navy); color: #FFF; font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; margin-right: 6px; vertical-align: middle; }
   </style>
@@ -128,9 +128,9 @@
 
   <!-- PANEL PRINCIPAL -->
   <div id="appView" class="hidden">
-    <!-- FASE 1: GABINETE -->
+    <!-- FASE 1: FLUJO UNIFICADO -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">FASE 1</span>Estudio Legal, Registral, Geolocalización y Croquis</h2>
+      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">FASE 1</span>Estudio Legal, Registral, Geolocalización y Croquis (Flujo Unificado)</h2>
       <div class="grid-2">
         <div>
           <label>Entidad / Plantilla Oficial de Destino</label>
@@ -143,11 +143,19 @@
           <input type="text" id="clienteInput" placeholder="Nombre completo del solicitante" />
           <label>Enlace de Google Maps o Coordenadas Geográficas</label>
           <input type="text" id="coordsLinkInput" placeholder="Ej. 15°51'21.70&quot;N 87°56'41.38&quot;O o enlace de Google Maps" />
-          <label>Documentación Base (Escritura Pública, Capturas SURE/SINAP, Google Earth/Maps)</label>
+
+          <label>1. Documentación Base (Escritura Pública, Capturas SURE/SINAP, Google Earth/Maps)</label>
           <input type="file" id="filesFase1" multiple accept=".pdf,image/*" />
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+
+          <label>2. Fotografías de Inspección (Opcional — permite análisis visual desde la generación inicial)</label>
+          <input type="file" id="filesFotosUnificado" multiple accept="image/*" />
+
+          <label>3. Croquis de Levantamiento de Campo / Medidas a mano alzada (Opcional — para extracción de m² de edificaciones)</label>
+          <input type="file" id="filesCroquisUnificado" multiple accept=".pdf,image/*" />
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
             <button class="sec" onclick="detectarMatriculasRapido()" id="btnMat">1. Consultar Matrícula (SURE)</button>
-            <button onclick="iniciarFase1()" id="btnFase1">2. Procesar Documentos y Croquis</button>
+            <button onclick="iniciarFase1()" id="btnFase1">2. Procesar Todo en Una Sola Pasada</button>
           </div>
           <div id="statusFase1" class="loader"></div>
 
@@ -162,7 +170,7 @@
             <div style="margin-top:10px; border-top:1px solid #BFDBFE; padding-top:8px;">
               <label>Anexar Capturas / PDF del Folio Real SURE y Mapas:</label>
               <input type="file" id="filesSureExtra" multiple accept=".pdf,image/*" />
-              <button onclick="anexarSureYProcesar()" id="btnSureExtra" style="padding:7px 14px; font-size:0.85rem;">Subir y Generar Pre-Avalúo</button>
+              <button onclick="anexarSureYProcesar()" id="btnSureExtra" style="padding:7px 14px; font-size:0.85rem;">Subir y Procesar Todo</button>
             </div>
           </div>
         </div>
@@ -191,7 +199,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="sec" onclick="guardarCambiosVisuales()">Guardar Cambios</button>
-          <button class="ok" onclick="exportarPlantillaOficial()" id="btnExportarOficial">Exportar Informe Oficial (Plantilla Drive)</button>
+          <button class="ok" onclick="exportarPlantillaOficial()" id="btnExportarOficial">Exportar Informe Oficial + Ross-Heidecke</button>
         </div>
       </div>
       <div id="exportStatusBox" class="loader"></div>
@@ -206,10 +214,10 @@
         <div><label>Gravámenes Vigentes</label><input id="ed_gravamenes" oninput="marcarAmarillos()" /></div>
         <div><label>Instrumento y Notario</label><input id="ed_notario" oninput="marcarAmarillos()" /></div>
         <div><label>Clave Catastral</label><input id="ed_catastro" oninput="marcarAmarillos()" /></div>
-        <div><label>Municipio / Aldea</label><input id="ed_municipio" oninput="marcarAmarillos()" /></div>
+        <div><label>Municipio / Aldea (Cabecera Urbana)</label><input id="ed_municipio" oninput="marcarAmarillos()" /></div>
       </div>
       <div class="grid-3">
-        <div><label>Dirección según Escritura</label><input id="ed_dir_esc" oninput="marcarAmarillos()" /></div>
+        <div><label>Dirección según Escritura (Cláusula 1ª)</label><input id="ed_dir_esc" oninput="marcarAmarillos()" /></div>
         <div><label>Dirección según Visita / Referencia</label><input id="ed_dir_vis" oninput="marcarAmarillos()" /></div>
         <div><label>Coordenadas Geográficas</label><input id="ed_coords" oninput="marcarAmarillos()" /></div>
       </div>
@@ -225,7 +233,7 @@
       <div class="sec-title">C. Superficie, Medidas y Valoración del Terreno</div>
       <div class="grid-3">
         <div><label>Área Total (m²)</label><input type="number" step="0.01" id="ed_area_m2" oninput="marcarAmarillos()" /></div>
-        <div><label>Área Total (v²)</label><input type="number" step="0.01" id="ed_area_v2" oninput="marcarAmarillos()" /></div>
+        <div><label>Área Total (v² = m² × 1.434267)</label><input type="number" step="0.01" id="ed_area_v2" oninput="marcarAmarillos()" /></div>
         <div>
           <label>Valor Unitario Terreno (Lps / v²)</label>
           <div style="display:flex; gap:6px;">
@@ -237,42 +245,48 @@
       </div>
       <div id="tablaLinderosContainer" style="margin-bottom:12px;"></div>
 
-      <div class="sec-title">D. Características Constructivas y Distribución</div>
+      <div class="sec-title">D. Características Constructivas, Antigüedad y Distribución</div>
       <div class="grid-3">
         <div><label>Pisos</label><input id="ed_piso" oninput="marcarAmarillos()" /></div>
-        <div><label>Paredes</label><input id="ed_paredes" oninput="marcarAmarillos()" /></div>
+        <div><label>Paredes Externas</label><input id="ed_paredes_ext" oninput="marcarAmarillos()" /></div>
+        <div><label>Paredes Internas</label><input id="ed_paredes_int" oninput="marcarAmarillos()" /></div>
         <div><label>Cielo Falso</label><input id="ed_cielo" oninput="marcarAmarillos()" /></div>
         <div><label>Techo</label><input id="ed_techo" oninput="marcarAmarillos()" /></div>
-        <div><label>Puertas</label><input id="ed_puertas" oninput="marcarAmarillos()" /></div>
-        <div><label>Ventanas</label><input id="ed_ventanas" oninput="marcarAmarillos()" /></div>
+        <div><label>Puertas / Ventanas</label><input id="ed_puertas" oninput="marcarAmarillos()" /></div>
+        <div><label>Antigüedad (años)</label><input type="number" id="ed_edad" oninput="marcarAmarillos()" /></div>
+        <div><label>Vida Útil Diseño (VUT)</label><input type="number" id="ed_vut" value="60" oninput="marcarAmarillos()" /></div>
+        <div><label>Tipo de Terreno (Medianero / Esquinero)</label><input id="ed_tipo_terreno" oninput="marcarAmarillos()" /></div>
       </div>
       <div><label>Distribución de Ambientes</label><textarea id="ed_ambientes" rows="2" oninput="marcarAmarillos()"></textarea></div>
-      <div><label>Observaciones Técnicas / Legales</label><textarea id="ed_obs" rows="2" oninput="marcarAmarillos()"></textarea></div>
+      <div><label>Observaciones Técnicas / Legales (Máx. 420 caracteres)</label><textarea id="ed_obs" rows="2" maxlength="420" oninput="marcarAmarillos()"></textarea></div>
     </div>
 
-    <!-- FASE 2: GESTOR INTELIGENTE DE FOTOS Y CIERRE DE CAMPO -->
+    <!-- FASE 2: GESTOR INTELIGENTE DE FOTOS, LINDEROS Y CROQUIS DE UBICACIÓN (ANEXO 10.2) -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">FASE 2</span>Gestor Fotográfico, Trazado de Linderos y Cierre de Inspección</h2>
+      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">FASE 2</span>Gestor Fotográfico, Trazado de Linderos y Croquis de Ubicación (Anexo 10.2)</h2>
       <div class="grid-2">
         <div>
           <label>Expediente Activo</label>
           <select id="expFase2Select" onchange="cargarExpedienteEnEditor(this.value)"></select>
-          <label>Cargar Fotografías de Inspección, Tomas Aéreas y Notas de Campo</label>
+          <label>Agregar Fotografías Adicionales o Notas de Campo</label>
           <input type="file" id="filesFase2" multiple accept=".pdf,image/*" />
           <label>Notas de Campo / Parámetros de Construcción (Opcional)</label>
-          <textarea id="notasCalculosInput" rows="2" placeholder="Ej. Área construida 140 m², edad 5 años, estado bueno..."></textarea>
+          <textarea id="notasCalculosInput" rows="2" placeholder="Ej. Casa principal 145 m², porche 18 m², lavandería 12 m², edad 5 años..."></textarea>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button onclick="clasificarYSubirFotos()" id="btnClasificarFotos">1. Clasificar y Subir Fotos Nuevas</button>
+            <button onclick="clasificarYSubirFotos()" id="btnClasificarFotos">1. Clasificar y Subir Fotos</button>
             <button class="sec" onclick="recuperarFotosDrive()" id="btnRecFotos">Recuperar Fotos de Drive</button>
-            <button class="ok" onclick="iniciarFase2()" id="btnFase2">2. Procesar Inspección</button>
+            <button class="ok" onclick="iniciarFase2()" id="btnFase2">2. Reprocesar Inspección</button>
           </div>
           <div id="statusFase2" class="loader"></div>
         </div>
         <div style="background:#F8FAFC; padding:14px; border-radius:8px; border:1px solid #E2E8F0;">
-          <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Herramientas del Módulo Fotográfico:</div>
-          <p style="font-size:0.86rem; margin:0 0 6px;">• <b>Anti-duplicados automático:</b> Si vuelves a seleccionar una carpeta completa para añadir fotos nuevas, las imágenes ya cargadas en el expediente se omiten automáticamente.</p>
-          <p style="font-size:0.86rem; margin:0 0 6px;">• <b>Trazado de Polígono o Línea de Frente:</b> Haz clic en <b>Trazar Linderos / Línea</b> en cualquier fotografía aérea, fachada o calle para marcar límites en amarillo y arrastrar los vértices con el mouse.</p>
-          <p style="font-size:0.86rem; margin:0;">• <b>Exportación Directa:</b> Al finalizar, presiona <b>Exportar Informe Oficial (Plantilla Drive)</b> para descargar el Excel (.xlsx) o Word (.docx) institucional.</p>
+          <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Herramientas Visuales y Anexo 10.2:</div>
+          <p style="font-size:0.86rem; margin:0 0 6px;">• <b>Trazado de Polígono o Línea de Frente:</b> Haz clic en <b>Trazar Linderos / Línea</b> en cualquier foto aérea o fachada para marcar límites en amarillo y arrastrar vértices.</p>
+          <p style="font-size:0.86rem; margin:0 0 8px;">• <b>Generador de Láminas Anexo 10.2 (Macro y Micro Ubicación):</b> Crea croquis con flecha de Norte, etiquetas arrastrables para calles/hitos/colindantes y flechas direccionales para incrustarlos directo en el Anexo 10.2.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="gold" type="button" onclick="abrirEditorCroquis102('Macro Ubicación')">Crear Lámina 1: Macro Ubicación (10.2)</button>
+            <button class="gold" type="button" onclick="abrirEditorCroquis102('Micro Ubicación')">Crear Lámina 2: Micro Ubicación (10.2)</button>
+          </div>
         </div>
       </div>
 
@@ -281,8 +295,8 @@
 
     <!-- ENTRENAMIENTO PRIVADO DE IA -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.08rem; color:var(--navy);"><span class="step-pill">IA PRIVADA</span>Entrenar Base de Conocimiento con Avalúos Terminados</h2>
-      <p style="font-size:0.86rem; color:#475569; margin-top:0;">Sube un avalúo finalizado y revisado (.xlsx o .docx) para que el sistema aprenda tu estilo de redacción técnica, valores de zona y nomenclatura de fotografías en tu base privada.</p>
+      <h2 style="margin-top:0; font-size:1.08rem; color:var(--navy);"><span class="step-pill">IA PRIVADA</span>Entrenar Base de Conocimiento con Avalúos y Cuadros de Costos</h2>
+      <p style="font-size:0.86rem; color:#475569; margin-top:0;">Sube un avalúo finalizado (.xlsx/.docx) o un cuadro de costos unitarios de edificaciones (.xlsx) para ampliar la memoria interna privada.</p>
       <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
         <input type="file" id="fileEntrenarIA" accept=".xlsx,.docx" style="max-width:420px; margin:0;" />
         <button class="gold" onclick="entrenarConEjemploFinal()" id="btnEntrenarIA">Guardar en Memoria Privada IA</button>
@@ -308,20 +322,21 @@
   </div>
 </div>
 
-<!-- MODAL EDITOR INTERACTIVO DE POLÍGONO Y LÍNEA SOBRE FOTO -->
+<!-- MODAL EDITOR INTERACTIVO DE POLÍGONO, LÍNEA Y CROQUIS 10.2 -->
 <div id="modalPoligono" class="modal-bg hidden">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="margin:0; color:var(--navy);">Editor de Linderos y Líneas de Frente sobre Fotografía</h3>
+      <h3 style="margin:0; color:var(--navy);" id="modalPolyTitle">Editor de Linderos y Líneas de Frente sobre Fotografía</h3>
       <button class="sec" onclick="cerrarModalPoligono()">Cerrar</button>
     </div>
-    <p style="font-size:0.85rem; margin:0 0 10px; color:#475569;">Haz clic para colocar puntos. Puedes <b>arrastrar cualquier vértice con el mouse</b> en todo momento para ajustarlo con precisión.</p>
+    <p style="font-size:0.85rem; margin:0 0 10px; color:#475569;" id="modalPolyHelp">Haz clic para colocar puntos. Puedes <b>arrastrar cualquier vértice o etiqueta con el mouse</b> para ajustarlo con precisión.</p>
     <div style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; align-items:center; background:#F8FAFC; padding:10px; border-radius:8px; border:1px solid #CBD5E1;">
       <div>
-        <label style="margin:0 0 2px;">Modo de Trazo</label>
+        <label style="margin:0 0 2px;">Modo de Herramienta</label>
         <select id="polyMode" onchange="redibujarPoligonoCanvas()" style="width:auto; margin:0; padding:6px;">
           <option value="closed">Polígono Cerrado (Dron / Aérea)</option>
           <option value="open">Línea Abierta (Fachada / Calle)</option>
+          <option value="croquis102">Croquis de Ubicación / Entorno (Anexo 10.2)</option>
         </select>
       </div>
       <div>
@@ -332,12 +347,18 @@
         </select>
       </div>
       <div>
-        <label style="margin:0 0 2px;">Grosor Línea: <span id="lblGrosor">5</span>px</label>
-        <input type="range" id="polyWidth" min="2" max="14" value="5" oninput="document.getElementById('lblGrosor').innerText=this.value; redibujarPoligonoCanvas();" style="width:120px; margin:0;" />
+        <label style="margin:0 0 2px;">Grosor: <span id="lblGrosor">5</span>px</label>
+        <input type="range" id="polyWidth" min="2" max="14" value="5" oninput="document.getElementById('lblGrosor').innerText=this.value; redibujarPoligonoCanvas();" style="width:100px; margin:0;" />
       </div>
-      <button class="sec" onclick="deshacerUltimoPunto()">Deshacer Punto</button>
-      <button class="sec" onclick="limpiarPuntosPoligono()">Limpiar Todo</button>
-      <button class="ok" onclick="guardarPoligonoEnFoto()" id="btnGuardarPoly">Guardar Trazo en Foto</button>
+      <div id="croquis102Tools" class="hidden" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <input type="file" id="bgCroquis102File" accept="image/*" onchange="cargarFondoCroquis102(this)" style="width:190px; margin:0; padding:4px; font-size:0.78rem;" />
+        <input type="text" id="txtEtiquetaCroquis" placeholder="Texto calle / hito..." style="width:150px; margin:0; padding:5px;" />
+        <button class="sec" type="button" onclick="agregarEtiquetaCroquis()" style="padding:6px 10px;">+ Etiqueta</button>
+        <button class="sec" type="button" onclick="agregarFlechaCroquis()" style="padding:6px 10px;">+ Flecha</button>
+      </div>
+      <button class="sec" type="button" onclick="deshacerUltimoPunto()">Deshacer</button>
+      <button class="sec" type="button" onclick="limpiarPuntosPoligono()">Limpiar</button>
+      <button class="ok" type="button" onclick="guardarPoligonoEnFoto()" id="btnGuardarPoly">Guardar en Expediente</button>
     </div>
     <canvas id="polyCanvas"></canvas>
   </div>
@@ -356,6 +377,10 @@
   let POLY_POINTS = [];
   let POLY_IMG_OBJ = null;
   let DRAG_POINT_IDX = -1;
+  let CROQUIS_LABELS = [];
+  let CROQUIS_ARROWS = [];
+  let DRAG_LABEL_IDX = -1;
+  let CROQUIS_102_TITULO = '';
 
   window.onload = () => { if (USER_EMAIL && SESSION_TOKEN) showApp(); };
 
@@ -472,7 +497,7 @@
     for (let i = 0; i < fileList.length; i++) {
       statusEl.innerText = `Subiendo archivo ${i+1} de ${fileList.length} a Drive...`;
       const isImg = fileList[i].type.startsWith('image/');
-      const prep = isImg ? await optimizeImage(fileList[i], 1800) : await fileToBase64(fileList[i]);
+      const prep = isImg ? await optimizeImage(fileList[i], 1600) : await fileToBase64(fileList[i]);
       await apiCall({ action: 'upload_doc', expediente_id: expId, filename: prefix + fileList[i].name, mimetype: prep.mimetype, base64: prep.base64 });
     }
   }
@@ -484,7 +509,9 @@
     const st = document.getElementById('statusFase1');
     btn.disabled = true;
 
-    EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random()*900);
+    if (!EXPEDIENTE_ACTUAL_ID) {
+      EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random()*900);
+    }
     await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st);
 
     st.innerText = 'Extrayendo matrícula para consulta en SURE...';
@@ -519,25 +546,41 @@
     if (filesSure.length) {
       await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, filesSure, st);
     }
-    await ejecutarProcesamientoFase1(EXPEDIENTE_ACTUAL_ID, st);
+    await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st);
     btn.disabled = false;
   }
 
   async function iniciarFase1() {
     const files = document.getElementById('filesFase1').files;
-    if (!files.length && !EXPEDIENTE_ACTUAL_ID) return alert('Adjunta la escritura o el Folio Real.');
+    const fotosUnif = document.getElementById('filesFotosUnificado').files;
+    const croquisUnif = document.getElementById('filesCroquisUnificado').files;
+
+    if (!files.length && !fotosUnif.length && !EXPEDIENTE_ACTUAL_ID) {
+      return alert('Adjunta al menos la escritura, el Folio Real o las fotografías de inspección.');
+    }
     const btn = document.getElementById('btnFase1');
     const st = document.getElementById('statusFase1');
     btn.disabled = true;
 
-    EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random()*900);
-    await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st);
-    await ejecutarProcesamientoFase1(EXPEDIENTE_ACTUAL_ID, st);
+    // Anti-duplicación: reutilizar EXPEDIENTE_ACTUAL_ID si ya existe abierto
+    if (!EXPEDIENTE_ACTUAL_ID) {
+      EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random()*900);
+    }
+
+    if (files.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st, '');
+    if (croquisUnif.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, croquisUnif, st, 'CROQUIS_');
+
+    // Si subió fotos en Fase 1, clasificarlas y subirlas en el mismo paso
+    if (fotosUnif.length) {
+      await procesarLoteArchivosFotos(EXPEDIENTE_ACTUAL_ID, fotosUnif, st);
+    }
+
+    await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st);
     btn.disabled = false;
   }
 
-  async function ejecutarProcesamientoFase1(expId, st) {
-    st.innerText = 'Analizando escritura, SURE y geolocalizando entorno con IA...';
+  async function ejecutarProcesamientoUnificado(expId, st) {
+    st.innerText = 'Ejecutando cruce integral (Escritura + SURE + Mapas + Visión IA de Fotos/Croquis)...';
     const res = await apiCall({
       action: 'procesar_fase1',
       expediente_id: expId,
@@ -546,10 +589,17 @@
       coords_link: document.getElementById('coordsLinkInput').value
     });
     if (res.ok) {
-      st.innerText = '¡Pre-Avalúo y Croquis generados! Revisa la ficha técnica abajo.';
+      st.innerText = '¡Pre-Avalúo Integral y Croquis generados! Revisa la ficha técnica y las fotografías abajo.';
       DATOS_ACTUALES = res.data;
-      llenarEditorVisual(expId, res.data);
-      dibujarMachote(res.data);
+      if (FOTOS_EXPEDIENTE.length > 0) {
+        DATOS_ACTUALES.fotos_clasificadas = FOTOS_EXPEDIENTE.map(f => ({
+          filename: f.filename, anexo: f.anexo, etiqueta: f.etiqueta,
+          requiere_poligono: f.requiere_poligono, incluir: f.incluir, driveUrl: f.driveUrl
+        }));
+        await apiCall({ action: 'guardar_edicion', expediente_id: expId, data: DATOS_ACTUALES });
+      }
+      llenarEditorVisual(expId, DATOS_ACTUALES);
+      dibujarMachote(DATOS_ACTUALES);
       cargarExpedientes();
     } else {
       st.innerText = 'Error: ' + res.error;
@@ -624,18 +674,21 @@
 
     const mat = d.materiales || {};
     document.getElementById('ed_piso').value = mat.piso || '';
-    document.getElementById('ed_paredes').value = [mat.paredes_ext, mat.paredes_int].filter(Boolean).join(' / ');
+    document.getElementById('ed_paredes_ext').value = mat.paredes_ext || '';
+    document.getElementById('ed_paredes_int').value = mat.paredes_int || '';
     document.getElementById('ed_cielo').value = mat.cielo_falso || '';
     document.getElementById('ed_techo').value = mat.techo || '';
-    document.getElementById('ed_puertas').value = mat.puertas || '';
-    document.getElementById('ed_ventanas').value = mat.ventanas || '';
+    document.getElementById('ed_puertas').value = [mat.puertas, mat.ventanas].filter(Boolean).join(' / ');
+    document.getElementById('ed_edad').value = d.edad_anos !== undefined ? d.edad_anos : '';
+    document.getElementById('ed_vut').value = d.vut || 60;
+    document.getElementById('ed_tipo_terreno').value = d.tipo_terreno || 'Medianero';
     document.getElementById('ed_ambientes').value = d.ambientes || '';
-    document.getElementById('ed_obs').value = d.observaciones_finales || d.observaciones_legales || '';
+    document.getElementById('ed_obs').value = (d.observaciones_finales || d.observaciones_legales || '').slice(0, 420);
     marcarAmarillos();
   }
 
   function marcarAmarillos() {
-    const ids = ['ed_cliente','ed_propietario','ed_matricula','ed_asiento','ed_dominio','ed_gravamenes','ed_notario','ed_catastro','ed_municipio','ed_dir_esc','ed_dir_vis','ed_coords','ed_edu','ed_med','ed_com','ed_rec','ed_area_m2','ed_area_v2','ed_vu_v2','ed_piso','ed_paredes','ed_cielo','ed_techo','ed_puertas','ed_ventanas','ed_ambientes','ed_obs'];
+    const ids = ['ed_cliente','ed_propietario','ed_matricula','ed_asiento','ed_dominio','ed_gravamenes','ed_notario','ed_catastro','ed_municipio','ed_dir_esc','ed_dir_vis','ed_coords','ed_edu','ed_med','ed_com','ed_rec','ed_area_m2','ed_area_v2','ed_vu_v2','ed_piso','ed_paredes_ext','ed_paredes_int','ed_cielo','ed_techo','ed_puertas','ed_edad','ed_vut','ed_tipo_terreno','ed_ambientes','ed_obs'];
     ids.forEach(id => {
       const el = document.getElementById(id);
       if (!el.value || el.value === '0') el.classList.add('faltante');
@@ -687,16 +740,19 @@
     DATOS_ACTUALES.area_m2 = parseFloat(document.getElementById('ed_area_m2').value) || 0;
     DATOS_ACTUALES.area_v2 = parseFloat(document.getElementById('ed_area_v2').value) || 0;
     DATOS_ACTUALES.valor_unitario_v2 = parseFloat(document.getElementById('ed_vu_v2').value) || 0;
+    DATOS_ACTUALES.edad_anos = parseInt(document.getElementById('ed_edad').value, 10) || 0;
+    DATOS_ACTUALES.vut = parseInt(document.getElementById('ed_vut').value, 10) || 60;
+    DATOS_ACTUALES.tipo_terreno = document.getElementById('ed_tipo_terreno').value;
     DATOS_ACTUALES.ambientes = document.getElementById('ed_ambientes').value;
-    DATOS_ACTUALES.observaciones_finales = document.getElementById('ed_obs').value;
-    DATOS_ACTUALES.materiales = {
+    DATOS_ACTUALES.observaciones_finales = document.getElementById('ed_obs').value.slice(0, 420);
+    DATOS_ACTUALES.materiales = Object.assign({}, DATOS_ACTUALES.materiales || {}, {
       piso: document.getElementById('ed_piso').value,
-      paredes_ext: document.getElementById('ed_paredes').value,
+      paredes_ext: document.getElementById('ed_paredes_ext').value,
+      paredes_int: document.getElementById('ed_paredes_int').value,
       cielo_falso: document.getElementById('ed_cielo').value,
       techo: document.getElementById('ed_techo').value,
-      puertas: document.getElementById('ed_puertas').value,
-      ventanas: document.getElementById('ed_ventanas').value
-    };
+      puertas: document.getElementById('ed_puertas').value
+    });
     DATOS_ACTUALES.fotos_clasificadas = FOTOS_EXPEDIENTE.map(f => ({
       filename: f.filename,
       anexo: f.anexo,
@@ -713,12 +769,15 @@
     dibujarMachote(DATOS_ACTUALES);
     const res = await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
     if (res.ok) {
-      alert('Cambios guardados correctamente.');
+      if (res.data) {
+        DATOS_ACTUALES = res.data;
+        llenarEditorVisual(EXPEDIENTE_ACTUAL_ID, DATOS_ACTUALES);
+      }
+      alert('Cambios guardados y validados correctamente.');
       cargarExpedientes();
     }
   }
 
-  // --- EXPORTAR DESDE PLANTILLA OFICIAL EN DRIVE (.xlsx o .docx) ---
   async function exportarPlantillaOficial() {
     if (!EXPEDIENTE_ACTUAL_ID) return alert('Abre o crea primero un expediente.');
     const btn = document.getElementById('btnExportarOficial');
@@ -726,7 +785,7 @@
     btn.disabled = true;
     sincronizarObjetoDatos();
 
-    st.innerText = 'Generando archivo oficial desde plantilla de Google Drive...';
+    st.innerText = 'Generando archivo oficial + Memoria Ross-Heidecke desde Google Drive...';
     await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
 
     const res = await apiCall({
@@ -739,26 +798,19 @@
 
     btn.disabled = false;
     if (res.ok) {
-      st.innerHTML = `¡Informe generado! <a href="${res.downloadUrl}" target="_blank" style="color:#15803D; font-weight:700; text-decoration:underline;">Descargar ${res.filename}</a> | <a href="${res.viewUrl}" target="_blank">Abrir en Google Drive</a>`;
+      let linksHtml = `¡Informe generado! <a href="${res.downloadUrl}" target="_blank" style="color:#15803D; font-weight:700; text-decoration:underline;">Descargar ${res.filename}</a>`;
+      if (res.rossDownloadUrl) {
+        linksHtml += ` | <a href="${res.rossDownloadUrl}" target="_blank" style="color:#B45309; font-weight:700; text-decoration:underline;">Descargar Memoria Ross-Heidecke (.xlsx)</a>`;
+      }
+      linksHtml += ` | <a href="${res.viewUrl}" target="_blank">Abrir en Google Drive</a>`;
+      st.innerHTML = linksHtml;
       window.open(res.downloadUrl, '_blank');
     } else {
       st.innerText = 'Error al generar plantilla: ' + res.error;
     }
   }
 
-  // --- GESTOR INTELIGENTE DE FOTOS CON ANTI-DUPLICADOS ---
-  async function clasificarYSubirFotos() {
-    const expId = document.getElementById('expFase2Select').value || EXPEDIENTE_ACTUAL_ID;
-    const files = document.getElementById('filesFase2').files;
-    if (!expId) return alert('Selecciona primero un expediente en curso.');
-    if (!files.length) return alert('Selecciona las fotos de inspección o notas de campo.');
-
-    EXPEDIENTE_ACTUAL_ID = expId;
-    const btn = document.getElementById('btnClasificarFotos');
-    const st = document.getElementById('statusFase2');
-    btn.disabled = true;
-
-    // Filtrar duplicados por nombre contra las fotos ya cargadas en FOTOS_EXPEDIENTE
+  async function procesarLoteArchivosFotos(expId, files, st) {
     const existentesNames = new Set(FOTOS_EXPEDIENTE.map(x => x.filename));
     const nuevas = [];
     let omitidas = 0;
@@ -787,14 +839,13 @@
     }
 
     if (!nuevas.length) {
-      btn.disabled = false;
-      st.innerText = `Las ${omitidas} fotos seleccionadas ya estaban guardadas en el expediente (0 duplicados subidos).`;
+      st.innerText = `Las ${omitidas} fotos seleccionadas ya estaban guardadas (0 duplicados).`;
       return;
     }
 
     const soloImgs = nuevas.filter(f => f.mimetype.startsWith('image/'));
     const batchSize = 6;
-    const contexto = `${document.getElementById('ed_dir_vis').value} | Coords: ${document.getElementById('ed_coords').value}`;
+    const contexto = `${document.getElementById('ed_dir_vis').value || ''} | Coords: ${document.getElementById('ed_coords').value || ''}`;
 
     for (let b = 0; b < soloImgs.length; b += batchSize) {
       const lote = soloImgs.slice(b, b + batchSize);
@@ -806,7 +857,12 @@
         mimetype: item.mimetype,
         exifHint: item.exifHint
       }));
-      const res = await apiCall({ action: 'clasificar_lote_fotos', lote: payloadLote, contexto: contexto });
+      const res = await apiCall({
+        action: 'clasificar_lote_fotos',
+        lote: payloadLote,
+        contexto: contexto,
+        linderos: DATOS_ACTUALES.linderos || []
+      });
       if (res.ok && res.data && res.data.clasificaciones) {
         res.data.clasificaciones.forEach(c => {
           if (lote[c.index]) {
@@ -832,9 +888,24 @@
       FOTOS_EXPEDIENTE.push(f);
     }
 
-    btn.disabled = false;
-    st.innerText = `¡${nuevas.length} archivos nuevos clasificados y guardados! (${omitidas} duplicados omitidos).`;
     renderGaleriaFotos();
+  }
+
+  async function clasificarYSubirFotos() {
+    const expId = document.getElementById('expFase2Select').value || EXPEDIENTE_ACTUAL_ID;
+    const files = document.getElementById('filesFase2').files;
+    if (!expId) return alert('Selecciona primero un expediente en curso.');
+    if (!files.length) return alert('Selecciona las fotos de inspección o notas de campo.');
+
+    EXPEDIENTE_ACTUAL_ID = expId;
+    const btn = document.getElementById('btnClasificarFotos');
+    const st = document.getElementById('statusFase2');
+    btn.disabled = true;
+
+    await procesarLoteArchivosFotos(expId, files, st);
+
+    btn.disabled = false;
+    st.innerText = 'Fotografías clasificadas y guardadas correctamente.';
     await guardarCambiosVisuales();
   }
 
@@ -856,8 +927,8 @@
             <option ${f.anexo.includes('Anexo 2')?'selected':''}>Anexo 2: Fachadas y Exteriores</option>
             <option ${f.anexo.includes('Anexo 3')?'selected':''}>Anexo 3: Terreno y Calles de Acceso</option>
             <option ${f.anexo.includes('Anexo 4')?'selected':''}>Anexo 4: Áreas Interiores y Acabados</option>
+            <option ${f.anexo.includes('10.2')?'selected':''}>Anexo 10.2: Planos y Croquis de Ubicación</option>
             <option ${f.anexo.includes('Anexo 6')?'selected':''}>Anexo 6: Riesgos y Hallazgos</option>
-            <option ${f.anexo.includes('Notas')?'selected':''}>Notas / Croquis de Campo</option>
           </select>
           <label>Pie de Foto</label>
           <input value="${f.etiqueta}" onchange="FOTOS_EXPEDIENTE[${idx}].etiqueta=this.value" />
@@ -869,11 +940,19 @@
     });
   }
 
-  // --- EDITOR INTERACTIVO DE POLÍGONO Y LÍNEA CON ARRASTRE DE VÉRTICES ---
+  // --- EDITOR INTERACTIVO: POLÍGONO, LÍNEA Y CROQUIS DE UBICACIÓN (ANEXO 10.2) ---
   function abrirEditorPoligono(idx) {
     POLY_EDIT_IDX = idx;
     POLY_POINTS = [];
+    CROQUIS_LABELS = [];
+    CROQUIS_ARROWS = [];
     DRAG_POINT_IDX = -1;
+    DRAG_LABEL_IDX = -1;
+    CROQUIS_102_TITULO = '';
+    document.getElementById('croquis102Tools').classList.add('hidden');
+    document.getElementById('polyMode').value = 'closed';
+    document.getElementById('modalPolyTitle').innerText = 'Editor de Linderos y Líneas de Frente sobre Fotografía';
+
     const f = FOTOS_EXPEDIENTE[idx];
     document.getElementById('modalPoligono').classList.remove('hidden');
     const canvas = document.getElementById('polyCanvas');
@@ -885,7 +964,72 @@
       ctx.drawImage(POLY_IMG_OBJ, 0, 0);
     };
     POLY_IMG_OBJ.src = `data:${f.mimetype};base64,${f.base64}`;
+    bindCanvasMouseEvents(canvas);
+  }
 
+  function abrirEditorCroquis102(tipoLamina) {
+    if (!EXPEDIENTE_ACTUAL_ID) return alert('Abre o crea primero un expediente.');
+    POLY_EDIT_IDX = -2; // Modo nueva lámina 10.2
+    CROQUIS_102_TITULO = tipoLamina;
+    POLY_POINTS = [];
+    DRAG_POINT_IDX = -1;
+    DRAG_LABEL_IDX = -1;
+    document.getElementById('modalPoligono').classList.remove('hidden');
+    document.getElementById('croquis102Tools').classList.remove('hidden');
+    document.getElementById('polyMode').value = 'croquis102';
+    document.getElementById('modalPolyTitle').innerText = 'Generador de Croquis de ' + tipoLamina + ' (Anexo 10.2)';
+
+    const linderos = DATOS_ACTUALES.linderos || [];
+    const getL = (r) => linderos.find(x => String(x.rumbo).toLowerCase().includes(r)) || { colindante: r.toUpperCase() };
+    CROQUIS_LABELS = [
+      { text: 'INMUEBLE VALUADO (' + (DATOS_ACTUALES.matricula || '') + ')', x: 420, y: 270, bg: '#FEF08A' },
+      { text: 'Norte: ' + getL('norte').colindante, x: 420, y: 120, bg: '#FFFFFF' },
+      { text: 'Sur: ' + getL('sur').colindante, x: 420, y: 430, bg: '#FFFFFF' },
+      { text: 'Este: ' + getL('este').colindante, x: 680, y: 270, bg: '#FFFFFF' },
+      { text: 'Oeste: ' + getL('oeste').colindante, x: 140, y: 270, bg: '#FFFFFF' }
+    ];
+    CROQUIS_ARROWS = [{ x1: 200, y1: 480, x2: 390, y2: 310 }];
+
+    const canvas = document.getElementById('polyCanvas');
+    canvas.width = 960;
+    canvas.height = 560;
+    POLY_IMG_OBJ = null;
+    redibujarPoligonoCanvas();
+    bindCanvasMouseEvents(canvas);
+  }
+
+  function cargarFondoCroquis102(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.getElementById('polyCanvas');
+        canvas.width = 960;
+        canvas.height = Math.round((img.height * 960) / img.width);
+        POLY_IMG_OBJ = img;
+        redibujarPoligonoCanvas();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function agregarEtiquetaCroquis() {
+    const txt = document.getElementById('txtEtiquetaCroquis').value.trim();
+    if (!txt) return;
+    CROQUIS_LABELS.push({ text: txt, x: 300, y: 200, bg: '#FFFFFF' });
+    document.getElementById('txtEtiquetaCroquis').value = '';
+    redibujarPoligonoCanvas();
+  }
+
+  function agregarFlechaCroquis() {
+    CROQUIS_ARROWS.push({ x1: 180, y1: 180, x2: 350, y2: 260 });
+    redibujarPoligonoCanvas();
+  }
+
+  function bindCanvasMouseEvents(canvas) {
     const getCoords = (e) => {
       const rect = canvas.getBoundingClientRect();
       return {
@@ -896,69 +1040,153 @@
 
     canvas.onmousedown = (e) => {
       const pos = getCoords(e);
+      // Revisar etiquetas arrastrables primero
+      for (let i = CROQUIS_LABELS.length - 1; i >= 0; i--) {
+        const lb = CROQUIS_LABELS[i];
+        if (Math.abs(pos.x - lb.x) < 110 && Math.abs(pos.y - lb.y) < 22) {
+          DRAG_LABEL_IDX = i;
+          return;
+        }
+      }
       const hitRadius = Math.max(14, canvas.width / 65);
-      // Verificar si tocó un vértice existente para arrastrarlo
       for (let i = 0; i < POLY_POINTS.length; i++) {
-        const dx = POLY_POINTS[i].x - pos.x;
-        const dy = POLY_POINTS[i].y - pos.y;
-        if (Math.hypot(dx, dy) <= hitRadius) {
+        if (Math.hypot(POLY_POINTS[i].x - pos.x, POLY_POINTS[i].y - pos.y) <= hitRadius) {
           DRAG_POINT_IDX = i;
           return;
         }
       }
-      // Si no tocó vértice, agregar nuevo punto
       POLY_POINTS.push(pos);
       DRAG_POINT_IDX = POLY_POINTS.length - 1;
       redibujarPoligonoCanvas();
     };
 
     canvas.onmousemove = (e) => {
-      if (DRAG_POINT_IDX < 0) return;
-      POLY_POINTS[DRAG_POINT_IDX] = getCoords(e);
-      redibujarPoligonoCanvas();
+      const pos = getCoords(e);
+      if (DRAG_LABEL_IDX >= 0) {
+        CROQUIS_LABELS[DRAG_LABEL_IDX].x = pos.x;
+        CROQUIS_LABELS[DRAG_LABEL_IDX].y = pos.y;
+        redibujarPoligonoCanvas();
+        return;
+      }
+      if (DRAG_POINT_IDX >= 0) {
+        POLY_POINTS[DRAG_POINT_IDX] = pos;
+        redibujarPoligonoCanvas();
+      }
     };
 
     canvas.onmouseup = () => {
       DRAG_POINT_IDX = -1;
+      DRAG_LABEL_IDX = -1;
     };
   }
 
-  function redibujarPoligonoCanvas() {
+  function drawNorthArrow(ctx, x, y) {
+    ctx.save();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#0B192C';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#DC2626';
+    ctx.beginPath();
+    ctx.moveTo(x, y - 20);
+    ctx.lineTo(x - 8, y + 6);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x + 8, y + 6);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#0B192C';
+    ctx.font = 'bold 13px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('N', x, y + 20);
+    ctx.restore();
+  }
+
+  function redibujarPoligonoCanvas(cleanExport = false) {
     const canvas = document.getElementById('polyCanvas');
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(POLY_IMG_OBJ, 0, 0);
-    if (!POLY_POINTS.length) return;
+
+    if (POLY_IMG_OBJ) {
+      ctx.drawImage(POLY_IMG_OBJ, 0, 0, canvas.width, canvas.height);
+    } else {
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+    }
 
     const color = document.getElementById('polyColor').value;
     const mode = document.getElementById('polyMode').value;
     const lineW = parseInt(document.getElementById('polyWidth').value, 10) || 5;
     const scaleFactor = Math.max(1, canvas.width / 1000);
 
-    ctx.strokeStyle = color;
-    ctx.lineWidth = lineW * scaleFactor;
-    ctx.setLineDash([14 * scaleFactor, 8 * scaleFactor]);
-    ctx.beginPath();
-    ctx.moveTo(POLY_POINTS[0].x, POLY_POINTS[0].y);
-    for (let i = 1; i < POLY_POINTS.length; i++) {
-      ctx.lineTo(POLY_POINTS[i].x, POLY_POINTS[i].y);
-    }
-    if (mode === 'closed' && POLY_POINTS.length >= 3) {
-      ctx.closePath();
-    }
-    ctx.stroke();
-
-    // Vértices finos y discretos
-    ctx.setLineDash([]);
-    ctx.fillStyle = color;
-    ctx.strokeStyle = '#0B192C';
-    ctx.lineWidth = 1.5 * scaleFactor;
-    POLY_POINTS.forEach(p => {
+    if (POLY_POINTS.length > 0) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineW * scaleFactor;
+      ctx.setLineDash([14 * scaleFactor, 8 * scaleFactor]);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, (lineW * 0.9) * scaleFactor, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(POLY_POINTS[0].x, POLY_POINTS[0].y);
+      for (let i = 1; i < POLY_POINTS.length; i++) ctx.lineTo(POLY_POINTS[i].x, POLY_POINTS[i].y);
+      if ((mode === 'closed' || mode === 'croquis102') && POLY_POINTS.length >= 3) ctx.closePath();
       ctx.stroke();
-    });
+
+      if (!cleanExport) {
+        ctx.setLineDash([]);
+        ctx.fillStyle = color;
+        ctx.strokeStyle = '#0B192C';
+        ctx.lineWidth = 1.5 * scaleFactor;
+        POLY_POINTS.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, (lineW * 0.9) * scaleFactor, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+      }
+    }
+
+    if (mode === 'croquis102' || POLY_EDIT_IDX === -2) {
+      drawNorthArrow(ctx, canvas.width - 50, 50);
+      // Dibujar flechas direccionales
+      CROQUIS_ARROWS.forEach(ar => {
+        ctx.save();
+        ctx.strokeStyle = '#DC2626';
+        ctx.fillStyle = '#DC2626';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(ar.x1, ar.y1);
+        ctx.lineTo(ar.x2, ar.y2);
+        ctx.stroke();
+        const ang = Math.atan2(ar.y2 - ar.y1, ar.x2 - ar.x1);
+        ctx.beginPath();
+        ctx.moveTo(ar.x2, ar.y2);
+        ctx.lineTo(ar.x2 - 12 * Math.cos(ang - 0.4), ar.y2 - 12 * Math.sin(ang - 0.4));
+        ctx.lineTo(ar.x2 - 12 * Math.cos(ang + 0.4), ar.y2 - 12 * Math.sin(ang + 0.4));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      });
+      // Dibujar etiquetas arrastrables
+      CROQUIS_LABELS.forEach(lb => {
+        ctx.save();
+        ctx.font = 'bold 13px Arial';
+        const w = ctx.measureText(lb.text).width + 18;
+        ctx.fillStyle = lb.bg || '#FFFFFF';
+        ctx.strokeStyle = '#0B192C';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(lb.x - w / 2, lb.y - 14, w, 26);
+        ctx.strokeRect(lb.x - w / 2, lb.y - 14, w, 26);
+        ctx.fillStyle = '#0B192C';
+        ctx.textAlign = 'center';
+        ctx.fillText(lb.text, lb.x, lb.y + 4);
+        ctx.restore();
+      });
+    }
   }
 
   function deshacerUltimoPunto() {
@@ -976,42 +1204,47 @@
   }
 
   async function guardarPoligonoEnFoto() {
-    if (POLY_EDIT_IDX < 0) return;
     const btn = document.getElementById('btnGuardarPoly');
     btn.disabled = true;
-    // Dibujar versión final limpia sin círculos de agarre en los vértices
+    redibujarPoligonoCanvas(true);
     const canvas = document.getElementById('polyCanvas');
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(POLY_IMG_OBJ, 0, 0);
-    if (POLY_POINTS.length >= 2) {
-      const color = document.getElementById('polyColor').value;
-      const mode = document.getElementById('polyMode').value;
-      const lineW = parseInt(document.getElementById('polyWidth').value, 10) || 5;
-      const scaleFactor = Math.max(1, canvas.width / 1000);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = lineW * scaleFactor;
-      ctx.setLineDash([14 * scaleFactor, 8 * scaleFactor]);
-      ctx.beginPath();
-      ctx.moveTo(POLY_POINTS[0].x, POLY_POINTS[0].y);
-      for (let i = 1; i < POLY_POINTS.length; i++) ctx.lineTo(POLY_POINTS[i].x, POLY_POINTS[i].y);
-      if (mode === 'closed' && POLY_POINTS.length >= 3) ctx.closePath();
-      ctx.stroke();
+    const newB64 = canvas.toDataURL('image/jpeg', 0.88).split(',')[1];
+
+    if (POLY_EDIT_IDX === -2) {
+      // Guardar nueva lámina en Anexo 10.2
+      const fname = 'Croquis_' + CROQUIS_102_TITULO.replace(/\s+/g, '_') + '_' + Date.now() + '.jpg';
+      const up = await apiCall({
+        action: 'upload_doc',
+        expediente_id: EXPEDIENTE_ACTUAL_ID,
+        filename: 'CAMPO_' + fname,
+        mimetype: 'image/jpeg',
+        base64: newB64
+      });
+      FOTOS_EXPEDIENTE.push({
+        index: FOTOS_EXPEDIENTE.length,
+        filename: fname,
+        base64: newB64,
+        mimetype: 'image/jpeg',
+        anexo: 'Anexo 10.2: Planos y Croquis de Ubicación',
+        etiqueta: 'Croquis de ' + CROQUIS_102_TITULO + ' del inmueble',
+        requiere_poligono: false,
+        incluir: true,
+        driveUrl: up.ok ? up.directUrl : ''
+      });
+    } else if (POLY_EDIT_IDX >= 0) {
+      const f = FOTOS_EXPEDIENTE[POLY_EDIT_IDX];
+      f.base64 = newB64;
+      f.mimetype = 'image/jpeg';
+      const up = await apiCall({
+        action: 'upload_doc',
+        expediente_id: EXPEDIENTE_ACTUAL_ID,
+        filename: 'CAMPO_' + f.filename,
+        mimetype: 'image/jpeg',
+        base64: newB64
+      });
+      if (up.ok) f.driveUrl = up.directUrl;
     }
 
-    const newB64 = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
-    const f = FOTOS_EXPEDIENTE[POLY_EDIT_IDX];
-    f.base64 = newB64;
-    f.mimetype = 'image/jpeg';
-
-    const up = await apiCall({
-      action: 'upload_doc',
-      expediente_id: EXPEDIENTE_ACTUAL_ID,
-      filename: 'CAMPO_' + f.filename,
-      mimetype: 'image/jpeg',
-      base64: newB64
-    });
-    if (up.ok) f.driveUrl = up.directUrl;
     btn.disabled = false;
     cerrarModalPoligono();
     renderGaleriaFotos();
@@ -1026,7 +1259,7 @@
     btn.disabled = true;
 
     const expObj = EXPEDIENTES_CACHE.find(x => x.id === expId);
-    st.innerText = 'Procesando datos de inspección y preparando informe...';
+    st.innerText = 'Reprocesando inspección y extrayendo cotas de croquis...';
     const fotosMeta = FOTOS_EXPEDIENTE.map(f => ({
       filename: f.filename,
       anexo: f.anexo,
@@ -1046,7 +1279,7 @@
 
     btn.disabled = false;
     if (res.ok) {
-      st.innerText = '¡Inspección procesada! Usa "Exportar Informe Oficial (Plantilla Drive)" arriba.';
+      st.innerText = '¡Inspección actualizada! Usa "Exportar Informe Oficial + Ross-Heidecke" arriba.';
       EXPEDIENTE_ACTUAL_ID = expId;
       DATOS_ACTUALES = res.data;
       llenarEditorVisual(expId, res.data);
@@ -1056,14 +1289,13 @@
     }
   }
 
-  
   async function entrenarConEjemploFinal() {
     const f = document.getElementById('fileEntrenarIA').files[0];
     if (!f) return alert('Selecciona un archivo .xlsx o .docx finalizado.');
     const btn = document.getElementById('btnEntrenarIA');
     const st = document.getElementById('statusEntrenarIA');
     btn.disabled = true;
-    st.innerText = 'Analizando avalúo terminado y guardando patrones en memoria privada...';
+    st.innerText = 'Analizando archivo y guardando patrones en memoria privada...';
     const prep = await fileToBase64(f);
     const res = await apiCall({
       action: 'entrenar_ejemplo_final',
