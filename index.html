@@ -181,7 +181,13 @@
         </div>
 
         <div>
-          <label>Croquis Esquemático de Forma, Medidas y Colindancias</label>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; gap:8px; flex-wrap:wrap;">
+            <label style="margin:0;">Croquis de Forma, Medidas y Colindancias</label>
+            <select id="croquisOrientacionSelect" onchange="dibujarMachote(DATOS_ACTUALES)" style="width:auto; margin:0; padding:4px 8px; font-size:0.8rem;">
+              <option value="escritura">Vista 1: Según Escritura (Recto)</option>
+              <option value="mapa">Vista 2: Orientado según Mapa Satelital</option>
+            </select>
+          </div>
           <div id="machoteBox">
             <svg id="machoteSvg" width="100%" height="310" viewBox="0 0 460 310" xmlns="http://www.w3.org/2000/svg">
               <text x="230" y="155" text-anchor="middle" fill="#94A3B8" font-size="13">Carga la documentación legal para generar el croquis proporcional</text>
@@ -282,9 +288,7 @@
           <textarea id="notasCalculosInput" rows="2" placeholder="Ej. Casa principal 145 m², porche 18 m², lavandería 12 m², edad 5 años..."></textarea>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button onclick="clasificarYSubirFotos()" id="btnClasificarFotos">Clasificar Fotos</button>
-            <button class="sec" onclick="jalarFotosFase1()" id="btnJalarF1">Extraer de Fase 1</button>
-            <button class="sec" onclick="recuperarFotosDrive()" id="btnRecFotos">Recuperar de Drive</button>
-            <button class="ok" onclick="iniciarFase2()" id="btnFase2">Reprocesar</button>
+            <button class="ok" onclick="iniciarFase2()" id="btnFase2">Actualizar Inspección</button>
           </div>
           <div id="statusFase2" class="loader"></div>
         </div>
@@ -338,17 +342,24 @@
   </div>
 </div>
 
-<!-- MODAL EDITOR INTERACTIVO DE POLÍGONO, LÍNEA Y CROQUIS 10.2 -->
+<!-- MODAL EDITOR INTERACTIVO DE POLÍGONO, LÍNEA Y CROQUIS DE UBICACIÓN -->
 <div id="modalPoligono" class="modal-bg hidden">
   <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="margin:0; color:var(--navy);" id="modalPolyTitle">Editor de Linderos y Líneas de Frente sobre Fotografía</h3>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <h3 style="margin:0; color:var(--navy);" id="modalPolyTitle">Editor de Linderos y Croquis de Ubicación</h3>
       <button class="sec" onclick="cerrarModalPoligono()">Cerrar</button>
     </div>
-    <p style="font-size:0.85rem; margin:0 0 10px; color:#475569;" id="modalPolyHelp">Haz clic para colocar puntos. Puedes <b>arrastrar cualquier vértice o etiqueta con el mouse</b> para ajustarlo con precisión.</p>
+    <p style="font-size:0.84rem; margin:0 0 10px; color:#475569;" id="modalPolyHelp">Haz clic para trazar puntos y <b>arrastra vértices o etiquetas con el mouse</b>. Usa el control de escala para ajustar el tamaño de las etiquetas.</p>
+
+    <!-- Selector rápido de capturas ya subidas en el expediente -->
+    <div id="croquis102GalleryPicker" class="hidden" style="margin-bottom:10px; background:#EFF6FF; padding:8px 10px; border-radius:8px; border:1px solid #BFDBFE;">
+      <div style="font-size:0.8rem; font-weight:700; color:var(--navy); margin-bottom:6px;">1. Elige una captura del expediente o sube una nueva abajo:</div>
+      <div id="croquis102Thumbs" style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;"></div>
+    </div>
+
     <div style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; align-items:center; background:#F8FAFC; padding:10px; border-radius:8px; border:1px solid #CBD5E1;">
       <div>
-        <label style="margin:0 0 2px;">Modo de Herramienta</label>
+        <label style="margin:0 0 2px;">Herramienta</label>
         <select id="polyMode" onchange="redibujarPoligonoCanvas()" style="width:auto; margin:0; padding:6px;">
           <option value="closed">Polígono Cerrado (Dron / Aérea)</option>
           <option value="open">Línea Abierta (Fachada / Calle)</option>
@@ -363,19 +374,24 @@
         </select>
       </div>
       <div>
-        <label style="margin:0 0 2px;">Grosor: <span id="lblGrosor">5</span>px</label>
-        <input type="range" id="polyWidth" min="2" max="14" value="5" oninput="document.getElementById('lblGrosor').innerText=this.value; redibujarPoligonoCanvas();" style="width:100px; margin:0;" />
+        <label style="margin:0 0 2px;">Línea: <span id="lblGrosor">5</span>px</label>
+        <input type="range" id="polyWidth" min="2" max="14" value="5" oninput="document.getElementById('lblGrosor').innerText=this.value; redibujarPoligonoCanvas();" style="width:85px; margin:0;" />
+      </div>
+      <div>
+        <label style="margin:0 0 2px;">Escala Etiquetas: <span id="lblEscalaEtiq">85</span>%</label>
+        <input type="range" id="labelScaleRange" min="45" max="130" value="85" oninput="document.getElementById('lblEscalaEtiq').innerText=this.value; redibujarPoligonoCanvas();" style="width:95px; margin:0;" />
       </div>
       <div id="croquis102Tools" class="hidden" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-        <input type="file" id="bgCroquis102File" accept="image/*" onchange="cargarFondoCroquis102(this)" style="width:190px; margin:0; padding:4px; font-size:0.78rem;" />
-        <input type="text" id="txtEtiquetaCroquis" placeholder="Texto calle / hito..." style="width:150px; margin:0; padding:5px;" />
+        <input type="file" id="bgCroquis102File" accept="image/*" onchange="cargarFondoCroquis102(this)" style="width:185px; margin:0; padding:4px; font-size:0.78rem;" />
+        <input type="text" id="txtEtiquetaCroquis" placeholder="Calle / Hito / Distancia..." style="width:155px; margin:0; padding:5px;" />
         <button class="sec" type="button" onclick="agregarEtiquetaCroquis()" style="padding:6px 10px;">+ Etiqueta</button>
         <button class="sec" type="button" onclick="agregarFlechaCroquis()" style="padding:6px 10px;">+ Flecha</button>
       </div>
       <button class="sec" type="button" onclick="deshacerUltimoPunto()">Deshacer</button>
       <button class="sec" type="button" onclick="limpiarPuntosPoligono()">Limpiar</button>
-      <button class="ok" type="button" onclick="guardarPoligonoEnFoto()" id="btnGuardarPoly">Guardar en Expediente</button>
+      <button class="ok" type="button" onclick="guardarPoligonoEnFoto()" id="btnGuardarPoly">Guardar Vista</button>
     </div>
+    <div id="statusModalPoly" class="loader" style="margin-bottom:6px;"></div>
     <canvas id="polyCanvas"></canvas>
   </div>
 </div>
@@ -1023,6 +1039,8 @@
     DRAG_LABEL_IDX = -1;
     CROQUIS_102_TITULO = '';
     document.getElementById('croquis102Tools').classList.add('hidden');
+    document.getElementById('croquis102GalleryPicker').classList.add('hidden');
+    document.getElementById('statusModalPoly').innerText = '';
     document.getElementById('polyMode').value = 'closed';
     document.getElementById('modalPolyTitle').innerText = 'Editor de Linderos y Líneas de Frente sobre Fotografía';
 
@@ -1042,50 +1060,75 @@
 
   function abrirEditorCroquis102(tipoLamina) {
     if (!EXPEDIENTE_ACTUAL_ID) return alert('Abre o crea primero un expediente.');
-    POLY_EDIT_IDX = -2; // Modo nueva lámina 10.2
+    POLY_EDIT_IDX = -2;
     CROQUIS_102_TITULO = tipoLamina;
     POLY_POINTS = [];
     DRAG_POINT_IDX = -1;
     DRAG_LABEL_IDX = -1;
+    document.getElementById('statusModalPoly').innerText = '';
     document.getElementById('modalPoligono').classList.remove('hidden');
     document.getElementById('croquis102Tools').classList.remove('hidden');
+    document.getElementById('croquis102GalleryPicker').classList.remove('hidden');
     document.getElementById('polyMode').value = 'croquis102';
     document.getElementById('modalPolyTitle').innerText = 'Generador de Croquis de ' + tipoLamina;
 
-    const linderos = DATOS_ACTUALES.linderos || [];
-    const getL = (r) => linderos.find(x => String(x.rumbo).toLowerCase().includes(r)) || { colindante: r.toUpperCase() };
+    // Llenar miniaturas con las fotos/mapas ya subidos en el expediente
+    const thumbsCont = document.getElementById('croquis102Thumbs');
+    thumbsCont.innerHTML = '';
+    let firstMapImg = null;
+    FOTOS_EXPEDIENTE.forEach((f, idx) => {
+      if (!f.mimetype || !f.mimetype.startsWith('image/')) return;
+      const isMapCandidate = /mapa|earth|ubic|entorno|a[ée]rea/i.test(f.filename + ' ' + f.anexo + ' ' + f.etiqueta);
+      if (!firstMapImg && isMapCandidate) firstMapImg = f;
+      const imgEl = document.createElement('img');
+      imgEl.src = `data:${f.mimetype};base64,${f.base64}`;
+      imgEl.title = f.filename;
+      imgEl.style.cssText = 'width:76px; height:50px; object-fit:cover; border-radius:5px; cursor:pointer; border:2px solid ' + (isMapCandidate ? '#1D4ED8' : '#CBD5E1') + '; flex-shrink:0;';
+      imgEl.onclick = () => cargarImagenDesdeDataUrl(`data:${f.mimetype};base64,${f.base64}`);
+      thumbsCont.appendChild(imgEl);
+    });
+    if (!firstMapImg && FOTOS_EXPEDIENTE.length > 0) firstMapImg = FOTOS_EXPEDIENTE[0];
+
+    const srv = DATOS_ACTUALES.servicios_cercanos || {};
     CROQUIS_LABELS = [
-      { text: 'INMUEBLE VALUADO (' + (DATOS_ACTUALES.matricula || '') + ')', x: 420, y: 270, bg: '#FEF08A' },
-      { text: 'Norte: ' + getL('norte').colindante, x: 420, y: 120, bg: '#FFFFFF' },
-      { text: 'Sur: ' + getL('sur').colindante, x: 420, y: 430, bg: '#FFFFFF' },
-      { text: 'Este: ' + getL('este').colindante, x: 680, y: 270, bg: '#FFFFFF' },
-      { text: 'Oeste: ' + getL('oeste').colindante, x: 140, y: 270, bg: '#FFFFFF' }
+      { text: (DATOS_ACTUALES.propietario || 'INMUEBLE VALUADO') + ' (' + (DATOS_ACTUALES.matricula || '') + ')', x: 480, y: 280, bg: '#FEF08A' }
     ];
-    CROQUIS_ARROWS = [{ x1: 200, y1: 480, x2: 390, y2: 310 }];
+    if (srv.comerciales) CROQUIS_LABELS.push({ text: srv.comerciales.slice(0, 42), x: 240, y: 150, bg: '#FFFFFF' });
+    if (srv.educativos) CROQUIS_LABELS.push({ text: srv.educativos.slice(0, 42), x: 710, y: 160, bg: '#FFFFFF' });
+    if (srv.recreacion) CROQUIS_LABELS.push({ text: srv.recreacion.slice(0, 42), x: 260, y: 420, bg: '#FFFFFF' });
+
+    CROQUIS_ARROWS = [{ x1: 360, y1: 360, x2: 465, y2: 295 }];
 
     const canvas = document.getElementById('polyCanvas');
     canvas.width = 960;
     canvas.height = 560;
     POLY_IMG_OBJ = null;
-    redibujarPoligonoCanvas();
+
+    if (firstMapImg) {
+      cargarImagenDesdeDataUrl(`data:${firstMapImg.mimetype};base64,${firstMapImg.base64}`);
+    } else {
+      redibujarPoligonoCanvas();
+    }
     bindCanvasMouseEvents(canvas);
+  }
+
+  function cargarImagenDesdeDataUrl(dataUrl) {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.getElementById('polyCanvas');
+      canvas.width = 960;
+      canvas.height = Math.round((img.height * 960) / img.width);
+      POLY_IMG_OBJ = img;
+      redibujarPoligonoCanvas();
+    };
+    img.src = dataUrl;
   }
 
   function cargarFondoCroquis102(input) {
     const file = input.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = ev => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.getElementById('polyCanvas');
-        canvas.width = 960;
-        canvas.height = Math.round((img.height * 960) / img.width);
-        POLY_IMG_OBJ = img;
-        redibujarPoligonoCanvas();
-      };
-      img.src = ev.target.result;
-    };
+    reader.onload = ev => cargarImagenDesdeDataUrl(ev.target.result);
     reader.readAsDataURL(file);
   }
 
@@ -1113,7 +1156,6 @@
 
     canvas.onmousedown = (e) => {
       const pos = getCoords(e);
-      // Revisar etiquetas arrastrables primero
       for (let i = CROQUIS_LABELS.length - 1; i >= 0; i--) {
         const lb = CROQUIS_LABELS[i];
         if (Math.abs(pos.x - lb.x) < 110 && Math.abs(pos.y - lb.y) < 22) {
@@ -1159,23 +1201,23 @@
     ctx.strokeStyle = '#0B192C';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(x, y, 26, 0, Math.PI * 2);
+    ctx.arc(x, y, 24, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#DC2626';
     ctx.beginPath();
-    ctx.moveTo(x, y - 20);
-    ctx.lineTo(x - 8, y + 6);
+    ctx.moveTo(x, y - 18);
+    ctx.lineTo(x - 7, y + 5);
     ctx.lineTo(x, y);
-    ctx.lineTo(x + 8, y + 6);
+    ctx.lineTo(x + 7, y + 5);
     ctx.closePath();
     ctx.fill();
 
     ctx.fillStyle = '#0B192C';
-    ctx.font = 'bold 13px Arial';
+    ctx.font = 'bold 12px Arial';
     ctx.textAlign = 'center';
-    ctx.fillText('N', x, y + 20);
+    ctx.fillText('N', x, y + 18);
     ctx.restore();
   }
 
@@ -1197,6 +1239,7 @@
     const color = document.getElementById('polyColor').value;
     const mode = document.getElementById('polyMode').value;
     const lineW = parseInt(document.getElementById('polyWidth').value, 10) || 5;
+    const lblScale = (parseInt(document.getElementById('labelScaleRange').value, 10) || 85) / 100;
     const scaleFactor = Math.max(1, canvas.width / 1000);
 
     if (POLY_POINTS.length > 0) {
@@ -1224,39 +1267,41 @@
     }
 
     if (mode === 'croquis102' || POLY_EDIT_IDX === -2) {
-      drawNorthArrow(ctx, canvas.width - 50, 50);
-      // Dibujar flechas direccionales
+      drawNorthArrow(ctx, canvas.width - 45, 45);
       CROQUIS_ARROWS.forEach(ar => {
         ctx.save();
         ctx.strokeStyle = '#DC2626';
         ctx.fillStyle = '#DC2626';
-        ctx.lineWidth = 3;
+        ctx.lineWidth = Math.max(2, 3 * lblScale);
         ctx.beginPath();
         ctx.moveTo(ar.x1, ar.y1);
         ctx.lineTo(ar.x2, ar.y2);
         ctx.stroke();
         const ang = Math.atan2(ar.y2 - ar.y1, ar.x2 - ar.x1);
+        const headLen = 12 * lblScale;
         ctx.beginPath();
         ctx.moveTo(ar.x2, ar.y2);
-        ctx.lineTo(ar.x2 - 12 * Math.cos(ang - 0.4), ar.y2 - 12 * Math.sin(ang - 0.4));
-        ctx.lineTo(ar.x2 - 12 * Math.cos(ang + 0.4), ar.y2 - 12 * Math.sin(ang + 0.4));
+        ctx.lineTo(ar.x2 - headLen * Math.cos(ang - 0.4), ar.y2 - headLen * Math.sin(ang - 0.4));
+        ctx.lineTo(ar.x2 - headLen * Math.cos(ang + 0.4), ar.y2 - headLen * Math.sin(ang + 0.4));
         ctx.closePath();
         ctx.fill();
         ctx.restore();
       });
-      // Dibujar etiquetas arrastrables
       CROQUIS_LABELS.forEach(lb => {
         ctx.save();
-        ctx.font = 'bold 13px Arial';
-        const w = ctx.measureText(lb.text).width + 18;
-        ctx.fillStyle = lb.bg || '#FFFFFF';
+        const fontSize = Math.max(9, Math.round(13 * lblScale));
+        ctx.font = `bold ${fontSize}px Arial`;
+        const padX = Math.round(14 * lblScale);
+        const boxH = Math.round(24 * lblScale);
+        const w = ctx.measureText(lb.text).width + padX;
+        ctx.fillStyle = lb.bg || 'rgba(255,255,255,0.92)';
         ctx.strokeStyle = '#0B192C';
-        ctx.lineWidth = 1.5;
-        ctx.fillRect(lb.x - w / 2, lb.y - 14, w, 26);
-        ctx.strokeRect(lb.x - w / 2, lb.y - 14, w, 26);
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(lb.x - w / 2, lb.y - boxH / 2, w, boxH);
+        ctx.strokeRect(lb.x - w / 2, lb.y - boxH / 2, w, boxH);
         ctx.fillStyle = '#0B192C';
         ctx.textAlign = 'center';
-        ctx.fillText(lb.text, lb.x, lb.y + 4);
+        ctx.fillText(lb.text, lb.x, lb.y + Math.round(fontSize * 0.35));
         ctx.restore();
       });
     }
@@ -1319,7 +1364,7 @@
     }
 
     btn.disabled = false;
-    cerrarModalPoligono();
+    document.getElementById('statusModalPoly').innerText = '¡Vista guardada en el expediente! Puedes seguir ajustando o presionar Cerrar.';
     renderGaleriaFotos();
     await guardarCambiosVisuales();
   }
@@ -1422,6 +1467,9 @@
     const getL = (r) => linderos.find(x => String(x.rumbo).toLowerCase().includes(r)) || { medida_m: 10, colindante: 'Sin dato' };
     const n = getL('norte'), s = getL('sur'), e = getL('este'), o = getL('oeste');
 
+    const orientMode = (document.getElementById('croquisOrientacionSelect') || {}).value || 'escritura';
+    const rotDeg = orientMode === 'mapa' ? (Number(data.angulo_rotacion_mapa) || -45) : 0;
+
     const wTop = parseFloat(n.medida_m) || 10;
     const wBot = parseFloat(s.medida_m) || wTop;
     const hLeft = parseFloat(o.medida_m) || 10;
@@ -1429,7 +1477,7 @@
 
     const maxW = Math.max(wTop, wBot, 1);
     const maxH = Math.max(hLeft, hRight, 1);
-    const scale = Math.min(220 / maxW, 175 / maxH);
+    const scale = Math.min(200 / maxW, 160 / maxH);
 
     const pxTop = wTop * scale;
     const pxBot = wBot * scale;
@@ -1442,18 +1490,20 @@
 
     svg.innerHTML = `
       <rect x="0" y="0" width="460" height="310" fill="#FFFFFF" />
-      <polygon points="${x1Top},${y1} ${x2Top},${y1} ${x2Bot},${y2} ${x1Bot},${y2}" fill="#F0FDF4" stroke="#DC2626" stroke-width="2.5" />
-      <circle cx="425" cy="35" r="18" fill="none" stroke="#0B192C" stroke-width="1.5" />
-      <polygon points="425,19 419,37 425,33 431,37" fill="#0B192C" />
+      <g transform="rotate(${rotDeg} ${cx} ${cy})">
+        <polygon points="${x1Top},${y1} ${x2Top},${y1} ${x2Bot},${y2} ${x1Bot},${y2}" fill="#F0FDF4" stroke="#DC2626" stroke-width="2.5" />
+        <text x="${cx}" y="${y1 - 18}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0B192C">${String(n.colindante).slice(0,36)}</text>
+        <text x="${cx}" y="${y1 - 5}" text-anchor="middle" font-size="11" font-weight="bold" fill="#B45309">${n.medida_m} m</text>
+        <text x="${cx}" y="${y2 + 14}" text-anchor="middle" font-size="11" font-weight="bold" fill="#B45309">${s.medida_m} m</text>
+        <text x="${cx}" y="${y2 + 27}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0B192C">${String(s.colindante).slice(0,36)}</text>
+        <text x="${Math.min(x1Top, x1Bot) - 10}" y="${cy - 4}" text-anchor="end" font-size="11" font-weight="bold" fill="#B45309">${o.medida_m} m</text>
+        <text x="${Math.min(x1Top, x1Bot) - 10}" y="${cy + 10}" text-anchor="end" font-size="9.5" fill="#0B192C">${String(o.colindante).slice(0,22)}</text>
+        <text x="${Math.max(x2Top, x2Bot) + 10}" y="${cy - 4}" text-anchor="start" font-size="11" font-weight="bold" fill="#B45309">${e.medida_m} m</text>
+        <text x="${Math.max(x2Top, x2Bot) + 10}" y="${cy + 10}" text-anchor="start" font-size="9.5" fill="#0B192C">${String(e.colindante).slice(0,22)}</text>
+      </g>
+      <circle cx="425" cy="35" r="18" fill="#FFF" stroke="#0B192C" stroke-width="1.5" />
+      <polygon points="425,19 419,37 425,33 431,37" fill="#DC2626" />
       <text x="425" y="50" text-anchor="middle" font-weight="bold" font-size="11" fill="#0B192C">N</text>
-      <text x="${cx}" y="${y1 - 18}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0B192C">${String(n.colindante).slice(0,38)}</text>
-      <text x="${cx}" y="${y1 - 5}" text-anchor="middle" font-size="11" font-weight="bold" fill="#B45309">${n.medida_m} m</text>
-      <text x="${cx}" y="${y2 + 14}" text-anchor="middle" font-size="11" font-weight="bold" fill="#B45309">${s.medida_m} m</text>
-      <text x="${cx}" y="${y2 + 28}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0B192C">${String(s.colindante).slice(0,38)}</text>
-      <text x="${Math.min(x1Top, x1Bot) - 10}" y="${cy - 4}" text-anchor="end" font-size="11" font-weight="bold" fill="#B45309">${o.medida_m} m</text>
-      <text x="${Math.min(x1Top, x1Bot) - 10}" y="${cy + 10}" text-anchor="end" font-size="10" fill="#0B192C">${String(o.colindante).slice(0,22)}</text>
-      <text x="${Math.max(x2Top, x2Bot) + 10}" y="${cy - 4}" text-anchor="start" font-size="11" font-weight="bold" fill="#B45309">${e.medida_m} m</text>
-      <text x="${Math.max(x2Top, x2Bot) + 10}" y="${cy + 10}" text-anchor="start" font-size="10" fill="#0B192C">${String(e.colindante).slice(0,22)}</text>
       <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="11" font-weight="bold" fill="#1D4ED8">Área: ${data.area_m2 || 0} m²</text>
       <text x="${cx}" y="${cy + 11}" text-anchor="middle" font-size="10" font-weight="bold" fill="#1E293B">(${data.area_v2 || 0} v²)</text>
     `;
