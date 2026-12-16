@@ -103,7 +103,11 @@
     <h1>ValúaPro HN — Sistema Profesional de Avalúos</h1>
     <small>Gestión Inteligente de Avalúos Inmobiliarios | Honduras</small>
   </div>
-  <div id="userBar" class="hidden" style="display:flex; align-items:center; gap:10px;">
+  <div id="userBar" class="hidden" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+    <select id="valuadorSelect" onchange="cambiarValuadorActivo()" style="width:auto; margin:0; padding:6px 10px; font-size:0.82rem; background:#0F172A; color:#F8FAFC; border:1px solid #475569; border-radius:6px;">
+      <option value="Carlos Alberto Murillo Zambrano|REGRV-VA-66-2025">Valuador: Carlos A. Murillo (REGRV-VA-66-2025)</option>
+      <option value="Stevens Brocato|ADMIN-VALUAPRO">Valuador: Stevens Brocato (Administrador)</option>
+    </select>
     <span id="userEmailLabel" style="font-size:0.85rem; color:#E2E8F0;"></span>
     <button class="gold" onclick="abrirModalBaseDatos()" style="padding:7px 13px; font-size:0.84rem;">Base de Datos</button>
     <button class="sec" onclick="logout()" style="padding:7px 13px; font-size:0.84rem;">Cerrar Sesión</button>
@@ -183,9 +187,10 @@
               <text x="230" y="155" text-anchor="middle" fill="#94A3B8" font-size="13">Carga la documentación legal para generar el croquis proporcional</text>
             </svg>
           </div>
-          <div style="margin-top:8px; display:flex; gap:8px; justify-content:flex-end;">
-            <button class="sec" onclick="descargarCroquisPNG()">Descargar Croquis (PNG)</button>
-            <button class="sec" onclick="imprimirMachote()">Imprimir / PDF Croquis</button>
+          <div style="margin-top:8px; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+            <button class="sec" onclick="descargarCroquisPNG(false)">PNG Fondo Blanco</button>
+            <button class="sec" onclick="descargarCroquisPNG(true)">PNG Transparente</button>
+            <button class="gold" onclick="imprimirHojaCuadriculada()">Hoja Cuadriculada (Campo)</button>
           </div>
         </div>
       </div>
@@ -782,6 +787,9 @@
       techo: document.getElementById('ed_techo').value,
       puertas: document.getElementById('ed_puertas').value
     });
+    const valParts = (document.getElementById('valuadorSelect').value || 'Carlos Alberto Murillo Zambrano|REGRV-VA-66-2025').split('|');
+    DATOS_ACTUALES.valuador_nombre = valParts[0];
+    DATOS_ACTUALES.valuador_carnet = valParts[1] || '';
     DATOS_ACTUALES.fotos_clasificadas = FOTOS_EXPEDIENTE.map(f => ({
       filename: f.filename,
       anexo: f.anexo,
@@ -790,6 +798,12 @@
       incluir: f.incluir,
       driveUrl: f.driveUrl
     }));
+  }
+
+  function cambiarValuadorActivo() {
+    if (EXPEDIENTE_ACTUAL_ID) {
+      sincronizarObjetoDatos();
+    }
   }
 
   
@@ -1445,30 +1459,101 @@
     `;
   }
 
-  function descargarCroquisPNG() {
+  function descargarCroquisPNG(transparente = false) {
     const svg = document.getElementById('machoteSvg');
     const serializer = new XMLSerializer();
-    const svgStr = serializer.serializeToString(svg);
+    let svgStr = serializer.serializeToString(svg);
+    if (transparente) {
+      svgStr = svgStr.replace('<rect x="0" y="0" width="460" height="310" fill="#FFFFFF" />', '');
+      svgStr = svgStr.replace('fill="#F0FDF4"', 'fill="none"');
+    }
     const canvas = document.createElement('canvas');
-    canvas.width = 920; canvas.height = 620;
+    canvas.width = 1380; canvas.height = 930;
     const ctx = canvas.getContext('2d');
+    if (!transparente) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
     const img = new Image();
     img.onload = () => {
-      ctx.drawImage(img, 0, 0, 920, 620);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       const a = document.createElement('a');
-      a.download = `Croquis_${EXPEDIENTE_ACTUAL_ID || 'Terreno'}.png`;
+      a.download = `Croquis_${transparente ? 'Transparente_' : ''}${EXPEDIENTE_ACTUAL_ID || 'Terreno'}.png`;
       a.href = canvas.toDataURL('image/png');
       a.click();
     };
     img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStr)));
   }
 
-  function imprimirMachote() {
-    const contenido = document.getElementById('machoteBox').innerHTML;
-    const win = window.open('', '', 'width=750,height=550');
-    win.document.write('<html><head><title>Croquis de Campo</title></head><body style="font-family:sans-serif;text-align:center;"><h2>Plano de Forma, Medidas y Colindancias</h2>' + contenido + '<p style="margin-top:30px;color:#666;">Anotar medidas verificadas en campo y huella de mejoras.</p></body></html>');
+  function imprimirHojaCuadriculada() {
+    const data = DATOS_ACTUALES || {};
+    const linderos = data.linderos || [];
+    const getL = (r) => linderos.find(x => String(x.rumbo).toLowerCase().includes(r)) || { medida_m: 10, colindante: 'Sin dato' };
+    const n = getL('norte'), s = getL('sur'), e = getL('este'), o = getL('oeste');
+
+    const wTop = parseFloat(n.medida_m) || 10;
+    const wBot = parseFloat(s.medida_m) || wTop;
+    const hLeft = parseFloat(o.medida_m) || 10;
+    const hRight = parseFloat(e.medida_m) || hLeft;
+
+    const maxW = Math.max(wTop, wBot, 1);
+    const maxH = Math.max(hLeft, hRight, 1);
+    // Escala amplia dejando todo el interior libre para dibujar edificaciones, quiebres y galeras en campo
+    const scale = Math.min(460 / maxW, 560 / maxH);
+
+    const pxTop = wTop * scale;
+    const pxBot = wBot * scale;
+    const pxH = ((hLeft + hRight) / 2) * scale;
+
+    const cx = 380, cy = 430;
+    const y1 = cy - pxH / 2, y2 = cy + pxH / 2;
+    const x1Top = cx - pxTop / 2, x2Top = cx + pxTop / 2;
+    const x1Bot = cx - pxBot / 2, x2Bot = cx + pxBot / 2;
+
+    const gridSvg = `
+      <svg width="760" height="880" viewBox="0 0 760 880" xmlns="http://www.w3.org/2000/svg" style="border:1.5px solid #0B192C; background:#FFF;">
+        <defs>
+          <pattern id="smallGrid" width="15" height="15" patternUnits="userSpaceOnUse">
+            <path d="M 15 0 L 0 0 0 15" fill="none" stroke="#E2E8F0" stroke-width="0.8"/>
+          </pattern>
+          <pattern id="grid" width="75" height="75" patternUnits="userSpaceOnUse">
+            <rect width="75" height="75" fill="url(#smallGrid)"/>
+            <path d="M 75 0 L 0 0 0 75" fill="none" stroke="#CBD5E1" stroke-width="1.3"/>
+          </pattern>
+        </defs>
+        <rect width="760" height="880" fill="url(#grid)" />
+        <!-- Flecha Norte -->
+        <circle cx="705" cy="52" r="22" fill="#FFF" stroke="#0B192C" stroke-width="1.8" />
+        <polygon points="705,33 698,55 705,50 712,55" fill="#DC2626" />
+        <text x="705" y="70" text-anchor="middle" font-weight="bold" font-size="12" fill="#0B192C">N</text>
+        <!-- Polígono grande y despejado al centro -->
+        <polygon points="${x1Top},${y1} ${x2Top},${y1} ${x2Bot},${y2} ${x1Bot},${y2}" fill="rgba(255,255,255,0.55)" stroke="#DC2626" stroke-width="3" />
+        <!-- Cotas exteriores -->
+        <text x="${cx}" y="${y1 - 24}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0B192C">NORTE: ${String(n.colindante).slice(0,48)}</text>
+        <text x="${cx}" y="${y1 - 8}" text-anchor="middle" font-size="13" font-weight="bold" fill="#B45309">${n.medida_m} m</text>
+        <text x="${cx}" y="${y2 + 18}" text-anchor="middle" font-size="13" font-weight="bold" fill="#B45309">${s.medida_m} m</text>
+        <text x="${cx}" y="${y2 + 34}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0B192C">SUR: ${String(s.colindante).slice(0,48)}</text>
+        <text x="${Math.min(x1Top, x1Bot) - 12}" y="${cy - 6}" text-anchor="end" font-size="13" font-weight="bold" fill="#B45309">${o.medida_m} m</text>
+        <text x="${Math.min(x1Top, x1Bot) - 12}" y="${cy + 10}" text-anchor="end" font-size="11" fill="#0B192C">OESTE: ${String(o.colindante).slice(0,26)}</text>
+        <text x="${Math.max(x2Top, x2Bot) + 12}" y="${cy - 6}" text-anchor="start" font-size="13" font-weight="bold" fill="#B45309">${e.medida_m} m</text>
+        <text x="${Math.max(x2Top, x2Bot) + 12}" y="${cy + 10}" text-anchor="start" font-size="11" fill="#0B192C">ESTE: ${String(e.colindante).slice(0,26)}</text>
+        <!-- Nota discreta en esquina inferior -->
+        <text x="20" y="862" font-size="11" fill="#475569">Matrícula: ${data.matricula || '---'} | Área Legal: ${data.area_m2 || 0} m² (${data.area_v2 || 0} v²)</text>
+      </svg>
+    `;
+
+    const win = window.open('', '', 'width=840,height=980');
+    win.document.write(`<html><head><title>Hoja de Levantamiento de Campo - ${EXPEDIENTE_ACTUAL_ID || ''}</title>
+      <style>@media print { @page { size: letter portrait; margin: 0.35in; } body { margin: 0; } }</style>
+    </head><body style="font-family:Arial,sans-serif;text-align:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:0 auto 6px;font-size:12px;color:#0B192C;">
+        <b>CROQUIS DE LEVANTAMIENTO EN CAMPO (${EXPEDIENTE_ACTUAL_ID || 'EXPEDIENTE'})</b>
+        <span>Propietario: ${data.propietario || '---'}</span>
+      </div>
+      ${gridSvg}
+    </body></html>`);
     win.document.close();
-    win.print();
+    setTimeout(() => win.print(), 250);
   }
 </script>
 </body>
