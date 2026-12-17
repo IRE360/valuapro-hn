@@ -273,6 +273,22 @@
       </div>
       <div><label>Distribución de Ambientes</label><textarea id="ed_ambientes" rows="2" oninput="marcarAmarillos()"></textarea></div>
       <div><label>Observaciones Técnicas / Legales (Máx. 420 caracteres)</label><textarea id="ed_obs" rows="2" maxlength="420" oninput="marcarAmarillos()"></textarea></div>
+
+      <div class="sec-title">E. Estado de Conservación (Componentes extraídos de fotos)</div>
+      <div class="grid-3">
+        <div><label>Pisos (Material / Estado)</label><input id="ed_comp_pisos" placeholder="Ej. Cerámica / Bueno" /></div>
+        <div><label>Paredes Ext. (Material / Estado)</label><input id="ed_comp_paredes_ext" placeholder="Ej. Bloque repellado / Bueno" /></div>
+        <div><label>Paredes Int. (Material / Estado)</label><input id="ed_comp_paredes_int" placeholder="Ej. Bloque pulido / Bueno" /></div>
+        <div><label>Cubierta de Techo (Material / Estado)</label><input id="ed_comp_techo" placeholder="Ej. Zinc / Bueno" /></div>
+        <div><label>Cielo Falso (Material / Estado)</label><input id="ed_comp_cielo" placeholder="Ej. PVC / Bueno" /></div>
+        <div><label>Puertas (Material / Estado)</label><input id="ed_comp_puertas" placeholder="Ej. Madera / Bueno" /></div>
+        <div><label>Ventanas (Material / Estado)</label><input id="ed_comp_ventanas" placeholder="Ej. Aluminio y vidrio / Bueno" /></div>
+        <div><label>Sanitarios (Material / Estado)</label><input id="ed_comp_sanitarios" placeholder="Ej. Loza sanitaria / Bueno" /></div>
+        <div><label>Lavatrastos (Material / Estado)</label><input id="ed_comp_lavatrastos" placeholder="Ej. Acero inox. / Bueno" /></div>
+        <div><label>Lavamanos (Material / Estado)</label><input id="ed_comp_lavamanos" placeholder="Ej. Loza / Bueno" /></div>
+        <div><label>Muebles Fijos (Material / Estado)</label><input id="ed_comp_muebles" placeholder="Ej. Concreto/madera o N/A" /></div>
+        <div><label>Balcones / Portones / Aceras</label><input id="ed_comp_exteriores" placeholder="Ej. Hierro / Bueno o N/A" /></div>
+      </div>
     </div>
 
     <!-- FASE 2: GESTOR INTELIGENTE DE FOTOS, LINDEROS Y CROQUIS DE UBICACIÓN (ANEXO 10.2) -->
@@ -740,6 +756,20 @@
     document.getElementById('ed_tipo_terreno').value = d.tipo_terreno || 'Medianero';
     document.getElementById('ed_ambientes').value = d.ambientes || '';
     document.getElementById('ed_obs').value = (d.observaciones_finales || d.observaciones_legales || '').slice(0, 420);
+    const comp = d.componentes_conservacion || {};
+    const fmtC = (obj, fallback) => obj && (obj.material || obj.estado) ? [obj.material, obj.estado].filter(Boolean).join(' / ') : (fallback || '');
+    document.getElementById('ed_comp_pisos').value = fmtC(comp.pisos, mat.piso);
+    document.getElementById('ed_comp_paredes_ext').value = fmtC(comp.paredes_ext, mat.paredes_ext);
+    document.getElementById('ed_comp_paredes_int').value = fmtC(comp.paredes_int, mat.paredes_int);
+    document.getElementById('ed_comp_techo').value = fmtC(comp.techo, mat.techo);
+    document.getElementById('ed_comp_cielo').value = fmtC(comp.cielo_falso, mat.cielo_falso);
+    document.getElementById('ed_comp_puertas').value = fmtC(comp.puertas, mat.puertas);
+    document.getElementById('ed_comp_ventanas').value = fmtC(comp.ventanas, mat.ventanas);
+    document.getElementById('ed_comp_sanitarios').value = fmtC(comp.sanitarios, '');
+    document.getElementById('ed_comp_lavatrastos').value = fmtC(comp.lavatrastos, '');
+    document.getElementById('ed_comp_lavamanos').value = fmtC(comp.lavamanos, '');
+    document.getElementById('ed_comp_muebles').value = fmtC(comp.muebles_fijos, '');
+    document.getElementById('ed_comp_exteriores').value = [fmtC(comp.balcones,''), fmtC(comp.portones,''), fmtC(comp.aceras,'')].filter(Boolean).join(' | ');
     marcarAmarillos();
   }
 
@@ -810,6 +840,23 @@
       cielo_falso: document.getElementById('ed_cielo').value,
       techo: document.getElementById('ed_techo').value,
       puertas: document.getElementById('ed_puertas').value
+    });
+    const parseC = (id) => {
+      const parts = (document.getElementById(id).value || '').split('/').map(x => x.trim());
+      return { material: parts[0] || '', estado: parts[1] || '', obs: '' };
+    };
+    DATOS_ACTUALES.componentes_conservacion = Object.assign({}, DATOS_ACTUALES.componentes_conservacion || {}, {
+      pisos: parseC('ed_comp_pisos'),
+      paredes_ext: parseC('ed_comp_paredes_ext'),
+      paredes_int: parseC('ed_comp_paredes_int'),
+      techo: parseC('ed_comp_techo'),
+      cielo_falso: parseC('ed_comp_cielo'),
+      puertas: parseC('ed_comp_puertas'),
+      ventanas: parseC('ed_comp_ventanas'),
+      sanitarios: parseC('ed_comp_sanitarios'),
+      lavatrastos: parseC('ed_comp_lavatrastos'),
+      lavamanos: parseC('ed_comp_lavamanos'),
+      muebles_fijos: parseC('ed_comp_muebles')
     });
     const valParts = (document.getElementById('valuadorSelect').value || 'Carlos Alberto Murillo Zambrano|REGRV-VA-66-2025').split('|');
     DATOS_ACTUALES.valuador_nombre = valParts[0];
