@@ -775,7 +775,7 @@
     document.getElementById('ed_paredes_int').value = mat.paredes_int || '';
     document.getElementById('ed_cielo').value = mat.cielo_falso || '';
     document.getElementById('ed_techo').value = mat.techo || '';
-    document.getElementById('ed_puertas').value = [mat.puertas, mat.ventanas].filter(Boolean).join(' / ');
+    document.getElementById('ed_puertas').value = (mat.puertas ? String(mat.puertas).split(' / ')[0].trim() : '');
     document.getElementById('ed_edad').value = d.edad_anos !== undefined ? d.edad_anos : '';
     document.getElementById('ed_vut').value = d.vut || 60;
     document.getElementById('ed_tipo_terreno').value = d.tipo_terreno || 'Medianero';
@@ -864,7 +864,7 @@
       paredes_int: document.getElementById('ed_paredes_int').value,
       cielo_falso: document.getElementById('ed_cielo').value,
       techo: document.getElementById('ed_techo').value,
-      puertas: document.getElementById('ed_puertas').value
+      puertas: String(document.getElementById('ed_puertas').value || '').split(' / ')[0].trim()
     });
     const parseC = (id) => {
       const parts = (document.getElementById(id).value || '').split('/').map(x => x.trim());
