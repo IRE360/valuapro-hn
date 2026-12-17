@@ -161,6 +161,7 @@
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
             <button class="sec" onclick="detectarMatriculasRapido()" id="btnMat">Ver Matrícula</button>
             <button onclick="iniciarFase1()" id="btnFase1">Procesar</button>
+            <button class="ok" onclick="procesarTodoUnificado()" id="btnProcesarTodo">Procesar Todo (Fase 1 + 2)</button>
           </div>
           <div id="statusFase1" class="loader"></div>
 
@@ -603,6 +604,23 @@
     btn.disabled = false;
   }
 
+  async function procesarTodoUnificado() {
+    const btnTodo = document.getElementById('btnProcesarTodo');
+    const st = document.getElementById('statusFase1');
+    btnTodo.disabled = true;
+    try {
+      await iniciarFase1();
+      if (EXPEDIENTE_ACTUAL_ID && FOTOS_EXPEDIENTE.length > 0) {
+        st.innerText = 'Fase 1 completada. Ejecutando Fase 2 (análisis de fotos, acabados y croquis)...';
+        document.getElementById('expFase2Select').value = EXPEDIENTE_ACTUAL_ID;
+        await iniciarFase2();
+        st.innerHTML = '<span style="color:#15803D;">¡Proceso completo finalizado! (Fase 1 + Fase 2 + Acabados)</span>';
+      }
+    } finally {
+      btnTodo.disabled = false;
+    }
+  }
+
   async function iniciarFase1() {
     const files = document.getElementById('filesFase1').files;
     const fotosUnif = document.getElementById('filesFotosUnificado').files;
@@ -904,17 +922,23 @@
     if (!silencioso && st) st.innerText = 'Guardando cambios en el expediente...';
     sincronizarObjetoDatos();
     dibujarMachote(DATOS_ACTUALES);
-    const res = await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
-    if (res.ok) {
-      if (res.data) {
-        DATOS_ACTUALES = res.data;
-        llenarEditorVisual(EXPEDIENTE_ACTUAL_ID, DATOS_ACTUALES);
+    try {
+      const res = await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
+      if (res.ok) {
+        if (res.data) {
+          DATOS_ACTUALES = res.data;
+          llenarEditorVisual(EXPEDIENTE_ACTUAL_ID, DATOS_ACTUALES);
+        }
+        if (!silencioso && st) {
+          st.innerHTML = '<span style="color:#15803D;">¡Cambios guardados correctamente!</span>';
+          setTimeout(() => { if (st.innerText.includes('Cambios guardados')) st.innerText = ''; }, 3000);
+        }
+        cargarExpedientes();
+      } else if (st) {
+        st.innerHTML = '<span style="color:#B91C1C;">Error al guardar: ' + (res.error || 'Respuesta inválida') + '</span>';
       }
-      if (!silencioso && st) {
-        st.innerHTML = '<span style="color:#15803D;">¡Cambios guardados correctamente!</span>';
-        setTimeout(() => { if (st.innerText.includes('Cambios guardados')) st.innerText = ''; }, 3000);
-      }
-      cargarExpedientes();
+    } catch (errSave) {
+      if (st) st.innerHTML = '<span style="color:#B91C1C;">Error de conexión al guardar. Intenta de nuevo.</span>';
     }
   }
 
