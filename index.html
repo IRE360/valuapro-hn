@@ -407,6 +407,7 @@
         <input type="file" id="bgCroquis102File" accept="image/*" onchange="cargarFondoCroquis102(this)" style="width:185px; margin:0; padding:4px; font-size:0.78rem;" />
         <input type="text" id="txtEtiquetaCroquis" placeholder="Ej. Calle de acceso / CA-13..." style="width:170px; margin:0; padding:6px;" />
         <button class="sec" type="button" onclick="agregarEtiquetaCroquis()" style="padding:6px 10px;">+ Etiqueta con Flecha</button>
+        <button class="gold" type="button" onclick="sugerirEtiquetasMapaIA()" id="btnSugerirEtiqIA" style="padding:6px 10px;">Sugerir Etiquetas IA</button>
         <button class="sec" type="button" onclick="eliminarEtiquetaSeleccionada()" style="padding:6px 10px; color:#B91C1C;">Borrar Seleccionada</button>
       </div>
       <button class="sec" type="button" id="btnUndoPoly" onclick="deshacerUltimoPunto()">Deshacer</button>
@@ -1207,9 +1208,11 @@
     });
 
     let firstMapImg = null;
-    ordenadasThumb.forEach(f => {
+    const soloMapasThumb = ordenadasThumb.filter(f => f.mimetype && f.mimetype.startsWith('image/') && (f.es_mapa_base || /mapa|maps|earth|ubic|satelit/i.test(f.filename + ' ' + f.anexo)));
+    const listaThumbsFinal = soloMapasThumb.length > 0 ? soloMapasThumb : ordenadasThumb;
+    listaThumbsFinal.forEach(f => {
       if (!f.mimetype || !f.mimetype.startsWith('image/')) return;
-      const isMapCandidate = Boolean(f.es_mapa_base || /mapa|earth|ubic|entorno/i.test(f.filename + ' ' + f.anexo));
+      const isMapCandidate = Boolean(f.es_mapa_base || /mapa|maps|earth|ubic|entorno/i.test(f.filename + ' ' + f.anexo));
       if (!firstMapImg) firstMapImg = f;
       const wrap = document.createElement('div');
       wrap.style.cssText = 'text-align:center; flex-shrink:0; cursor:pointer;';
@@ -1312,7 +1315,7 @@
       const pos = getCoords(e);
       const mode = document.getElementById('polyMode').value;
 
-      if (mode === 'croquis102' || POLY_EDIT_IDX === -2) {
+      if (mode === 'croquis102') {
         // 1. Verificar si hizo clic en la punta roja (pointer tip) de alguna flecha
         for (let i = CROQUIS_LABELS.length - 1; i >= 0; i--) {
           const lb = CROQUIS_LABELS[i];
@@ -1485,7 +1488,7 @@
     const lblScale = (parseInt(document.getElementById('labelScaleRange').value, 10) || 85) / 100;
     const scaleFactor = Math.max(1, canvas.width / 1000);
 
-    if (mode !== 'croquis102' && POLY_EDIT_IDX !== -2 && POLY_POINTS.length > 0) {
+    if (mode !== 'croquis102' && POLY_POINTS.length > 0) {
       ctx.strokeStyle = color;
       ctx.lineWidth = lineW * scaleFactor;
       ctx.setLineDash([14 * scaleFactor, 8 * scaleFactor]);
@@ -1532,20 +1535,68 @@
 
   function togglePantallaCompletaCroquis() {
     const box = document.querySelector('#modalPoligono .modal-box');
+    const canvas = document.getElementById('polyCanvas');
     const btn = document.getElementById('btnFullscreenPoly');
-    if (!box) return;
+    if (!box || !canvas) return;
     if (box.style.maxWidth === '99vw') {
       box.style.maxWidth = '960px';
       box.style.width = '100%';
       box.style.maxHeight = '94vh';
+      canvas.style.width = '';
+      canvas.style.height = '';
+      canvas.style.maxHeight = '';
       btn.innerText = 'Pantalla Completa';
     } else {
       box.style.maxWidth = '99vw';
       box.style.width = '99vw';
       box.style.maxHeight = '99vh';
+      canvas.style.width = '100%';
+      canvas.style.height = 'auto';
+      canvas.style.maxHeight = '82vh';
+      canvas.style.objectFit = 'contain';
       btn.innerText = 'Tamaño Normal';
     }
     redibujarPoligonoCanvas();
+  }
+
+  async function sugerirEtiquetasMapaIA() {
+    const btn = document.getElementById('btnSugerirEtiqIA');
+    const st = document.getElementById('statusModalPoly');
+    const canvas = document.getElementById('polyCanvas');
+    if (!POLY_IMG_OBJ) return alert('Carga primero un mapa satelital.');
+    btn.disabled = true;
+    st.innerText = 'Analizando lugares visibles en el mapa con IA...';
+    try {
+      const tmpC = document.createElement('canvas');
+      tmpC.width = canvas.width;
+      tmpC.height = canvas.height;
+      tmpC.getContext('2d').drawImage(POLY_IMG_OBJ, 0, 0, tmpC.width, tmpC.height);
+      const b64 = tmpC.toDataURL('image/jpeg', 0.85).split(',')[1];
+      const res = await apiCall({ action: 'sugerir_etiquetas_mapa', mimetype: 'image/jpeg', base64: b64 });
+      if (res.ok && res.data && res.data.etiquetas && res.data.etiquetas.length > 0) {
+        res.data.etiquetas.forEach(et => {
+          const px = Math.round(Math.max(0.05, Math.min(0.95, et.rx || 0.5)) * canvas.width);
+          const py = Math.round(Math.max(0.05, Math.min(0.95, et.ry || 0.5)) * canvas.height);
+          CROQUIS_LABELS.push({
+            text: String(et.texto || '').toUpperCase().slice(0, 28),
+            x: px,
+            y: Math.max(30, py - 45),
+            px: px,
+            py: py,
+            bg: '#FFFFFF',
+            isMain: false
+          });
+        });
+        st.innerHTML = '<span style="color:#15803D;">Se agregaron ' + res.data.etiquetas.length + ' etiquetas sugeridas. Arrástralas o borra las que no necesites.</span>';
+        redibujarPoligonoCanvas();
+      } else {
+        st.innerText = 'No se detectaron etiquetas adicionales visibles en este mapa.';
+      }
+    } catch (e) {
+      st.innerHTML = '<span style="color:#B91C1C;">Error analizando mapa: ' + e.message + '</span>';
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   function cerrarModalPoligono() {
