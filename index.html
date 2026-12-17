@@ -410,6 +410,7 @@
         <button class="gold" type="button" onclick="sugerirEtiquetasMapaIA()" id="btnSugerirEtiqIA" style="padding:6px 10px;">Sugerir Etiquetas IA</button>
         <button class="sec" type="button" onclick="eliminarEtiquetaSeleccionada()" style="padding:6px 10px; color:#B91C1C;">Borrar Seleccionada</button>
       </div>
+      <button class="sec" type="button" id="btnNewStroke" onclick="iniciarNuevaLinea()">+ Nueva Línea</button>
       <button class="sec" type="button" id="btnUndoPoly" onclick="deshacerUltimoPunto()">Deshacer</button>
       <button class="sec" type="button" onclick="limpiarPuntosPoligono()">Limpiar Todo</button>
       <button class="ok" type="button" onclick="guardarPoligonoEnFoto()" id="btnGuardarPoly">Guardar Vista</button>
@@ -430,6 +431,9 @@
   let FOTOS_EXPEDIENTE = [];
   let POLY_EDIT_IDX = -1;
   let POLY_POINTS = [];
+  let POLY_STROKES = [];
+  let MAPA_EDITS = {};
+  let CURRENT_MAP_KEY = '';
   let POLY_IMG_OBJ = null;
   let DRAG_POINT_IDX = -1;
   let CROQUIS_LABELS = [];
@@ -503,6 +507,7 @@
     EXPEDIENTES_CACHE = res.rows;
     const tbody = document.getElementById('tablaExpedientes');
     const sel = document.getElementById('expFase2Select');
+    const prevSelected = EXPEDIENTE_ACTUAL_ID || sel.value || '';
     tbody.innerHTML = '';
     sel.innerHTML = '<option value="">-- Selecciona un expediente --</option>';
     res.rows.forEach(r => {
@@ -516,6 +521,7 @@
       </tr>`;
       sel.innerHTML += `<option value="${r.id}">${r.id} — ${r.propietario || r.cliente} (${r.formato})</option>`;
     });
+    if (prevSelected) sel.value = prevSelected;
   }
 
   function optimizeImage(file, maxDim = 1400) {
@@ -1225,7 +1231,11 @@
       lbl.style.cssText = 'font-size:0.68rem; color:#334155; display:block; margin-top:2px;';
       wrap.appendChild(imgEl);
       wrap.appendChild(lbl);
-      wrap.onclick = () => cargarImagenDesdeDataUrl(`data:${f.mimetype};base64,${f.base64}`);
+      wrap.onclick = () => {
+        guardarEstadoMapaActual();
+        cargarEstadoMapa(f.filename);
+        cargarImagenDesdeDataUrl(`data:${f.mimetype};base64,${f.base64}`);
+      };
       thumbsCont.appendChild(wrap);
     });
 
@@ -1488,6 +1498,21 @@
     const lblScale = (parseInt(document.getElementById('labelScaleRange').value, 10) || 85) / 100;
     const scaleFactor = Math.max(1, canvas.width / 1000);
 
+    // Dibujar líneas/polígonos guardados (cada uno con su color y grosor independiente)
+    (POLY_STROKES || []).forEach(st => {
+      if (!st.points || st.points.length === 0) return;
+      ctx.save();
+      ctx.strokeStyle = st.color || '#FACC15';
+      ctx.lineWidth = (st.width || 5) * scaleFactor;
+      ctx.setLineDash([14 * scaleFactor, 8 * scaleFactor]);
+      ctx.beginPath();
+      ctx.moveTo(st.points[0].x, st.points[0].y);
+      for (let i = 1; i < st.points.length; i++) ctx.lineTo(st.points[i].x, st.points[i].y);
+      if (st.mode === 'closed' && st.points.length >= 3) ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    });
+
     if (mode !== 'croquis102' && POLY_POINTS.length > 0) {
       ctx.strokeStyle = color;
       ctx.lineWidth = lineW * scaleFactor;
@@ -1520,8 +1545,52 @@
     }
   }
 
+  function iniciarNuevaLinea() {
+    if (POLY_POINTS.length > 0) {
+      POLY_STROKES.push({
+        points: POLY_POINTS.slice(),
+        color: document.getElementById('polyColor').value,
+        width: parseInt(document.getElementById('polyWidth').value, 10) || 5,
+        mode: document.getElementById('polyMode').value
+      });
+      POLY_POINTS = [];
+    }
+    redibujarPoligonoCanvas();
+  }
+
+  function guardarEstadoMapaActual() {
+    if (!CURRENT_MAP_KEY) return;
+    MAPA_EDITS[CURRENT_MAP_KEY] = {
+      labels: JSON.parse(JSON.stringify(CROQUIS_LABELS || [])),
+      strokes: JSON.parse(JSON.stringify(POLY_STROKES || [])),
+      activePoints: JSON.parse(JSON.stringify(POLY_POINTS || []))
+    };
+  }
+
+  function cargarEstadoMapa(key) {
+    CURRENT_MAP_KEY = key || '';
+    if (CURRENT_MAP_KEY && MAPA_EDITS[CURRENT_MAP_KEY]) {
+      CROQUIS_LABELS = JSON.parse(JSON.stringify(MAPA_EDITS[CURRENT_MAP_KEY].labels || []));
+      POLY_STROKES = JSON.parse(JSON.stringify(MAPA_EDITS[CURRENT_MAP_KEY].strokes || []));
+      POLY_POINTS = JSON.parse(JSON.stringify(MAPA_EDITS[CURRENT_MAP_KEY].activePoints || []));
+    } else {
+      const propName = (DATOS_ACTUALES.propietario || 'INMUEBLE VALUADO').toUpperCase();
+      CROQUIS_LABELS = [
+        { text: propName, x: 480, y: 210, px: 480, py: 285, bg: '#FEF08A', isMain: true },
+        { text: 'CALLE DE ACCESO', x: 250, y: 340, px: 380, py: 310, bg: '#FFFFFF', isMain: false }
+      ];
+      POLY_STROKES = [];
+      POLY_POINTS = [];
+    }
+  }
+
   function deshacerUltimoPunto() {
-    POLY_POINTS.pop();
+    if (POLY_POINTS.length > 0) {
+      POLY_POINTS.pop();
+    } else if (POLY_STROKES.length > 0) {
+      const lastS = POLY_STROKES.pop();
+      POLY_POINTS = lastS.points || [];
+    }
     redibujarPoligonoCanvas();
   }
 
@@ -1613,24 +1682,35 @@
 
     if (POLY_EDIT_IDX === -2) {
       const fname = 'Croquis_' + CROQUIS_102_TITULO.replace(/\s+/g, '_') + '_' + Date.now() + '.jpg';
-      const up = await apiCall({
-        action: 'upload_doc',
-        expediente_id: EXPEDIENTE_ACTUAL_ID,
-        filename: 'CAMPO_' + fname,
-        mimetype: 'image/jpeg',
-        base64: newB64
-      });
-      FOTOS_EXPEDIENTE.push({
-        index: FOTOS_EXPEDIENTE.length,
-        filename: fname,
-        base64: newB64,
-        mimetype: 'image/jpeg',
-        anexo: 'Anexo 10.2: Planos y Croquis de Ubicación',
-        etiqueta: 'Croquis de ' + CROQUIS_102_TITULO + ' del inmueble',
-        requiere_poligono: false,
-        incluir: true,
-        driveUrl: up.ok ? up.directUrl : ''
-      });
+      try {
+        const up = await apiCall({
+          action: 'upload_doc',
+          expediente_id: EXPEDIENTE_ACTUAL_ID,
+          filename: 'CAMPO_' + fname,
+          mimetype: 'image/jpeg',
+          base64: newB64
+        });
+        if (!up || !up.ok) {
+          btn.disabled = false;
+          document.getElementById('statusModalPoly').innerHTML = '<span style="color:#B91C1C;">Error subiendo croquis a Drive: ' + (up && up.error ? up.error : 'Sin respuesta') + '</span>';
+          return;
+        }
+        FOTOS_EXPEDIENTE.push({
+          index: FOTOS_EXPEDIENTE.length,
+          filename: fname,
+          base64: newB64,
+          mimetype: 'image/jpeg',
+          anexo: 'Anexo 10.2: Planos y Croquis de Ubicación',
+          etiqueta: 'Croquis de ' + CROQUIS_102_TITULO + ' del inmueble',
+          requiere_poligono: false,
+          incluir: true,
+          driveUrl: up.directUrl
+        });
+      } catch (eUp) {
+        btn.disabled = false;
+        document.getElementById('statusModalPoly').innerHTML = '<span style="color:#B91C1C;">Error de conexión al guardar croquis.</span>';
+        return;
+      }
     } else if (POLY_EDIT_IDX >= 0) {
       const f = FOTOS_EXPEDIENTE[POLY_EDIT_IDX];
       f.base64 = newB64;
