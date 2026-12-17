@@ -345,9 +345,12 @@
 <!-- MODAL EDITOR INTERACTIVO DE POLÍGONO, LÍNEA Y CROQUIS DE UBICACIÓN -->
 <div id="modalPoligono" class="modal-bg hidden">
   <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
       <h3 style="margin:0; color:var(--navy);" id="modalPolyTitle">Editor de Linderos y Croquis de Ubicación</h3>
-      <button class="sec" onclick="cerrarModalPoligono()">Cerrar</button>
+      <div style="display:flex; gap:6px;">
+        <button class="sec" type="button" onclick="togglePantallaCompletaCroquis()" id="btnFullscreenPoly" style="padding:6px 12px;">Pantalla Completa</button>
+        <button class="sec" type="button" onclick="cerrarModalPoligono()">Cerrar</button>
+      </div>
     </div>
     <p style="font-size:0.84rem; margin:0 0 10px; color:#475569;" id="modalPolyHelp">
       <b>Arrastra cada cuadro de texto</b> para mover la etiqueta y <b>arrastra el punto rojo de la punta</b> para apuntar exactamente al inmueble, calle o comercio. Doble clic en un cuadro para editar su texto.
@@ -1452,6 +1455,24 @@
     POLY_POINTS = [];
     if (POLY_EDIT_IDX === -2) {
       CROQUIS_LABELS = [];
+    }
+    redibujarPoligonoCanvas();
+  }
+
+  function togglePantallaCompletaCroquis() {
+    const box = document.querySelector('#modalPoligono .modal-box');
+    const btn = document.getElementById('btnFullscreenPoly');
+    if (!box) return;
+    if (box.style.maxWidth === '99vw') {
+      box.style.maxWidth = '960px';
+      box.style.width = '100%';
+      box.style.maxHeight = '94vh';
+      btn.innerText = 'Pantalla Completa';
+    } else {
+      box.style.maxWidth = '99vw';
+      box.style.width = '99vw';
+      box.style.maxHeight = '99vh';
+      btn.innerText = 'Tamaño Normal';
     }
     redibujarPoligonoCanvas();
   }
