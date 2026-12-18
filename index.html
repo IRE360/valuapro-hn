@@ -133,9 +133,9 @@
 
   <!-- PANEL PRINCIPAL -->
   <div id="appView" class="hidden">
-    <!-- FASE 1: FLUJO UNIFICADO -->
+    <!-- CARGA UNIFICADA (BOTÓN INTELIGENTE) -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">FASE 1</span>Estudio Legal y Geolocalización</h2>
+      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">1</span>Carga y Procesamiento del Expediente</h2>
       <div class="grid-2">
         <div>
           <label>Entidad / Plantilla Oficial de Destino</label>
@@ -158,10 +158,9 @@
           <label>3. Croquis de Campo (Medidas)</label>
           <input type="file" id="filesCroquisUnificado" multiple accept=".pdf,image/*" />
 
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
             <button class="sec" onclick="detectarMatriculasRapido()" id="btnMat">Ver Matrícula</button>
-            <button onclick="iniciarFase1()" id="btnFase1">Procesar</button>
-            <button class="ok" onclick="procesarTodoUnificado()" id="btnProcesarTodo">Procesar Todo (Fase 1 + 2)</button>
+            <button class="ok" onclick="procesarInteligente()" id="btnProcesar">Procesar</button>
           </div>
           <div id="statusFase1" class="loader"></div>
 
@@ -202,7 +201,7 @@
       </div>
     </div>
 
-    <!-- PREVISUALIZACIÓN EDITABLE DEL AVALÚO -->
+    <!-- PREVISUALIZACIÓN EDITABLE DEL AVALÚO (4 BOTONES LIMPIOS) -->
     <div id="editorVisualCard" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #E2E8F0; padding-bottom:12px;">
         <div>
@@ -211,8 +210,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="sec" onclick="guardarCambiosVisuales()">Guardar Cambios</button>
-          <button class="sec" onclick="actualizarConIA()" id="btnActualizarIA">Actualizar</button>
-          <button class="warn" onclick="auditarConClaude()" id="btnAuditarClaude">Auditar con Claude</button>
+          <button class="warn" onclick="auditarExpediente()" id="btnAuditar">Auditar</button>
           <button class="ok" onclick="exportarPlantillaOficial()" id="btnExportarOficial">Exportar Informe</button>
           <button class="gold" onclick="generarHojaCalculos()" id="btnGenerarCalculos">Generar Cálculos</button>
         </div>
@@ -292,25 +290,19 @@
       </div>
     </div>
 
-    <!-- FASE 2: GESTOR INTELIGENTE DE FOTOS, LINDEROS Y CROQUIS DE UBICACIÓN (ANEXO 10.2) -->
+    <!-- GALERÍA FOTOGRÁFICA Y CROQUIS DE UBICACIÓN (SIN BOTONES REDUNDANTES) -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">FASE 2</span>Gestor Fotográfico y Croquis</h2>
+      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">2</span>Galería Fotográfica y Croquis de Ubicación</h2>
       <div class="grid-2">
         <div>
           <label>Expediente Activo</label>
           <select id="expFase2Select" onchange="cargarExpedienteEnEditor(this.value)"></select>
-          <label>Agregar Fotografías Adicionales o Notas de Campo</label>
-          <input type="file" id="filesFase2" multiple accept=".pdf,image/*" />
-          <label>Notas de Campo / Parámetros de Construcción (Opcional)</label>
+          <label>Notas de Campo / Parámetros de Construcción (Opcional, se usan al darle a Procesar)</label>
           <textarea id="notasCalculosInput" rows="2" placeholder="Ej. Casa principal 145 m², porche 18 m², lavandería 12 m², edad 5 años..."></textarea>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button onclick="clasificarYSubirFotos()" id="btnClasificarFotos">Clasificar Fotos</button>
-            <button class="ok" onclick="iniciarFase2()" id="btnFase2">Actualizar Inspección</button>
-          </div>
           <div id="statusFase2" class="loader"></div>
         </div>
         <div style="background:#F8FAFC; padding:14px; border-radius:8px; border:1px solid #E2E8F0; display:flex; flex-direction:column; justify-content:center;">
-          <label style="margin-bottom:8px;">Croquis de Ubicación</label>
+          <label style="margin-bottom:8px;">Croquis de Ubicación (Anexo 10.2 / Mapas)</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="gold" type="button" onclick="abrirEditorCroquis102('Macro Ubicación')">Macro Ubicación</button>
             <button class="gold" type="button" onclick="abrirEditorCroquis102('Micro Ubicación')">Micro Ubicación</button>
@@ -608,56 +600,57 @@
     if (filesSure.length) {
       await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, filesSure, st);
     }
-    await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st);
+    await procesarInteligente();
     btn.disabled = false;
   }
 
-  async function procesarTodoUnificado() {
-    const btnTodo = document.getElementById('btnProcesarTodo');
-    const st = document.getElementById('statusFase1');
-    btnTodo.disabled = true;
-    try {
-      await iniciarFase1();
-      if (EXPEDIENTE_ACTUAL_ID && FOTOS_EXPEDIENTE.length > 0) {
-        st.innerText = 'Fase 1 completada. Ejecutando Fase 2 (análisis de fotos, acabados y croquis)...';
-        document.getElementById('expFase2Select').value = EXPEDIENTE_ACTUAL_ID;
-        await iniciarFase2();
-        st.innerHTML = '<span style="color:#15803D;">¡Proceso completo finalizado! (Fase 1 + Fase 2 + Acabados)</span>';
-      }
-    } finally {
-      btnTodo.disabled = false;
-    }
-  }
-
-  async function iniciarFase1() {
+  // BOTÓN ÚNICO INTELIGENTE: detecta qué cargaste y procesa legal + fotos + croquis automáticamente
+  async function procesarInteligente() {
     const files = document.getElementById('filesFase1').files;
     const fotosUnif = document.getElementById('filesFotosUnificado').files;
     const croquisUnif = document.getElementById('filesCroquisUnificado').files;
 
-    if (!files.length && !fotosUnif.length && !EXPEDIENTE_ACTUAL_ID) {
+    if (!files.length && !fotosUnif.length && !croquisUnif.length && !EXPEDIENTE_ACTUAL_ID) {
       return alert('Adjunta al menos la escritura, el Folio Real o las fotografías de inspección.');
     }
-    const btn = document.getElementById('btnFase1');
+
+    const btn = document.getElementById('btnProcesar');
     const st = document.getElementById('statusFase1');
     btn.disabled = true;
 
-    if (!EXPEDIENTE_ACTUAL_ID) {
-      EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random()*900);
+    try {
+      if (!EXPEDIENTE_ACTUAL_ID) {
+        EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random()*900);
+      }
+
+      if (files.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st, '');
+      if (croquisUnif.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, croquisUnif, st, 'CROQUIS_');
+      if (fotosUnif.length) await procesarLoteArchivosFotos(EXPEDIENTE_ACTUAL_ID, fotosUnif, st);
+
+      // Si hay documentos legales nuevos o aún no existe pre-avalúo, ejecuta cruce integral
+      await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st);
+
+      // Si hay fotografías de inspección cargadas, actualiza acabados, pisos, paredes y conservación
+      if (FOTOS_EXPEDIENTE.length > 0 || croquisUnif.length > 0) {
+        st.innerText = 'Analizando fotografías de inspección, pisos, paredes y conservación...';
+        document.getElementById('expFase2Select').value = EXPEDIENTE_ACTUAL_ID;
+        await actualizarInspeccionInterno(EXPEDIENTE_ACTUAL_ID, st);
+        st.innerHTML = '<span style="color:#15803D;">¡Proceso completado! Expediente, fotos y acabados actualizados.</span>';
+      } else {
+        st.innerHTML = '<span style="color:#15803D;">¡Estudio legal y croquis generados! Ya puedes agregar fotos o darle a Auditar.</span>';
+      }
+
+      // Limpiar inputs de archivo para que si vuelves a agregar fotos no se re-suban duplicadas
+      document.getElementById('filesFase1').value = '';
+      document.getElementById('filesFotosUnificado').value = '';
+      document.getElementById('filesCroquisUnificado').value = '';
+    } finally {
+      btn.disabled = false;
     }
-
-    if (files.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st, '');
-    if (croquisUnif.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, croquisUnif, st, 'CROQUIS_');
-
-    if (fotosUnif.length) {
-      await procesarLoteArchivosFotos(EXPEDIENTE_ACTUAL_ID, fotosUnif, st);
-    }
-
-    await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st);
-    btn.disabled = false;
   }
 
   async function ejecutarProcesamientoUnificado(expId, st, datosManuales = null) {
-    st.innerText = 'Ejecutando cruce integral (Escritura + SURE + Mapas + Visión IA de Fotos/Croquis)...';
+    st.innerText = 'Procesando documentación legal, registral y geolocalización...';
     const res = await apiCall({
       action: 'procesar_fase1',
       expediente_id: expId,
@@ -667,7 +660,6 @@
       datos_manuales: datosManuales
     });
     if (res.ok) {
-      st.innerText = '¡Pre-Avalúo Integral y Croquis generados! Revisa la ficha técnica y las fotografías abajo.';
       DATOS_ACTUALES = res.data;
       if (FOTOS_EXPEDIENTE.length > 0) {
         DATOS_ACTUALES.fotos_clasificadas = FOTOS_EXPEDIENTE.map(f => ({
@@ -678,9 +670,31 @@
       }
       llenarEditorVisual(expId, DATOS_ACTUALES);
       dibujarMachote(DATOS_ACTUALES);
-      cargarExpedientes();
+      await cargarExpedientes();
     } else {
       st.innerText = 'Error: ' + res.error;
+    }
+  }
+
+  async function actualizarInspeccionInterno(expId, st) {
+    const fotosMeta = FOTOS_EXPEDIENTE.map(f => ({
+      filename: f.filename, anexo: f.anexo, etiqueta: f.etiqueta,
+      requiere_poligono: f.requiere_poligono, incluir: f.incluir, driveUrl: f.driveUrl
+    }));
+    const res = await apiCall({
+      action: 'procesar_fase2',
+      expediente_id: expId,
+      datos_fase1: JSON.stringify(DATOS_ACTUALES || {}),
+      notas_calculos: document.getElementById('notasCalculosInput').value,
+      fotos_clasificadas: fotosMeta
+    });
+    if (res.ok) {
+      EXPEDIENTE_ACTUAL_ID = expId;
+      DATOS_ACTUALES = res.data;
+      llenarEditorVisual(expId, res.data);
+      await cargarExpedientes();
+    } else {
+      st.innerText = 'Error actualizando inspección: ' + res.error;
     }
   }
 
@@ -697,34 +711,19 @@
     await recuperarFotosDrive();
   }
 
-  async function jalarFotosFase1() {
-    const fotosF1 = document.getElementById('filesFotosUnificado').files;
-    const st = document.getElementById('statusFase2');
-    if (fotosF1 && fotosF1.length > 0) {
-      if (!EXPEDIENTE_ACTUAL_ID) {
-        EXPEDIENTE_ACTUAL_ID = document.getElementById('expFase2Select').value;
-      }
-      if (!EXPEDIENTE_ACTUAL_ID) return alert('Selecciona primero un expediente activo o procesa Fase 1.');
-      await procesarLoteArchivosFotos(EXPEDIENTE_ACTUAL_ID, fotosF1, st);
-      st.innerText = 'Fotografías de Fase 1 sincronizadas en el Gestor Fotográfico (sin duplicados).';
-    } else if (EXPEDIENTE_ACTUAL_ID) {
-      await recuperarFotosDrive();
-    } else {
-      alert('No hay fotografías cargadas en el campo 2 de Fase 1.');
-    }
-  }
-
   async function recuperarFotosDrive() {
     if (!EXPEDIENTE_ACTUAL_ID) return;
     const st = document.getElementById('statusFase2');
-    st.innerText = 'Buscando fotografías guardadas en Drive para ' + EXPEDIENTE_ACTUAL_ID + '...';
+    st.innerText = 'Cargando fotografías guardadas en Drive para ' + EXPEDIENTE_ACTUAL_ID + '...';
     const res = await apiCall({ action: 'list_fotos_drive', expediente_id: EXPEDIENTE_ACTUAL_ID });
     if (res.ok && res.fotos && res.fotos.length > 0) {
       FOTOS_EXPEDIENTE = res.fotos.map((f, i) => Object.assign({ index: i }, f));
       renderGaleriaFotos();
-      st.innerText = `Se recuperaron ${FOTOS_EXPEDIENTE.length} fotografías guardadas desde Drive.`;
+      st.innerText = `Se recuperaron ${FOTOS_EXPEDIENTE.length} fotografías desde Drive.`;
     } else {
-      st.innerText = 'No hay fotografías previas guardadas en Drive para este expediente.';
+      FOTOS_EXPEDIENTE = [];
+      renderGaleriaFotos();
+      st.innerText = 'No hay fotografías previas en Drive para este expediente.';
     }
   }
 
@@ -885,12 +884,8 @@
     DATOS_ACTUALES.valuador_nombre = valParts[0];
     DATOS_ACTUALES.valuador_carnet = valParts[1] || '';
     DATOS_ACTUALES.fotos_clasificadas = FOTOS_EXPEDIENTE.map(f => ({
-      filename: f.filename,
-      anexo: f.anexo,
-      etiqueta: f.etiqueta,
-      requiere_poligono: f.requiere_poligono,
-      incluir: f.incluir,
-      driveUrl: f.driveUrl
+      filename: f.filename, anexo: f.anexo, etiqueta: f.etiqueta,
+      requiere_poligono: f.requiere_poligono, incluir: f.incluir, driveUrl: f.driveUrl
     }));
   }
 
@@ -900,49 +895,35 @@
     }
   }
 
-  async function actualizarConIA() {
+  // AUDITORÍA NIVEL 3: envía JSON + Documentos Legales (PDF/SURE) + Croquis a mano alzada
+  async function auditarExpediente() {
     if (!EXPEDIENTE_ACTUAL_ID) return alert('Abre primero un expediente registrado.');
-    const btn = document.getElementById('btnActualizarIA');
+    const btn = document.getElementById('btnAuditar');
     const st = document.getElementById('exportStatusBox');
     btn.disabled = true;
     sincronizarObjetoDatos();
-    st.innerText = 'Recalculando áreas, conversiones y guardando tus cambios...';
-    const res = await apiCall({ action: 'reaplicar_reglas_sin_ia', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
-    btn.disabled = false;
-    if (res.ok && res.data) {
-      DATOS_ACTUALES = res.data;
-      llenarEditorVisual(EXPEDIENTE_ACTUAL_ID, DATOS_ACTUALES);
-      dibujarMachote(DATOS_ACTUALES);
-      cargarExpedientes();
-      st.innerText = '¡Ficha actualizada y guardada conservando todas tus ediciones!';
-    } else {
-      st.innerText = 'Error: ' + (res.error || 'No se pudo actualizar.');
-    }
-  }
-
-  async function auditarConClaude() {
-    if (!EXPEDIENTE_ACTUAL_ID) return alert('Abre primero un expediente registrado.');
-    const btn = document.getElementById('btnAuditarClaude');
-    const st = document.getElementById('exportStatusBox');
-    btn.disabled = true;
-    sincronizarObjetoDatos();
-    st.innerText = 'Auditando expediente con Claude (Anthropic)...';
+    st.innerText = 'Auditando expediente contra escritura, SURE y croquis (Nivel 3)...';
     try {
-      const res = await apiCall({ action: 'auditar_con_claude', data: DATOS_ACTUALES });
+      const res = await apiCall({
+        action: 'auditar_con_claude',
+        expediente_id: EXPEDIENTE_ACTUAL_ID,
+        data: DATOS_ACTUALES
+      });
       if (!res.claude_activo) {
-        st.innerHTML = `<span style="color:#B45309;">${res.aviso || 'Auditoría Claude desactivada. Usando 100% Gemini.'}</span>`;
+        st.innerHTML = `<span style="color:#B45309;">${res.aviso || 'Auditoría secundaria desactivada. Usando 100% Gemini.'}</span>`;
         return;
       }
       const hallazgos = (res.auditoria && res.auditoria.hallazgos) || [];
+      const docsN = res.docs_auditados !== undefined ? ` (${res.docs_auditados} doc. legales/croquis revisados)` : '';
       if (hallazgos.length === 0) {
-        st.innerHTML = '<span style="color:#15803D;">¡Auditoría Claude aprobada (VERDE)! No se encontraron discrepancias.</span>';
+        st.innerHTML = `<span style="color:#15803D;">¡Auditoría aprobada (VERDE)${docsN}! No se encontraron discrepancias.</span>`;
       } else {
-        const lista = hallazgos.map(h => `• [${h.campo}] ${h.mensaje}`).join('\n');
-        st.innerHTML = `<span style="color:#B45309;">Auditoría Claude encontró ${hallazgos.length} alerta(s). Revisa el detalle.</span>`;
-        alert('ALERTAS DE AUDITORÍA CLAUDE:\n\n' + lista);
+        const lista = hallazgos.map(h => `• [${h.severidad ? h.severidad.toUpperCase() : 'ALERTA'} - ${h.campo}] ${h.mensaje}${h.valor_sugerido ? ' → Sugerido: ' + h.valor_sugerido : ''}`).join('\n');
+        st.innerHTML = `<span style="color:#B45309;">Auditoría encontró ${hallazgos.length} alerta(s)${docsN}. Revisa el detalle.</span>`;
+        alert('RESULTADO DE AUDITORÍA (NIVEL 3):\n\n' + lista);
       }
     } catch (e) {
-      st.innerHTML = '<span style="color:#B45309;">Auditoría Claude omitida por error de conexión.</span>';
+      st.innerHTML = '<span style="color:#B45309;">Auditoría omitida por error de conexión.</span>';
     } finally {
       btn.disabled = false;
     }
@@ -951,7 +932,7 @@
   async function guardarCambiosVisuales(silencioso = false) {
     if (!EXPEDIENTE_ACTUAL_ID) return;
     const st = document.getElementById('exportStatusBox');
-    if (!silencioso && st) st.innerText = 'Guardando cambios en el expediente...';
+    if (!silencioso && st) st.innerText = 'Guardando cambios y aplicando reglas de coherencia...';
     sincronizarObjetoDatos();
     dibujarMachote(DATOS_ACTUALES);
     try {
@@ -962,7 +943,7 @@
           llenarEditorVisual(EXPEDIENTE_ACTUAL_ID, DATOS_ACTUALES);
         }
         if (!silencioso && st) {
-          st.innerHTML = '<span style="color:#15803D;">¡Cambios guardados correctamente!</span>';
+          st.innerHTML = '<span style="color:#15803D;">¡Cambios guardados en Drive correctamente!</span>';
           setTimeout(() => { if (st.innerText.includes('Cambios guardados')) st.innerText = ''; }, 3000);
         }
         cargarExpedientes();
@@ -1074,11 +1055,8 @@
       const lote = soloImgs.slice(b, b + batchSize);
       st.innerText = `Clasificando con IA lote ${Math.floor(b/batchSize)+1} de ${Math.ceil(soloImgs.length/batchSize)}...`;
       const payloadLote = lote.map((item, idx) => ({
-        index: idx,
-        filename: item.filename,
-        base64: item.base64,
-        mimetype: item.mimetype,
-        exifHint: item.exifHint
+        index: idx, filename: item.filename, base64: item.base64,
+        mimetype: item.mimetype, exifHint: item.exifHint
       }));
       const res = await apiCall({
         action: 'clasificar_lote_fotos',
@@ -1102,35 +1080,14 @@
       st.innerText = `Guardando en Drive archivo ${i+1} de ${nuevas.length}...`;
       const f = nuevas[i];
       const up = await apiCall({
-        action: 'upload_doc',
-        expediente_id: expId,
-        filename: 'CAMPO_' + f.filename,
-        mimetype: f.mimetype,
-        base64: f.base64
+        action: 'upload_doc', expediente_id: expId,
+        filename: 'CAMPO_' + f.filename, mimetype: f.mimetype, base64: f.base64
       });
       if (up.ok) f.driveUrl = up.directUrl;
       FOTOS_EXPEDIENTE.push(f);
     }
 
     renderGaleriaFotos();
-  }
-
-  async function clasificarYSubirFotos() {
-    const expId = document.getElementById('expFase2Select').value || EXPEDIENTE_ACTUAL_ID;
-    const files = document.getElementById('filesFase2').files;
-    if (!expId) return alert('Selecciona primero un expediente en curso.');
-    if (!files.length) return alert('Selecciona las fotos de inspección o notas de campo.');
-
-    EXPEDIENTE_ACTUAL_ID = expId;
-    const btn = document.getElementById('btnClasificarFotos');
-    const st = document.getElementById('statusFase2');
-    btn.disabled = true;
-
-    await procesarLoteArchivosFotos(expId, files, st);
-
-    btn.disabled = false;
-    st.innerText = 'Fotografías clasificadas y guardadas correctamente.';
-    await guardarCambiosVisuales();
   }
 
   function renderGaleriaFotos() {
@@ -1607,9 +1564,7 @@
 
   function limpiarPuntosPoligono() {
     POLY_POINTS = [];
-    if (POLY_EDIT_IDX === -2) {
-      CROQUIS_LABELS = [];
-    }
+    if (POLY_EDIT_IDX === -2) CROQUIS_LABELS = [];
     redibujarPoligonoCanvas();
   }
 
@@ -1659,12 +1614,7 @@
           const py = Math.round(Math.max(0.05, Math.min(0.95, et.ry || 0.5)) * canvas.height);
           CROQUIS_LABELS.push({
             text: String(et.texto || '').toUpperCase().slice(0, 28),
-            x: px,
-            y: Math.max(30, py - 45),
-            px: px,
-            py: py,
-            bg: '#FFFFFF',
-            isMain: false
+            x: px, y: Math.max(30, py - 45), px: px, py: py, bg: '#FFFFFF', isMain: false
           });
         });
         st.innerHTML = '<span style="color:#15803D;">Se agregaron ' + res.data.etiquetas.length + ' etiquetas sugeridas. Arrástralas o borra las que no necesites.</span>';
@@ -1695,11 +1645,8 @@
       const fname = 'Croquis_' + CROQUIS_102_TITULO.replace(/\s+/g, '_') + '_' + Date.now() + '.jpg';
       try {
         const up = await apiCall({
-          action: 'upload_doc',
-          expediente_id: EXPEDIENTE_ACTUAL_ID,
-          filename: 'CAMPO_' + fname,
-          mimetype: 'image/jpeg',
-          base64: newB64
+          action: 'upload_doc', expediente_id: EXPEDIENTE_ACTUAL_ID,
+          filename: 'CAMPO_' + fname, mimetype: 'image/jpeg', base64: newB64
         });
         if (!up || !up.ok) {
           btn.disabled = false;
@@ -1707,15 +1654,10 @@
           return;
         }
         FOTOS_EXPEDIENTE.push({
-          index: FOTOS_EXPEDIENTE.length,
-          filename: fname,
-          base64: newB64,
-          mimetype: 'image/jpeg',
+          index: FOTOS_EXPEDIENTE.length, filename: fname, base64: newB64, mimetype: 'image/jpeg',
           anexo: 'Anexo 10.2: Planos y Croquis de Ubicación',
           etiqueta: 'Croquis de ' + CROQUIS_102_TITULO + ' del inmueble',
-          requiere_poligono: false,
-          incluir: true,
-          driveUrl: up.directUrl
+          requiere_poligono: false, incluir: true, driveUrl: up.directUrl
         });
       } catch (eUp) {
         btn.disabled = false;
@@ -1727,11 +1669,8 @@
       f.base64 = newB64;
       f.mimetype = 'image/jpeg';
       const up = await apiCall({
-        action: 'upload_doc',
-        expediente_id: EXPEDIENTE_ACTUAL_ID,
-        filename: 'CAMPO_' + f.filename,
-        mimetype: 'image/jpeg',
-        base64: newB64
+        action: 'upload_doc', expediente_id: EXPEDIENTE_ACTUAL_ID,
+        filename: 'CAMPO_' + f.filename, mimetype: 'image/jpeg', base64: newB64
       });
       if (up.ok) f.driveUrl = up.directUrl;
     }
@@ -1742,44 +1681,6 @@
     setTimeout(() => { if (polySt.innerText.includes('Polígono guardado')) polySt.innerText = ''; }, 3000);
     renderGaleriaFotos();
     guardarCambiosVisuales(true);
-  }
-
-  async function iniciarFase2() {
-    const expId = document.getElementById('expFase2Select').value || EXPEDIENTE_ACTUAL_ID;
-    if (!expId) return alert('Selecciona el expediente en curso.');
-    const btn = document.getElementById('btnFase2');
-    const st = document.getElementById('statusFase2');
-    btn.disabled = true;
-
-    const expObj = EXPEDIENTES_CACHE.find(x => x.id === expId);
-    st.innerText = 'Reprocesando inspección y extrayendo cotas de croquis...';
-    const fotosMeta = FOTOS_EXPEDIENTE.map(f => ({
-      filename: f.filename,
-      anexo: f.anexo,
-      etiqueta: f.etiqueta,
-      requiere_poligono: f.requiere_poligono,
-      incluir: f.incluir,
-      driveUrl: f.driveUrl
-    }));
-
-    const res = await apiCall({
-      action: 'procesar_fase2',
-      expediente_id: expId,
-      datos_fase1: expObj ? expObj.json : JSON.stringify(DATOS_ACTUALES),
-      notas_calculos: document.getElementById('notasCalculosInput').value,
-      fotos_clasificadas: fotosMeta
-    });
-
-    btn.disabled = false;
-    if (res.ok) {
-      st.innerText = '¡Inspección actualizada!';
-      EXPEDIENTE_ACTUAL_ID = expId;
-      DATOS_ACTUALES = res.data;
-      llenarEditorVisual(expId, res.data);
-      cargarExpedientes();
-    } else {
-      st.innerText = 'Error: ' + res.error;
-    }
   }
 
   function abrirModalBaseDatos() {
@@ -1797,37 +1698,25 @@
     btn.disabled = true;
 
     const vistosEnLote = new Set();
-    let guardados = 0;
-    let repetidos = 0;
-    let errores = 0;
+    let guardados = 0, repetidos = 0, errores = 0;
 
     for (let i = 0; i < files.length; i++) {
       const f = files[i];
       const key = f.name.trim().toLowerCase();
-      if (vistosEnLote.has(key)) {
-        repetidos++;
-        continue;
-      }
+      if (vistosEnLote.has(key)) { repetidos++; continue; }
       vistosEnLote.add(key);
       st.innerText = `Procesando archivo ${i + 1} de ${files.length}: ${f.name}...`;
       try {
         const prep = await fileToBase64(f);
         const res = await apiCall({
-          action: 'entrenar_ejemplo_final',
-          filename: f.name,
-          formato: 'Base Histórica',
-          mimetype: prep.mimetype,
-          base64: prep.base64
+          action: 'entrenar_ejemplo_final', filename: f.name,
+          formato: 'Base Histórica', mimetype: prep.mimetype, base64: prep.base64
         });
         if (res.ok) {
           if (res.duplicado) repetidos++;
           else guardados++;
-        } else {
-          errores++;
-        }
-      } catch (e) {
-        errores++;
-      }
+        } else { errores++; }
+      } catch (e) { errores++; }
     }
 
     btn.disabled = false;
