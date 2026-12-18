@@ -115,7 +115,7 @@
 </header>
 
 <div class="container">
-  <!-- LOGIN OTP -->
+  <!-- LOGIN OTP (6 DÍGITOS) -->
   <div id="loginView" class="card" style="max-width:420px; margin:60px auto;">
     <h2 style="margin-top:0; color:var(--navy);">Acceso al Sistema</h2>
     <div id="stepEmail">
@@ -124,8 +124,8 @@
       <button onclick="requestOtp()" id="btnReqOtp" style="width:100%;">Enviar código de verificación</button>
     </div>
     <div id="stepCode" class="hidden">
-      <label>Código de 4 dígitos enviado a tu correo</label>
-      <input type="text" id="loginCode" maxlength="4" placeholder="1234" />
+      <label>Código de 6 dígitos enviado a tu correo</label>
+      <input type="text" id="loginCode" maxlength="6" placeholder="123456" inputmode="numeric" />
       <button onclick="verifyOtp()" id="btnVerOtp" style="width:100%;">Ingresar al panel</button>
     </div>
     <p id="loginMsg" class="loader"></p>
@@ -171,7 +171,6 @@
             <div id="infoMatriculas" style="font-size:0.9rem; margin-bottom:8px;"></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="sec" onclick="copiarMatricula()" style="padding:6px 12px; font-size:0.82rem;">Copiar Matrícula Principal</button>
-              
             </div>
             <div style="margin-top:10px; border-top:1px solid #BFDBFE; padding-top:8px;">
               <label>Anexar Folio Real / Mapas:</label>
@@ -213,6 +212,7 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="sec" onclick="guardarCambiosVisuales()">Guardar Cambios</button>
           <button class="sec" onclick="actualizarConIA()" id="btnActualizarIA">Actualizar</button>
+          <button class="warn" onclick="auditarConClaude()" id="btnAuditarClaude">Auditar con Claude</button>
           <button class="ok" onclick="exportarPlantillaOficial()" id="btnExportarOficial">Exportar Informe</button>
           <button class="gold" onclick="generarHojaCalculos()" id="btnGenerarCalculos">Generar Cálculos</button>
         </div>
@@ -321,8 +321,6 @@
       <div id="galeriaFotosContainer" class="grid-fotos"></div>
     </div>
 
-
-
     <!-- HISTORIAL -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -373,7 +371,6 @@
       <b>Arrastra cada cuadro de texto</b> para mover la etiqueta y <b>arrastra el punto rojo de la punta</b> para apuntar exactamente al inmueble, calle o comercio. Doble clic en un cuadro para editar su texto.
     </p>
 
-    <!-- Selector rápido de capturas ya subidas en el expediente -->
     <div id="croquis102GalleryPicker" class="hidden" style="margin-bottom:10px; background:#EFF6FF; padding:8px 10px; border-radius:8px; border:1px solid #BFDBFE;">
       <div style="font-size:0.8rem; font-weight:700; color:var(--navy); margin-bottom:6px;">1. Haz clic en uno de tus mapas subidos o carga una captura nueva abajo:</div>
       <div id="croquis102Thumbs" style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;"></div>
@@ -465,7 +462,7 @@
       USER_EMAIL = email;
       document.getElementById('stepEmail').classList.add('hidden');
       document.getElementById('stepCode').classList.remove('hidden');
-      document.getElementById('loginMsg').innerText = 'Revisa tu correo e ingresa el código.';
+      document.getElementById('loginMsg').innerText = 'Revisa tu correo e ingresa el código de 6 dígitos.';
     } else {
       document.getElementById('loginMsg').innerText = res.error;
     }
@@ -473,6 +470,10 @@
 
   async function verifyOtp() {
     const code = document.getElementById('loginCode').value.trim();
+    if (code.length !== 6) {
+      document.getElementById('loginMsg').innerText = 'Ingresa los 6 dígitos enviados a tu correo.';
+      return;
+    }
     document.getElementById('btnVerOtp').disabled = true;
     document.getElementById('loginMsg').innerText = 'Verificando credenciales...';
     const res = await apiCall({ action: 'verify_otp', email: USER_EMAIL, code });
@@ -640,7 +641,6 @@
     const st = document.getElementById('statusFase1');
     btn.disabled = true;
 
-    // Anti-duplicación: reutilizar EXPEDIENTE_ACTUAL_ID si ya existe abierto
     if (!EXPEDIENTE_ACTUAL_ID) {
       EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random()*900);
     }
@@ -648,7 +648,6 @@
     if (files.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st, '');
     if (croquisUnif.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, croquisUnif, st, 'CROQUIS_');
 
-    // Si subió fotos en Fase 1, clasificarlas y subirlas en el mismo paso
     if (fotosUnif.length) {
       await procesarLoteArchivosFotos(EXPEDIENTE_ACTUAL_ID, fotosUnif, st);
     }
@@ -698,7 +697,6 @@
     await recuperarFotosDrive();
   }
 
-  
   async function jalarFotosFase1() {
     const fotosF1 = document.getElementById('filesFotosUnificado').files;
     const st = document.getElementById('statusFase2');
@@ -902,7 +900,6 @@
     }
   }
 
-  
   async function actualizarConIA() {
     if (!EXPEDIENTE_ACTUAL_ID) return alert('Abre primero un expediente registrado.');
     const btn = document.getElementById('btnActualizarIA');
@@ -920,6 +917,34 @@
       st.innerText = '¡Ficha actualizada y guardada conservando todas tus ediciones!';
     } else {
       st.innerText = 'Error: ' + (res.error || 'No se pudo actualizar.');
+    }
+  }
+
+  async function auditarConClaude() {
+    if (!EXPEDIENTE_ACTUAL_ID) return alert('Abre primero un expediente registrado.');
+    const btn = document.getElementById('btnAuditarClaude');
+    const st = document.getElementById('exportStatusBox');
+    btn.disabled = true;
+    sincronizarObjetoDatos();
+    st.innerText = 'Auditando expediente con Claude (Anthropic)...';
+    try {
+      const res = await apiCall({ action: 'auditar_con_claude', data: DATOS_ACTUALES });
+      if (!res.claude_activo) {
+        st.innerHTML = `<span style="color:#B45309;">${res.aviso || 'Auditoría Claude desactivada. Usando 100% Gemini.'}</span>`;
+        return;
+      }
+      const hallazgos = (res.auditoria && res.auditoria.hallazgos) || [];
+      if (hallazgos.length === 0) {
+        st.innerHTML = '<span style="color:#15803D;">¡Auditoría Claude aprobada (VERDE)! No se encontraron discrepancias.</span>';
+      } else {
+        const lista = hallazgos.map(h => `• [${h.campo}] ${h.mensaje}`).join('\n');
+        st.innerHTML = `<span style="color:#B45309;">Auditoría Claude encontró ${hallazgos.length} alerta(s). Revisa el detalle.</span>`;
+        alert('ALERTAS DE AUDITORÍA CLAUDE:\n\n' + lista);
+      }
+    } catch (e) {
+      st.innerHTML = '<span style="color:#B45309;">Auditoría Claude omitida por error de conexión.</span>';
+    } finally {
+      btn.disabled = false;
     }
   }
 
@@ -1140,7 +1165,6 @@
     });
   }
 
-  // --- EDITOR INTERACTIVO: POLÍGONO, LÍNEA Y ETIQUETAS CON FLECHA (CALLOUTS) ---
   let DRAG_TIP_IDX = -1;
   let SELECTED_LABEL_IDX = -1;
 
@@ -1194,7 +1218,6 @@
     document.getElementById('modalPoligono').classList.remove('hidden');
     document.getElementById('croquis102Tools').classList.remove('hidden');
     document.getElementById('croquis102GalleryPicker').classList.remove('hidden');
-    // Permitir alternar limpiamente entre Etiquetas con Flecha y Trazar Polígono en Croquis de Ubicación
     document.getElementById('polyModeWrapper').classList.remove('hidden');
     document.getElementById('polyColorWrapper').classList.remove('hidden');
     document.getElementById('polyWidthWrapper').classList.remove('hidden');
@@ -1204,7 +1227,6 @@
     document.getElementById('modalPolyTitle').innerText = 'Generador de Croquis de ' + tipoLamina;
     document.getElementById('modalPolyHelp').innerHTML = '<b>Arrastra cada cuadro</b> para acomodar la etiqueta y <b>arrastra el punto rojo</b> hasta el punto exacto donde señala la flecha. <b>Doble clic</b> en un cuadro para editar el texto.';
 
-    // Llenar miniaturas con TODOS los mapas y fotos del expediente (priorizando mapas satelitales)
     const thumbsCont = document.getElementById('croquis102Thumbs');
     thumbsCont.innerHTML = '';
     const ordenadasThumb = FOTOS_EXPEDIENTE.slice().sort((a, b) => {
@@ -1239,7 +1261,6 @@
       thumbsCont.appendChild(wrap);
     });
 
-    // Etiquetas estilo "Callout / Cuadro con pico direccional" (como en CROQUIS ROSA CHAVEZ.docx)
     const propName = (DATOS_ACTUALES.propietario || 'INMUEBLE VALUADO').toUpperCase();
     CROQUIS_LABELS = [
       { text: propName, x: 480, y: 210, px: 480, py: 285, bg: '#FEF08A', isMain: true },
@@ -1326,7 +1347,6 @@
       const mode = document.getElementById('polyMode').value;
 
       if (mode === 'croquis102') {
-        // 1. Verificar si hizo clic en la punta roja (pointer tip) de alguna flecha
         for (let i = CROQUIS_LABELS.length - 1; i >= 0; i--) {
           const lb = CROQUIS_LABELS[i];
           if (Math.hypot(pos.x - lb.px, pos.y - lb.py) <= 16) {
@@ -1336,7 +1356,6 @@
             return;
           }
         }
-        // 2. Verificar si hizo clic en el cuadro de texto de alguna etiqueta
         for (let i = CROQUIS_LABELS.length - 1; i >= 0; i--) {
           const lb = CROQUIS_LABELS[i];
           if (Math.abs(pos.x - lb.x) < 135 && Math.abs(pos.y - lb.y) < 24) {
@@ -1346,11 +1365,9 @@
             return;
           }
         }
-        // En modo Croquis de Ubicación, hacer clic en el fondo NO crea polígonos accidentales
         return;
       }
 
-      // Modo Polígono / Línea sobre foto aérea o fachada
       const hitRadius = Math.max(14, canvas.width / 65);
       for (let i = 0; i < POLY_POINTS.length; i++) {
         if (Math.hypot(POLY_POINTS[i].x - pos.x, POLY_POINTS[i].y - pos.y) <= hitRadius) {
@@ -1430,7 +1447,6 @@
     const bx = lb.x - w / 2;
     const by = lb.y - boxH / 2;
 
-    // 1. Dibujar triángulo / pico direccional desde el borde del cuadro hasta (lb.px, lb.py)
     const ang = Math.atan2(lb.py - lb.y, lb.px - lb.x);
     const baseHalf = Math.min(10 * lblScale, w * 0.22);
     const perpX = -Math.sin(ang) * baseHalf;
@@ -1448,23 +1464,19 @@
     ctx.fill();
     ctx.stroke();
 
-    // 2. Dibujar cuadro de etiqueta redondeado encima de la base del pico
     ctx.fillRect(bx, by, w, boxH);
     ctx.strokeRect(bx, by, w, boxH);
 
-    // Resaltar borde si está seleccionado (solo en vista de edición, no al guardar limpio)
     if (!cleanExport && isSelected) {
       ctx.strokeStyle = '#2563EB';
       ctx.lineWidth = 2;
       ctx.strokeRect(bx - 2, by - 2, w + 4, boxH + 4);
     }
 
-    // 3. Texto centrado
     ctx.fillStyle = '#0B192C';
     ctx.textAlign = 'center';
     ctx.fillText(lb.text, lb.x, lb.y + Math.round(fontSize * 0.35));
 
-    // 4. Punto rojo arrastrable en la punta (solo en edición, desaparece al guardar)
     if (!cleanExport) {
       ctx.fillStyle = '#DC2626';
       ctx.strokeStyle = '#FFFFFF';
@@ -1498,7 +1510,6 @@
     const lblScale = (parseInt(document.getElementById('labelScaleRange').value, 10) || 85) / 100;
     const scaleFactor = Math.max(1, canvas.width / 1000);
 
-    // Dibujar líneas/polígonos guardados (cada uno con su color y grosor independiente)
     (POLY_STROKES || []).forEach(st => {
       if (!st.points || st.points.length === 0) return;
       ctx.save();
@@ -1771,7 +1782,6 @@
     }
   }
 
-  
   function abrirModalBaseDatos() {
     document.getElementById('modalBaseDatos').classList.remove('hidden');
   }
@@ -1912,7 +1922,6 @@
 
     const maxW = Math.max(wTop, wBot, 1);
     const maxH = Math.max(hLeft, hRight, 1);
-    // Escala amplia dejando todo el interior libre para dibujar edificaciones, quiebres y galeras en campo
     const scale = Math.min(460 / maxW, 560 / maxH);
 
     const pxTop = wTop * scale;
@@ -1936,13 +1945,10 @@
           </pattern>
         </defs>
         <rect width="760" height="880" fill="url(#grid)" />
-        <!-- Flecha Norte -->
         <circle cx="705" cy="52" r="22" fill="#FFF" stroke="#0B192C" stroke-width="1.8" />
         <polygon points="705,33 698,55 705,50 712,55" fill="#DC2626" />
         <text x="705" y="70" text-anchor="middle" font-weight="bold" font-size="12" fill="#0B192C">N</text>
-        <!-- Polígono grande y despejado al centro -->
         <polygon points="${x1Top},${y1} ${x2Top},${y1} ${x2Bot},${y2} ${x1Bot},${y2}" fill="rgba(255,255,255,0.55)" stroke="#DC2626" stroke-width="3" />
-        <!-- Cotas exteriores -->
         <text x="${cx}" y="${y1 - 24}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0B192C">NORTE: ${String(n.colindante).slice(0,48)}</text>
         <text x="${cx}" y="${y1 - 8}" text-anchor="middle" font-size="13" font-weight="bold" fill="#B45309">${n.medida_m} m</text>
         <text x="${cx}" y="${y2 + 18}" text-anchor="middle" font-size="13" font-weight="bold" fill="#B45309">${s.medida_m} m</text>
@@ -1951,7 +1957,6 @@
         <text x="${Math.min(x1Top, x1Bot) - 12}" y="${cy + 10}" text-anchor="end" font-size="11" fill="#0B192C">OESTE: ${String(o.colindante).slice(0,26)}</text>
         <text x="${Math.max(x2Top, x2Bot) + 12}" y="${cy - 6}" text-anchor="start" font-size="13" font-weight="bold" fill="#B45309">${e.medida_m} m</text>
         <text x="${Math.max(x2Top, x2Bot) + 12}" y="${cy + 10}" text-anchor="start" font-size="11" fill="#0B192C">ESTE: ${String(e.colindante).slice(0,26)}</text>
-        <!-- Nota discreta en esquina inferior -->
         <text x="20" y="862" font-size="11" fill="#475569">Matrícula: ${data.matricula || '---'} | Área Legal: ${data.area_m2 || 0} m² (${data.area_v2 || 0} v²)</text>
       </svg>
     `;
