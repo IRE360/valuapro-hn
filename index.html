@@ -310,6 +310,21 @@
         </div>
       </div>
 
+      <!-- Selector de Fotos de Portada (FOTOGRAFIA1 y FOTOGRAFIA2) -->
+      <div id="portadaPickerBar" style="margin-top:14px; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:10px; padding:12px; display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+        <div style="font-size:0.86rem; font-weight:700; color:var(--navy);">Fotos de Portada (BAC):</div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="badge" style="background:#DBEAFE; color:#1E40AF;">P1</span>
+          <span id="lblPortada1" style="font-size:0.83rem; color:#334155;">Automática (Frontal)</span>
+          <button type="button" class="sec" onclick="limpiarPortada(1)" style="padding:3px 8px; font-size:0.75rem;">Limpiar</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="badge" style="background:#FEF3C7; color:#92400E;">P2</span>
+          <span id="lblPortada2" style="font-size:0.83rem; color:#334155;">Automática (Lateral / Aérea)</span>
+          <button type="button" class="sec" onclick="limpiarPortada(2)" style="padding:3px 8px; font-size:0.75rem;">Limpiar</button>
+        </div>
+      </div>
+
       <div id="galeriaFotosContainer" class="grid-fotos"></div>
     </div>
 
@@ -604,7 +619,6 @@
     btn.disabled = false;
   }
 
-  // BOTÓN ÚNICO INTELIGENTE: detecta qué cargaste y procesa legal + fotos + croquis automáticamente
   async function procesarInteligente() {
     const files = document.getElementById('filesFase1').files;
     const fotosUnif = document.getElementById('filesFotosUnificado').files;
@@ -627,10 +641,8 @@
       if (croquisUnif.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, croquisUnif, st, 'CROQUIS_');
       if (fotosUnif.length) await procesarLoteArchivosFotos(EXPEDIENTE_ACTUAL_ID, fotosUnif, st);
 
-      // Si hay documentos legales nuevos o aún no existe pre-avalúo, ejecuta cruce integral
       await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st);
 
-      // Si hay fotografías de inspección cargadas, actualiza acabados, pisos, paredes y conservación
       if (FOTOS_EXPEDIENTE.length > 0 || croquisUnif.length > 0) {
         st.innerText = 'Analizando fotografías de inspección, pisos, paredes y conservación...';
         document.getElementById('expFase2Select').value = EXPEDIENTE_ACTUAL_ID;
@@ -640,7 +652,6 @@
         st.innerHTML = '<span style="color:#15803D;">¡Estudio legal y croquis generados! Ya puedes agregar fotos o darle a Auditar.</span>';
       }
 
-      // Limpiar inputs de archivo para que si vuelves a agregar fotos no se re-suban duplicadas
       document.getElementById('filesFase1').value = '';
       document.getElementById('filesFotosUnificado').value = '';
       document.getElementById('filesCroquisUnificado').value = '';
@@ -793,6 +804,7 @@
     document.getElementById('ed_comp_muebles').value = fmtC(comp.muebles_fijos, '');
     document.getElementById('ed_comp_exteriores').value = [fmtC(comp.balcones,''), fmtC(comp.portones,''), fmtC(comp.aceras,'')].filter(Boolean).join(' | ');
     marcarAmarillos();
+    actualizarLabelsPortada();
   }
 
   function marcarAmarillos() {
@@ -887,6 +899,9 @@
       filename: f.filename, anexo: f.anexo, etiqueta: f.etiqueta,
       requiere_poligono: f.requiere_poligono, incluir: f.incluir, driveUrl: f.driveUrl
     }));
+    // v69: Portada explícita (P1 / P2)
+    DATOS_ACTUALES.portada_foto_1 = DATOS_ACTUALES.portada_foto_1 || '';
+    DATOS_ACTUALES.portada_foto_2 = DATOS_ACTUALES.portada_foto_2 || '';
   }
 
   function cambiarValuadorActivo() {
@@ -895,7 +910,6 @@
     }
   }
 
-  // AUDITORÍA NIVEL 3: envía JSON + Documentos Legales (PDF/SURE) + Croquis a mano alzada
   async function auditarExpediente() {
     if (!EXPEDIENTE_ACTUAL_ID) return alert('Abre primero un expediente registrado.');
     const btn = document.getElementById('btnAuditar');
@@ -1090,17 +1104,50 @@
     renderGaleriaFotos();
   }
 
+  function asignarPortada(num, idx) {
+    const f = FOTOS_EXPEDIENTE[idx];
+    if (!f) return;
+    if (num === 1) {
+      DATOS_ACTUALES.portada_foto_1 = f.etiqueta || f.filename;
+    } else {
+      DATOS_ACTUALES.portada_foto_2 = f.etiqueta || f.filename;
+    }
+    actualizarLabelsPortada();
+    renderGaleriaFotos();
+  }
+
+  function limpiarPortada(num) {
+    if (num === 1) DATOS_ACTUALES.portada_foto_1 = '';
+    else DATOS_ACTUALES.portada_foto_2 = '';
+    actualizarLabelsPortada();
+    renderGaleriaFotos();
+  }
+
+  function actualizarLabelsPortada() {
+    const l1 = document.getElementById('lblPortada1');
+    const l2 = document.getElementById('lblPortada2');
+    if (l1) l1.innerText = DATOS_ACTUALES.portada_foto_1 || 'Automática (Frontal)';
+    if (l2) l2.innerText = DATOS_ACTUALES.portada_foto_2 || 'Automática (Lateral / Aérea)';
+  }
+
   function renderGaleriaFotos() {
+    actualizarLabelsPortada();
     const cont = document.getElementById('galeriaFotosContainer');
     cont.innerHTML = '';
     FOTOS_EXPEDIENTE.forEach((f, idx) => {
       if (!f.mimetype.startsWith('image/')) return;
+      const esP1 = DATOS_ACTUALES.portada_foto_1 && DATOS_ACTUALES.portada_foto_1 === (f.etiqueta || f.filename);
+      const esP2 = DATOS_ACTUALES.portada_foto_2 && DATOS_ACTUALES.portada_foto_2 === (f.etiqueta || f.filename);
       cont.innerHTML += `
-        <div class="foto-card">
+        <div class="foto-card" style="${(esP1 || esP2) ? 'border:2px solid ' + (esP1 ? '#1D4ED8' : '#D97706') + ';' : ''}">
           <img src="data:${f.mimetype};base64,${f.base64}" />
-          <div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+          <div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
             ${f.requiere_poligono ? '<span class="badge badge-warn">Sugerido: Linderos</span>' : '<span class="badge">Vista</span>'}
-            <button class="warn" style="padding:4px 9px; font-size:0.76rem;" onclick="abrirEditorPoligono(${idx})">Trazar Linderos / Línea</button>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="${esP1 ? '' : 'sec'}" style="padding:3px 7px; font-size:0.74rem;" onclick="asignarPortada(1, ${idx})" title="Asignar como Foto Portada 1">P1</button>
+              <button type="button" class="${esP2 ? 'warn' : 'sec'}" style="padding:3px 7px; font-size:0.74rem;" onclick="asignarPortada(2, ${idx})" title="Asignar como Foto Portada 2">P2</button>
+              <button type="button" class="warn" style="padding:3px 8px; font-size:0.74rem;" onclick="abrirEditorPoligono(${idx})">Linderos</button>
+            </div>
           </div>
           <label>Sección / Anexo</label>
           <select onchange="FOTOS_EXPEDIENTE[${idx}].anexo=this.value; if(this.value.includes('Solo lectura IA')){ FOTOS_EXPEDIENTE[${idx}].incluir=false; renderGaleriaFotos(); }">
