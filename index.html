@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ValúaPro HN — Plataforma de Valuación Inmobiliaria v77</title>
+  <title>ValúaPro HN — Plataforma de Valuación Inmobiliaria v78</title>
   <style>
     :root {
       --navy: #0A1931;
@@ -106,7 +106,7 @@
 <header>
   <div>
     <h1>ValúaPro HN — Sistema Profesional de Avalúos</h1>
-    <small>Gestión Inteligente de Avalúos Inmobiliarios | BAC · CACEENP · Particular (v77)</small>
+    <small>Gestión Inteligente de Avalúos Inmobiliarios | BAC · CACEENP · Particular (v78 Calibrado)</small>
   </div>
   <div id="userBar" class="hidden" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
     <select id="valuadorSelect" onchange="cambiarValuadorActivo()" style="width:auto; margin:0; padding:6px 10px; font-size:0.82rem; background:#F8FAFC; color:var(--navy); border:1px solid #CBD5E1; border-radius:6px; font-weight:600;">
@@ -177,10 +177,37 @@
 
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
             <button class="sec" type="button" onclick="nuevoExpedienteLimpio()">Nuevo Expediente</button>
+            <button class="gold" type="button" onclick="togglePanelDriveBandeja()">Carpeta Drive (Sin Duplicar)</button>
             <button class="sec" type="button" onclick="detectarMatriculasRapido()" id="btnMat">Ver Matrícula</button>
             <button class="ok" type="button" onclick="procesarInteligente()" id="btnProcesar">Procesar Expediente</button>
           </div>
           <div id="statusFase1" class="loader"></div>
+
+          <!-- IMPORTADOR DIRECTO DESDE CARPETA COMPARTIDA EN GOOGLE DRIVE (CERO DUPLICACIÓN) -->
+          <div id="boxDriveBandeja" class="subpanel hidden" style="margin-top:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+              <b style="font-size:0.84rem; color:var(--navy);">Importar Fotos, Planos y Escrituras directo desde Google Drive</b>
+              <button type="button" class="sec" style="padding:4px 10px; font-size:0.76rem;" onclick="cargarSubcarpetasBandeja()" id="btnListarBandeja">Actualizar Bandeja_Campo</button>
+            </div>
+            <label>Seleccionar Subcarpeta de Cliente en Bandeja_Campo</label>
+            <select id="selCarpetaBandeja" onchange="if(this.value) document.getElementById('inputDriveFolderUrl').value=this.value;">
+              <option value="">-- Haz clic en Actualizar Bandeja_Campo o pega enlace abajo --</option>
+            </select>
+            <div class="grid-2" style="gap:8px;">
+              <div>
+                <label>O pegar enlace / ID de cualquier carpeta Drive</label>
+                <input type="text" id="inputDriveFolderUrl" placeholder="https://drive.google.com/drive/folders/..." style="margin-bottom:4px;" />
+              </div>
+              <div>
+                <label>Modo de Almacenamiento en Drive</label>
+                <select id="modoMoverDrive" style="margin-bottom:4px;">
+                  <option value="move">Mover al expediente (0 espacio duplicado)</option>
+                  <option value="copy">Copiar al expediente (mantener original)</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" class="ok" style="width:100%; margin-top:4px;" onclick="importarYProcesarDesdeDrive()" id="btnImportDrive">Importar Archivos de Drive y Procesar</button>
+          </div>
 
           <div id="boxPreventana" class="preventana hidden" style="margin-top:12px;">
             <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Matrícula(s) Detectada(s):</div>
@@ -326,14 +353,22 @@
 
       <div class="sec-title">
         <span>D. Características Constructivas y Cuadro Dinámico de Mejoras (Ross-Heidecke Diferenciado)</span>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="sec" style="padding:4px 9px; font-size:0.74rem;" onclick="agregarPresetMejora('Vivienda principal', 100, 'M2', 16000, 60)">+ Urbana (16k / VUT 60)</button>
-          <button type="button" class="sec" style="padding:4px 9px; font-size:0.74rem;" onclick="agregarPresetMejora('Vivienda rural económica', 85, 'M2', 10000, 50)">+ Rural Básica (10k / VUT 50)</button>
-          <button type="button" class="sec" style="padding:4px 9px; font-size:0.74rem;" onclick="agregarPresetMejora('Porche frontal', 25, 'M2', 8000, 40)">+ Porche (8k / VUT 40)</button>
-          <button type="button" class="sec" style="padding:4px 9px; font-size:0.74rem;" onclick="agregarPresetMejora('Galera frontal', 18, 'M2', 2000, 40)">+ Galera (2k / VUT 40)</button>
-          <button type="button" class="sec" style="padding:4px 9px; font-size:0.74rem;" onclick="agregarPresetMejora('Muro perimetral', 40, 'ML', 2500, 40)">+ Muro (2.5k/ML)</button>
-          <button type="button" class="sec" style="padding:4px 9px; font-size:0.74rem;" onclick="agregarPresetMejora('Pila de concreto', 1, 'UND', 10000, 40)">+ Pila (10k/UND)</button>
-          <button type="button" class="ok" style="padding:4px 10px; font-size:0.74rem;" onclick="agregarPresetMejora('', 0, 'M2', 0, 40)">+ Fila Vacía</button>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Vivienda principal', 100, 'M2', 16000, 60)">+ Viv. Estándar (16k)</button>
+          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Apartamento / Viv. Media-Alta', 60, 'M2', 17500, 60)">+ Media-Alta (17.5k)</button>
+          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Vivienda económica', 70, 'M2', 13000, 60)">+ Económica (13k)</button>
+          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Vivienda rural básica', 80, 'M2', 10000, 50)">+ Rural (10k / VUT 50)</button>
+          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Cabaña madera tratada', 45, 'M2', 11500, 35)">+ Cabaña Madera (11.5k)</button>
+          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Porche frontal', 25, 'M2', 8000, 40)">+ Porche (8k)</button>
+          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Terraza techada 2do nivel', 20, 'M2', 8000, 40)">+ Terraza (8k)</button>
+          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Galera / Garaje techado', 22, 'M2', 2500, 40)">+ Galera/Garaje (2.5k)</button>
+          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Área de lavandería techada', 12, 'M2', 4000, 40)">+ Lavandería (4k)</button>
+          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Bodega', 12, 'M2', 6500, 60)">+ Bodega (6.5k)</button>
+          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Muro perimetral h=2.00 m', 45, 'ML', 3500, 40)">+ Muro h=2m (3.5k/ML)</button>
+          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Aceras exteriores de concreto', 30, 'M2', 750, 40)">+ Aceras (750/M2)</button>
+          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Fosa séptica / Cisterna', 1, 'UND', 45000, 40)">+ Fosa/Cisterna (45k)</button>
+          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Pila de concreto', 1, 'UND', 10000, 20)">+ Pila (10k / VUT 20)</button>
+          <button type="button" class="ok" style="padding:4px 10px; font-size:0.73rem;" onclick="agregarPresetMejora('', 0, 'M2', 0, 40)">+ Fila Vacía</button>
         </div>
       </div>
 
@@ -341,12 +376,14 @@
         <div>
           <label>Estado General Construcción (D18)</label>
           <select id="ed_estado_general" onchange="sincronizarEstadoGeneralEnMejoras()">
-            <option value="Bueno">Bueno (Clase 2.0 — 0.9748)</option>
-            <option value="Regular">Regular (Clase 2.5 — 0.9191)</option>
-            <option value="Reparaciones sencillas">Reparaciones sencillas (Clase 3.0 — 0.8190)</option>
-            <option value="Deficiente">Deficiente (Clase 4.0 — 0.4740)</option>
-            <option value="Malo">Malo / Crítico (Clase 4.5 — 0.2480)</option>
-            <option value="Demolición">Demolición (Clase 5.0 — 0.0000)</option>
+            <option value="Muy bueno">Muy bueno (Clase 1.5 — 0.99968)</option>
+            <option value="Bueno">Bueno (Clase 2.0 — 0.97480)</option>
+            <option value="Intermedio">Intermedio / Desgaste leve (Clase 2.5 — 0.91910)</option>
+            <option value="Regular">Regular / Rep. sencillas (Clase 3.0 — 0.81900)</option>
+            <option value="Deficiente">Deficiente / Rep. importantes (Clase 3.5 — 0.67800)</option>
+            <option value="Malo">Malo / Deterioro alto (Clase 4.0 — 0.47400)</option>
+            <option value="Muy malo">Muy malo / Crítico severo (Clase 4.5 — 0.24800)</option>
+            <option value="Demolición">Demolición / Valor nulo (Clase 5.0 — 0.00000)</option>
           </select>
         </div>
         <div><label>Antigüedad Base (años)</label><input type="number" id="ed_edad" oninput="marcarAmarillos(); recalcularTablaMejorasUI();" /></div>
@@ -584,18 +621,31 @@
   // ==========================================================================
   // TABLA OFICIAL ROSS-HEIDECKE + GEODESIA WGS84 -> UTM ZONA 16N
   // ==========================================================================
+  // v78: Escala exacta calibrada con los libros 'Valoracion de Edificaciones' del Ing. Carlos Murillo
   function factorHeideckeUI(estadoRaw) {
     const e = String(estadoRaw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-    if (!e) return 0.9748;
-    if (/demolici|inservible|ruinos|valor cero|5\.0/.test(e)) return 0.0000;
-    if (/\bmuy\s+mal|\bmal[oa]?\b|critico|sever|4\.5/.test(e)) return 0.2480;
-    if (/deficiente|reparaciones importantes|deteriorad|4\.0/.test(e)) return 0.4740;
-    if (/intermedi|3\.5/.test(e)) return 0.6680;
-    if (/reparaciones sencillas|3\.0/.test(e)) return 0.8190;
-    if (/regular|2\.5/.test(e)) return 0.9191;
-    if (/muy buen|1\.5/.test(e)) return 0.9968;
-    if (/optimo|nuev|excelente|1\.0/.test(e)) return 1.0000;
-    return 0.9748;
+    if (!e) return 0.97480;
+    if (/demolici|inservible|ruinos|valor cero|5\.0/.test(e)) return 0.00000;
+    if (/\bmuy\s+mal[oa]?\b|critico|sever|inhabitable|4\.5/.test(e)) return 0.24800; // =(100-75.2)/100
+    if (/\bmal[oa]?\b|4\.0/.test(e)) return 0.47400; // =(100-52.6)/100
+    if (/deficiente|reparaciones importantes|n\.?r\.?i|3\.5/.test(e)) return 0.67800; // =(100-32.2)/100
+    if (/regular|reparaciones sencillas|n\.?r\.?s|3\.0/.test(e)) return 0.81900; // =(100-18.1)/100
+    if (/intermedi|2\.5/.test(e)) return 0.91910; // =(100-8.09)/100
+    if (/muy\s+buen[oa]?|1\.5/.test(e)) return 0.99968; // =(100-0.032)/100
+    if (/optimo|nuev[oa]?|excelente|1\.0/.test(e)) return 1.00000;
+    return 0.97480; // Bueno =(100-2.52)/100
+  }
+
+  function normalizarEstadoSelectUI(estRaw) {
+    const e = String(estRaw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    if (/demolici/.test(e)) return 'Demolición';
+    if (/\bmuy\s+mal|critico|sever/.test(e)) return 'Muy malo';
+    if (/\bmal[oa]?\b/.test(e)) return 'Malo';
+    if (/deficiente|n\.?r\.?i|importantes/.test(e)) return 'Deficiente';
+    if (/regular|n\.?r\.?s|sencillas/.test(e)) return 'Regular';
+    if (/intermedi/.test(e)) return 'Intermedio';
+    if (/muy\s+buen/.test(e)) return 'Muy bueno';
+    return 'Bueno';
   }
 
   function vutSugeridaPorNombre(desc, vutPrincipal) {
@@ -740,6 +790,73 @@
 
   function alCambiarFormatoDestino() {
     if (FOTOS_EXPEDIENTE.length > 0) renderGaleriaFotos();
+  }
+
+  function togglePanelDriveBandeja() {
+    const box = document.getElementById('boxDriveBandeja');
+    box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden') && document.getElementById('selCarpetaBandeja').options.length <= 1) {
+      cargarSubcarpetasBandeja();
+    }
+  }
+
+  async function cargarSubcarpetasBandeja() {
+    const btn = document.getElementById('btnListarBandeja');
+    const sel = document.getElementById('selCarpetaBandeja');
+    btn.disabled = true;
+    btn.innerText = 'Consultando Drive...';
+    try {
+      const res = await apiCall({ action: 'listar_carpetas_bandeja' });
+      if (res.ok) {
+        sel.innerHTML = '<option value="">-- Selecciona una carpeta subida en Bandeja_Campo (' + (res.carpetas || []).length + ') --</option>';
+        (res.carpetas || []).forEach(c => {
+          sel.innerHTML += `<option value="${c.id}">${c.name} (${c.filesCount} archivos)</option>`;
+        });
+      } else {
+        alert('Aviso Bandeja Drive: ' + (res.error || 'No disponible'));
+      }
+    } catch (e) {
+      alert('Error consultando Bandeja_Campo: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'Actualizar Bandeja_Campo';
+    }
+  }
+
+  async function importarYProcesarDesdeDrive() {
+    const rawUrlOrId = (document.getElementById('inputDriveFolderUrl').value || document.getElementById('selCarpetaBandeja').value || '').trim();
+    if (!rawUrlOrId) return alert('Selecciona una carpeta de Bandeja_Campo o pega el enlace de la carpeta de Google Drive.');
+    const btn = document.getElementById('btnImportDrive');
+    const st = document.getElementById('statusFase1');
+    btn.disabled = true;
+    try {
+      if (!EXPEDIENTE_ACTUAL_ID) {
+        EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900);
+      }
+      st.innerText = 'Importando archivos directo de Drive a Drive (sin duplicar ni re-subir)...';
+      const imp = await apiCall({
+        action: 'importar_carpeta_drive',
+        expediente_id: EXPEDIENTE_ACTUAL_ID,
+        source_folder: rawUrlOrId,
+        modo: document.getElementById('modoMoverDrive').value,
+        formato: document.getElementById('formatoSelect').value
+      });
+      if (!imp.ok) {
+        st.innerText = 'Error importando desde Drive: ' + imp.error;
+        return;
+      }
+      st.innerText = `Importados ${imp.total_importados} archivos (${imp.legales} legales/mapas, ${imp.fotos} fotos, ${imp.planos} planos). Ejecutando Fase 1...`;
+      await recuperarFotosDrive();
+      await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st);
+      if (FOTOS_EXPEDIENTE.length > 0 || imp.fotos > 0 || imp.planos > 0) {
+        st.innerText = 'Ejecutando Fase 2 sobre fotografías y planos importados desde Drive...';
+        document.getElementById('expFase2Select').value = EXPEDIENTE_ACTUAL_ID;
+        await actualizarInspeccionInterno(EXPEDIENTE_ACTUAL_ID, st);
+      }
+      st.innerHTML = '<span style="color:#15803D;">Expediente importado desde Drive y procesado con éxito (0 duplicación local).</span>';
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   async function cargarExpedientes() {
@@ -1087,8 +1204,9 @@
       m.estado_conservacion = est;
       m.factor_estado = fEst;
 
-      const estadosOpts = ['Bueno', 'Regular', 'Reparaciones sencillas', 'Deficiente', 'Malo', 'Demolición']
-        .map(op => `<option value="${op}" ${est.toLowerCase().indexOf(op.toLowerCase().slice(0,4)) >= 0 ? 'selected' : ''}>${op}</option>`).join('');
+      const estCanon = normalizarEstadoSelectUI(est);
+      const estadosOpts = ['Muy bueno', 'Bueno', 'Intermedio', 'Regular', 'Deficiente', 'Malo', 'Muy malo', 'Demolición']
+        .map(op => `<option value="${op}" ${estCanon === op ? 'selected' : ''}>${op}</option>`).join('');
       const unidOpts = ['M2', 'ML', 'UND']
         .map(u => `<option value="${u}" ${unidad === u ? 'selected' : ''}>${u}</option>`).join('');
 
@@ -1282,11 +1400,8 @@
     renderLinderosUI();
     renderEstacionesUI();
 
-    const estGen = String(d.estado_conservacion || 'Regular');
-    const selEst = document.getElementById('ed_estado_general');
-    Array.from(selEst.options).forEach(opt => {
-      if (estGen.toLowerCase().indexOf(opt.value.toLowerCase().slice(0, 4)) >= 0) selEst.value = opt.value;
-    });
+    const estGen = normalizarEstadoSelectUI(d.estado_conservacion || 'Bueno');
+    document.getElementById('ed_estado_general').value = estGen;
     document.getElementById('ed_edad').value = d.edad_anos !== undefined ? d.edad_anos : '';
     document.getElementById('ed_vut').value = d.vut || 60;
     document.getElementById('ed_niveles').value = d.niveles_edificacion || 1;
