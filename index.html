@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ValúaPro HN — Plataforma de Valuación Inmobiliaria v78.3</title>
+  <title>ValúaPro HN — Plataforma de Valuación Inmobiliaria v78.5</title>
   <style>
     :root {
       --navy: #0A1931;
@@ -121,7 +121,7 @@
 <header>
   <div>
     <h1>ValúaPro HN — Sistema Profesional de Avalúos</h1>
-    <small>Gestión Inteligente de Avalúos Inmobiliarios | BAC · CACEENP · Particular (v78.3 Rápido + Identidad Visual)</small>
+    <small>Gestión Inteligente de Avalúos (v78.5)</small>
   </div>
   <div id="userBar" class="hidden" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
     <button class="sec" type="button" onclick="nuevoExpedienteLimpio()" style="padding:7px 13px; font-size:0.82rem;">Nuevo</button>
@@ -1167,7 +1167,7 @@
       dibujarMachote(DATOS_ACTUALES);
       await cargarExpedientes();
     } else {
-      st.innerText = 'Error: ' + res.error;
+      throw new Error(res.error || 'Error desconocido en Fase 1');
     }
   }
 
