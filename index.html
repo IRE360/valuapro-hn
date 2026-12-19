@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ValúaPro HN — Plataforma de Valuación Inmobiliaria v78</title>
+  <title>ValúaPro HN — Plataforma de Valuación Inmobiliaria v78.3</title>
   <style>
     :root {
       --navy: #0A1931;
@@ -98,6 +98,21 @@
     .modal-box { background: #FFF; border-radius: 12px; max-width: 980px; width: 100%; padding: 20px; max-height: 94vh; overflow-y: auto; }
     #polyCanvas { max-width: 100%; border: 2px solid var(--navy); cursor: crosshair; display: block; margin: 0 auto; border-radius: 6px; }
     .step-pill { display: inline-block; background: var(--navy); color: #FFF; font-size: 0.74rem; padding: 2px 8px; border-radius: 99px; margin-right: 6px; vertical-align: middle; }
+    .entity-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .entity-btn {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 10px; border-radius: 8px; font-weight: 700; font-size: 0.8rem;
+      cursor: pointer; border: 2px solid #CBD5E1; background: #F8FAFC; color: #334155;
+      transition: all 0.16s ease; text-align: center;
+    }
+    .entity-btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .entity-btn.active-bac { background: #DC2626; border-color: #991B1B; color: #FFFFFF; box-shadow: 0 3px 10px rgba(220, 38, 38, 0.28); }
+    .entity-btn.active-caceenp { background: #15803D; border-color: #166534; color: #FFFFFF; box-shadow: 0 3px 10px rgba(21, 128, 61, 0.28); }
+    .entity-btn.active-particular { background: #1D4ED8; border-color: #1E40AF; color: #FFFFFF; box-shadow: 0 3px 10px rgba(29, 78, 216, 0.28); }
+    .select-bac { border: 2px solid #DC2626 !important; background: #FEF2F2 !important; color: #991B1B !important; font-weight: 700; }
+    .select-caceenp { border: 2px solid #15803D !important; background: #F0FDF4 !important; color: #166534 !important; font-weight: 700; }
+    .select-particular { border: 2px solid #1D4ED8 !important; background: #EFF6FF !important; color: #1E40AF !important; font-weight: 700; }
+    @media(max-width: 600px) { .entity-picker { grid-template-columns: 1fr; } }
     .totales-bar { display: flex; gap: 16px; flex-wrap: wrap; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 0.86rem; color: var(--navy); }
   </style>
 </head>
@@ -106,9 +121,10 @@
 <header>
   <div>
     <h1>ValúaPro HN — Sistema Profesional de Avalúos</h1>
-    <small>Gestión Inteligente de Avalúos Inmobiliarios | BAC · CACEENP · Particular (v78 Calibrado)</small>
+    <small>Gestión Inteligente de Avalúos Inmobiliarios | BAC · CACEENP · Particular (v78.3 Rápido + Identidad Visual)</small>
   </div>
   <div id="userBar" class="hidden" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+    <button class="sec" type="button" onclick="nuevoExpedienteLimpio()" style="padding:7px 13px; font-size:0.82rem;">Nuevo</button>
     <select id="valuadorSelect" onchange="cambiarValuadorActivo()" style="width:auto; margin:0; padding:6px 10px; font-size:0.82rem; background:#F8FAFC; color:var(--navy); border:1px solid #CBD5E1; border-radius:6px; font-weight:600;">
       <option value="Carlos Alberto Murillo Zambrano|REGRV-VA-66-2025">Valuador: Ing. Carlos A. Murillo (REGRV-VA-66-2025)</option>
       <option value="Stevens Brocato|ADMIN-VALUAPRO">Valuador: Stevens Brocato (Administrador)</option>
@@ -144,7 +160,21 @@
       <div class="grid-2">
         <div>
           <label>Entidad / Plantilla Oficial de Destino</label>
-          <select id="formatoSelect" onchange="alCambiarFormatoDestino()">
+          <div class="entity-picker" id="entityPickerBar">
+            <button type="button" class="entity-btn active-bac" id="btnEntBac" onclick="seleccionarEntidadVisual('BAC Credomatic (Excel CASA BAC v4)')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16V8h4.5a2.5 2.5 0 0 1 0 5H8"/><path d="M12.5 13a2.5 2.5 0 0 1 0 5H8"/></svg>
+              BAC Credomatic
+            </button>
+            <button type="button" class="entity-btn" id="btnEntCaceenp" onclick="seleccionarEntidadVisual('CACEENP Ltda. (Word SA-FOR-01)')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 6 13 18 13"/><polygon points="12 9 5 19 19 19"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              CACEENP
+            </button>
+            <button type="button" class="entity-btn" id="btnEntParticular" onclick="seleccionarEntidadVisual('Avalúo Particular / Privado (Word)')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>
+              Particular
+            </button>
+          </div>
+          <select id="formatoSelect" class="select-bac" onchange="alCambiarFormatoDestino()">
             <option value="BAC Credomatic (Excel CASA BAC v4)">BAC Credomatic (Plantilla Oficial Excel .xlsx)</option>
             <option value="CACEENP Ltda. (Word SA-FOR-01)">Cooperativa CACEENP (Plantilla Oficial Word .docx)</option>
             <option value="Avalúo Particular / Privado (Word)">Avalúo Particular / Privado (Plantilla Word .docx)</option>
@@ -160,7 +190,7 @@
           <div class="grid-2" style="gap:10px;">
             <div>
               <label>2. Fotografías de Inspección / Dron</label>
-              <input type="file" id="filesFotosUnificado" multiple accept="image/*" />
+              <input type="file" id="filesFotosUnificado" multiple accept="image/*" style="margin-bottom:4px;" />
             </div>
             <div>
               <label>Modo de Etiquetado de Fotos</label>
@@ -176,8 +206,7 @@
           <input type="file" id="filesCroquisUnificado" multiple accept=".pdf,image/*" />
 
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
-            <button class="sec" type="button" onclick="nuevoExpedienteLimpio()">Nuevo Expediente</button>
-            <button class="gold" type="button" onclick="togglePanelDriveBandeja()">Carpeta Drive (Sin Duplicar)</button>
+            <button class="gold" type="button" onclick="togglePanelDriveBandeja()">Carpeta Drive</button>
             <button class="sec" type="button" onclick="detectarMatriculasRapido()" id="btnMat">Ver Matrícula</button>
             <button class="ok" type="button" onclick="procesarInteligente()" id="btnProcesar">Procesar Expediente</button>
           </div>
@@ -237,7 +266,7 @@
           <div style="margin-top:8px; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
             <button class="sec" type="button" onclick="descargarCroquisPNG(false)">PNG Fondo Blanco</button>
             <button class="sec" type="button" onclick="descargarCroquisPNG(true)">PNG Transparente</button>
-            <button class="gold" type="button" onclick="imprimirHojaCuadriculada()">Hoja Cuadriculada (Campo)</button>
+            <button class="gold" type="button" onclick="imprimirHojaCuadriculada()">Hoja Cuadriculada</button>
           </div>
         </div>
       </div>
@@ -718,7 +747,13 @@
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(Object.assign({ email: USER_EMAIL, token: SESSION_TOKEN }, payload))
     });
-    const data = await res.json();
+    const txt = await res.text();
+    let data;
+    try {
+      data = JSON.parse(txt);
+    } catch (e) {
+      throw new Error('Respuesta no válida del servidor (HTTP ' + res.status + '). Posible archivo muy pesado o timeout en Apps Script.');
+    }
     if (data.auth_expired) logout();
     return data;
   }
@@ -771,6 +806,7 @@
     document.getElementById('appView').classList.remove('hidden');
     document.getElementById('userBar').classList.remove('hidden');
     document.getElementById('userEmailLabel').innerText = USER_EMAIL;
+    actualizarEstiloEntidad();
     cargarExpedientes();
   }
 
@@ -788,7 +824,43 @@
     document.getElementById('statusFase1').innerText = 'Listo para cargar un nuevo expediente desde cero.';
   }
 
+  function seleccionarEntidadVisual(val) {
+    const sel = document.getElementById('formatoSelect');
+    if (sel) sel.value = val;
+    actualizarEstiloEntidad();
+    alCambiarFormatoDestino();
+  }
+
+  function actualizarEstiloEntidad() {
+    const sel = document.getElementById('formatoSelect');
+    const hdr = document.querySelector('header');
+    const bBac = document.getElementById('btnEntBac');
+    const bCac = document.getElementById('btnEntCaceenp');
+    const bPar = document.getElementById('btnEntParticular');
+    if (!sel) return;
+    const v = String(sel.value || '').toUpperCase();
+    sel.classList.remove('select-bac', 'select-caceenp', 'select-particular');
+    if (bBac) bBac.classList.remove('active-bac');
+    if (bCac) bCac.classList.remove('active-caceenp');
+    if (bPar) bPar.classList.remove('active-particular');
+
+    if (v.includes('BAC')) {
+      sel.classList.add('select-bac');
+      if (bBac) bBac.classList.add('active-bac');
+      if (hdr) hdr.style.borderBottomColor = '#DC2626';
+    } else if (v.includes('CACEENP')) {
+      sel.classList.add('select-caceenp');
+      if (bCac) bCac.classList.add('active-caceenp');
+      if (hdr) hdr.style.borderBottomColor = '#15803D';
+    } else {
+      sel.classList.add('select-particular');
+      if (bPar) bPar.classList.add('active-particular');
+      if (hdr) hdr.style.borderBottomColor = '#1D4ED8';
+    }
+  }
+
   function alCambiarFormatoDestino() {
+    actualizarEstiloEntidad();
     if (FOTOS_EXPEDIENTE.length > 0) renderGaleriaFotos();
   }
 
@@ -889,10 +961,10 @@
     return /\b(mapa|mapas|maps|earth|satelit|macro|micro|ubicaci|plano|croquis|poligono|folio|sure)\b/.test(n.replace(/[_-]+/g, ' '));
   }
 
-  function optimizeImage(file, maxDimDefault = 1650) {
-    const altaRes = esArchivoMapaOPlanoAltaRes(file.name, file.type);
-    const maxDim = altaRes ? 2400 : maxDimDefault;
-    const keepPng = String(file.type || '').toLowerCase() === 'image/png' && altaRes && file.size < 4500000;
+  function optimizeImage(file, maxDimDefault = 1400) {
+    const esMapaPlano = /(mapa|mapas|maps|earth|satelit|macro|micro|ubicaci|plano|croquis|poligono)/.test(String(file.name || '').toLowerCase().replace(/[_-]+/g, ' '));
+    const maxDim = esMapaPlano ? 1800 : maxDimDefault;
+    const qual = esMapaPlano ? 0.86 : 0.80;
 
     return new Promise((resolve) => {
       const reader = new FileReader();
@@ -907,15 +979,12 @@
           const c = document.createElement('canvas');
           c.width = w; c.height = h;
           c.getContext('2d').drawImage(img, 0, 0, w, h);
-          if (keepPng) {
-            resolve({ base64: c.toDataURL('image/png').split(',')[1], mimetype: 'image/png' });
-          } else {
-            const qual = altaRes ? 0.94 : 0.86;
-            resolve({ base64: c.toDataURL('image/jpeg', qual).split(',')[1], mimetype: 'image/jpeg' });
-          }
+          resolve({ base64: c.toDataURL('image/jpeg', qual).split(',')[1], mimetype: 'image/jpeg' });
         };
+        img.onerror = () => resolve({ base64: ev.target.result.split(',')[1], mimetype: file.type || 'image/jpeg' });
         img.src = ev.target.result;
       };
+      reader.onerror = () => resolve({ base64: '', mimetype: file.type || 'image/jpeg' });
       reader.readAsDataURL(file);
     });
   }
@@ -928,12 +997,56 @@
     });
   }
 
+  function optimizeLegalImage(file, maxDim = 1280) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve({ base64: c.toDataURL('image/jpeg', 0.78).split(',')[1], mimetype: 'image/jpeg' });
+        };
+        img.onerror = () => resolve({ base64: ev.target.result.split(',')[1], mimetype: file.type || 'image/jpeg' });
+        img.src = ev.target.result;
+      };
+      reader.onerror = () => resolve({ base64: '', mimetype: file.type || 'image/jpeg' });
+      reader.readAsDataURL(file);
+    });
+  }
+
   async function subirArchivosAExpediente(expId, fileList, statusEl, prefix = '') {
-    for (let i = 0; i < fileList.length; i++) {
-      statusEl.innerText = `Subiendo archivo ${i + 1} de ${fileList.length} a Drive (conservando nitidez)...`;
-      const isImg = fileList[i].type.startsWith('image/');
-      const prep = isImg ? await optimizeImage(fileList[i], 1800) : await fileToBase64(fileList[i]);
-      await apiCall({ action: 'upload_doc', expediente_id: expId, filename: prefix + fileList[i].name, mimetype: prep.mimetype, base64: prep.base64 });
+    const arr = Array.from(fileList || []);
+    const esLegal = (prefix === '');
+    const batchSize = 2;
+    let done = 0;
+    for (let i = 0; i < arr.length; i += batchSize) {
+      const slice = arr.slice(i, i + batchSize);
+      await Promise.all(slice.map(async (file) => {
+        const isImg = file.type.startsWith('image/');
+        const msg = esLegal
+          ? `Comprimiendo y subiendo documento legal (${Math.min(done + 1, arr.length)}/${arr.length})...`
+          : `Subiendo archivo (${Math.min(done + 1, arr.length)}/${arr.length})...`;
+        statusEl.innerText = msg;
+        const prep = isImg
+          ? (esLegal ? await optimizeLegalImage(file, 1280) : await optimizeImage(file, 1800))
+          : await fileToBase64(file);
+        await apiCall({
+          action: 'upload_doc',
+          expediente_id: expId,
+          filename: prefix + file.name,
+          mimetype: prep.mimetype,
+          base64: prep.base64
+        });
+        done++;
+      }));
     }
   }
 
@@ -1021,6 +1134,9 @@
       document.getElementById('filesFase1').value = '';
       document.getElementById('filesFotosUnificado').value = '';
       document.getElementById('filesCroquisUnificado').value = '';
+    } catch (err) {
+      console.error('Error en procesarInteligente:', err);
+      st.innerHTML = '<span style="color:#B91C1C;">Error durante la subida o procesamiento: ' + (err && err.message ? err.message : String(err)) + '</span>';
     } finally {
       btn.disabled = false;
     }
@@ -1085,7 +1201,7 @@
     if (!exp) return;
     EXPEDIENTE_ACTUAL_ID = exp.id;
     document.getElementById('expFase2Select').value = exp.id;
-    if (exp.formato) document.getElementById('formatoSelect').value = exp.formato;
+    if (exp.formato) { document.getElementById('formatoSelect').value = exp.formato; actualizarEstiloEntidad(); }
     DATOS_ACTUALES = JSON.parse(exp.json || '{}');
     llenarEditorVisual(exp.id, DATOS_ACTUALES);
     dibujarMachote(DATOS_ACTUALES);
@@ -1726,7 +1842,7 @@
 
     for (let i = 0; i < files.length; i++) {
       if (existentesNames.has(files[i].name)) { omitidas++; continue; }
-      st.innerText = `Procesando imagen ${nuevas.length + 1} (protegiendo nitidez)...`;
+      st.innerText = `Procesando imagen ${nuevas.length + 1} ...`;
       const isImg = files[i].type.startsWith('image/');
       const prep = isImg ? await optimizeImage(files[i], 1650) : await fileToBase64(files[i]);
       const exifHint = `Fecha captura: ${new Date(files[i].lastModified).toLocaleString()}`;
@@ -1781,19 +1897,24 @@
       }
     }
 
-    for (let i = 0; i < nuevas.length; i++) {
-      st.innerText = `Guardando en Drive archivo ${i + 1} de ${nuevas.length}...`;
-      const f = nuevas[i];
-      const esPlano = String(f.anexo || '').includes('10.2') || String(f.anexo || '').includes('Anexo 7');
-      const esMapa = !esPlano && (String(f.anexo || '').includes('10.3') || (esArchivoMapaOPlanoAltaRes(f.filename, f.mimetype) && !/\b(dji|dron|aerea)\b/i.test(f.filename)));
-      f.es_mapa_base = esMapa;
-      const prefijoDrive = esPlano ? 'CROQUIS_' : (esMapa ? '' : 'CAMPO_');
-      const up = await apiCall({
-        action: 'upload_doc', expediente_id: expId,
-        filename: prefijoDrive + f.filename, mimetype: f.mimetype, base64: f.base64
-      });
-      if (up.ok) f.driveUrl = up.directUrl;
-      FOTOS_EXPEDIENTE.push(f);
+    const upBatch = 2;
+    let savedCnt = 0;
+    for (let i = 0; i < nuevas.length; i += upBatch) {
+      const sliceUp = nuevas.slice(i, i + upBatch);
+      st.innerText = `Guardando en Drive fotos ${Math.min(savedCnt + 1, nuevas.length)}–${Math.min(savedCnt + sliceUp.length, nuevas.length)} de ${nuevas.length}...`;
+      await Promise.all(sliceUp.map(async (f) => {
+        const esPlano = String(f.anexo || '').includes('10.2') || String(f.anexo || '').includes('Anexo 7');
+        const esMapa = !esPlano && (String(f.anexo || '').includes('10.3') || (esArchivoMapaOPlanoAltaRes(f.filename, f.mimetype) && !/\b(dji|dron|aerea)\b/i.test(f.filename)));
+        f.es_mapa_base = esMapa;
+        const prefijoDrive = esPlano ? 'CROQUIS_' : (esMapa ? '' : 'CAMPO_');
+        const up = await apiCall({
+          action: 'upload_doc', expediente_id: expId,
+          filename: prefijoDrive + f.filename, mimetype: f.mimetype, base64: f.base64
+        });
+        if (up.ok) f.driveUrl = up.directUrl;
+        FOTOS_EXPEDIENTE.push(f);
+        savedCnt++;
+      }));
     }
     renderGaleriaFotos();
   }
