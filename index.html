@@ -1076,7 +1076,7 @@
         <b>Clave Catastral:</b> ${res.data.clave_catastral || 'Pendiente'} | <b>Propietario:</b> ${res.data.propietario_actual || ''}
       `;
     } else {
-      st.innerText = 'Error: ' + res.error;
+      throw new Error(res.error || 'Error desconocido en Fase 1');
     }
   }
 
@@ -1191,7 +1191,7 @@
       llenarEditorVisual(expId, res.data);
       await cargarExpedientes();
     } else {
-      st.innerText = 'Error actualizando inspección: ' + res.error;
+      throw new Error('Error actualizando inspección: ' + (res.error || 'Error desconocido'));
     }
   }
 
