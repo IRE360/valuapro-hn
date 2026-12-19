@@ -3,66 +3,112 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ValúaPro HN — Plataforma de Valuación Inmobiliaria v78.5</title>
+  <title>ValúaPro HN — Sistema Profesional de Avalúos</title>
   <style>
     :root {
       --navy: #0A1931;
-      --navy-light: #1E3E62;
+      --navy-deep: #071020;
+      --slate-bg: #0D1526;
+      --card-1: #132038;
+      --card-2: #16243D;
+      --card-3: #121E33;
+      --card-editor: #14223B;
+      --input-bg: #0B1324;
       --gold: #C59B27;
-      --blue: #1D4ED8;
-      --bg: #F1F5F9;
-      --card: #FFFFFF;
-      --border: #CBD5E1;
-      --text: #1E293B;
+      --gold-hover: #D9AD36;
+      --blue: #2563EB;
+      --red: #DC2626;
+      --green: #15803D;
+      --border: #283A5A;
+      --border-soft: #1F2E4A;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #091120 0%, #0E1729 50%, #0B1220 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
     header {
-      background: #FFFFFF;
-      color: var(--navy);
-      padding: 14px 26px;
+      background: #071020;
+      color: #F8FAFC;
+      padding: 15px 26px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      box-shadow: 0 2px 10px rgba(10, 25, 49, 0.08);
-      border-bottom: 3px solid var(--blue);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.42);
+      border-bottom: 3px solid var(--red);
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
-    header h1 { margin: 0; font-size: 1.24rem; letter-spacing: 0.2px; color: var(--navy); }
-    header small { color: #475569; font-size: 0.81rem; }
-    .container { max-width: 1280px; margin: 24px auto; padding: 0 16px; }
+    header h1 { margin: 0; font-size: 1.24rem; letter-spacing: 0.3px; color: #FFFFFF; font-weight: 700; }
+    header small { color: #94A3B8; font-size: 0.82rem; display: block; margin-top: 2px; }
+    .container { max-width: 1280px; margin: 24px auto; padding: 0 16px 36px; }
     .card {
-      background: var(--card);
-      border: 1px solid #E2E8F0;
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      background: var(--card-1);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
+    .card-paso1 { background: #132038; border-top: 3px solid #2563EB; }
+    .card-editor { background: #14233C; border-top: 3px solid var(--gold); }
+    .card-paso2 { background: #152540; border-top: 3px solid #0EA5E9; }
+    .card-historial { background: #111C30; border-top: 3px solid #475569; }
+    .card h2 { color: #F8FAFC !important; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
     .grid-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 15px; margin-top: 16px; }
     @media(max-width: 900px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
     @media(max-width: 768px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } header { padding: 12px 16px; } }
-    label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--navy); }
+    label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; color: #CBD5E1; }
     input, select, textarea {
       width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
+      padding: 8px 11px;
+      border: 1px solid #334155;
       border-radius: 7px;
-      font-size: 0.88rem;
-      margin-bottom: 9px;
-      background: #FFF;
+      font-size: 0.87rem;
+      margin-bottom: 10px;
+      background: var(--input-bg);
+      color: #F8FAFC;
       transition: border-color 0.18s, box-shadow 0.18s;
     }
+    input::placeholder, textarea::placeholder { color: #64748B; }
+    input[type="file"] {
+      padding: 7px 9px;
+      color: #CBD5E1;
+      font-size: 0.82rem;
+    }
+    input[type="file"]::file-selector-button {
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 1px solid #475569;
+      border-radius: 5px;
+      padding: 4px 10px;
+      margin-right: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    input[type="file"]::file-selector-button:hover { background: #334155; }
     input:focus, select:focus, textarea:focus {
       outline: none;
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+      border-color: #60A5FA;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
     }
-    .faltante { background-color: #FEF9C3 !important; border-color: #EAB308 !important; }
+    .faltante {
+      background-color: #FEF08A !important;
+      border-color: #CA8A04 !important;
+      color: #0F172A !important;
+      font-weight: 600;
+    }
+    .faltante::placeholder { color: #713F12 !important; }
     button {
       background: var(--blue);
       color: #FFF;
@@ -71,49 +117,73 @@
       border-radius: 7px;
       font-weight: 600;
       cursor: pointer;
-      font-size: 0.85rem;
-      transition: transform 0.1s, opacity 0.2s;
+      font-size: 0.84rem;
+      transition: transform 0.1s, opacity 0.2s, background-color 0.2s;
     }
-    button:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.sec { background: #E2E8F0; color: var(--navy); }
+    button:hover:not(:disabled) { opacity: 0.94; transform: translateY(-1px); }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+    button.sec { background: #1E293B; color: #E2E8F0; border: 1px solid #334155; }
+    button.sec:hover:not(:disabled) { background: #293852; }
     button.ok { background: #15803D; color: #FFF; }
-    button.gold { background: var(--gold); color: #FFF; }
+    button.ok:hover:not(:disabled) { background: #16A34A; }
+    button.gold { background: var(--gold); color: #0B1324; font-weight: 700; }
+    button.gold:hover:not(:disabled) { background: var(--gold-hover); }
     button.warn { background: #D97706; color: #FFF; }
-    button.danger { background: #FEE2E2; color: #B91C1C; padding: 5px 9px; font-size: 0.78rem; }
+    button.logout-btn { background: #DC2626; color: #FFFFFF; border: 1px solid #991B1B; }
+    button.logout-btn:hover:not(:disabled) { background: #B91C1C; }
+    button.danger { background: rgba(220, 38, 38, 0.18); color: #FCA5A5; border: 1px solid rgba(220, 38, 38, 0.4); padding: 5px 9px; font-size: 0.78rem; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #E2E8F0; vertical-align: middle; }
-    th { background: #F8FAFC; color: var(--navy); font-weight: 700; font-size: 0.79rem; }
-    .badge { padding: 3px 9px; border-radius: 99px; font-size: 0.74rem; font-weight: 600; background: #DBEAFE; color: #1E40AF; display: inline-block; }
-    .badge-warn { background: #FEF3C7; color: #92400E; }
+    th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid #24344F; vertical-align: middle; color: #E2E8F0; }
+    th { background: #0C1526; color: #93C5FD; font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.3px; }
+    tbody tr:hover { background: rgba(30, 58, 138, 0.16); }
+    a { color: #60A5FA; }
+    .badge { padding: 3px 9px; border-radius: 99px; font-size: 0.74rem; font-weight: 600; background: rgba(37, 99, 235, 0.22); color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.35); display: inline-block; }
+    .badge-warn { background: rgba(217, 119, 6, 0.22); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.4); }
     .hidden { display: none !important; }
-    #machoteBox { background: #FFF; border: 1px dashed #94A3B8; border-radius: 10px; padding: 14px; text-align: center; }
-    .loader { color: var(--blue); font-weight: 600; margin-top: 8px; font-size: 0.88rem; }
-    .preventana { background: #EFF6FF; border: 1px solid #93C5FD; border-radius: 8px; padding: 13px; margin-bottom: 12px; }
-    .subpanel { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 9px; padding: 13px; margin: 10px 0 14px; }
-    .sec-title { font-size: 0.95rem; font-weight: 700; color: var(--navy); border-bottom: 2px solid #E2E8F0; padding-bottom: 5px; margin: 18px 0 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .foto-card { border: 1px solid #CBD5E1; border-radius: 10px; padding: 12px; background: #FFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
-    .foto-card img { width: 100%; height: 165px; object-fit: contain; background: #0F172A; border-radius: 6px; margin-bottom: 8px; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(10,25,49,0.82); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
-    .modal-box { background: #FFF; border-radius: 12px; max-width: 980px; width: 100%; padding: 20px; max-height: 94vh; overflow-y: auto; }
-    #polyCanvas { max-width: 100%; border: 2px solid var(--navy); cursor: crosshair; display: block; margin: 0 auto; border-radius: 6px; }
-    .step-pill { display: inline-block; background: var(--navy); color: #FFF; font-size: 0.74rem; padding: 2px 8px; border-radius: 99px; margin-right: 6px; vertical-align: middle; }
+    #machoteBox { background: #FFFFFF; border: 1px solid #334155; border-radius: 10px; padding: 12px; text-align: center; box-shadow: inset 0 1px 4px rgba(0,0,0,0.08); }
+    .loader { color: #93C5FD; font-weight: 600; margin-top: 8px; font-size: 0.87rem; }
+    .preventana { background: #0F213E; border: 1px solid #2563EB; border-radius: 9px; padding: 13px; margin-bottom: 12px; color: #E2E8F0; }
+    .subpanel { background: #0D182B; border: 1px solid #293B5C; border-radius: 9px; padding: 14px; margin: 10px 0 14px; }
+    .sec-title { font-size: 0.95rem; font-weight: 700; color: #F8FAFC; border-bottom: 1px solid #293B5C; padding-bottom: 6px; margin: 20px 0 13px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .foto-card { border: 1px solid #293B5C; border-radius: 10px; padding: 12px; background: #0E192D; box-shadow: 0 3px 10px rgba(0,0,0,0.22); }
+    .foto-card img { width: 100%; height: 165px; object-fit: contain; background: #060B16; border-radius: 6px; margin-bottom: 8px; border: 1px solid #1E293B; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(4, 9, 20, 0.86); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+    .modal-box { background: #111C30; border: 1px solid #334155; color: #F1F5F9; border-radius: 12px; max-width: 980px; width: 100%; padding: 20px; max-height: 94vh; overflow-y: auto; box-shadow: 0 16px 40px rgba(0,0,0,0.55); }
+    .modal-box h3 { color: #F8FAFC !important; }
+    #polyCanvas { max-width: 100%; border: 2px solid #475569; cursor: crosshair; display: block; margin: 0 auto; border-radius: 6px; }
+    .step-pill { display: inline-block; background: var(--gold); color: #0B1324; font-weight: 800; font-size: 0.75rem; padding: 2px 9px; border-radius: 99px; margin-right: 8px; vertical-align: middle; }
     .entity-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .entity-btn {
       display: flex; align-items: center; justify-content: center; gap: 7px;
       padding: 9px 10px; border-radius: 8px; font-weight: 700; font-size: 0.8rem;
-      cursor: pointer; border: 2px solid #CBD5E1; background: #F8FAFC; color: #334155;
+      cursor: pointer; border: 2px solid #334155; background: #0E182A; color: #CBD5E1;
       transition: all 0.16s ease; text-align: center;
     }
-    .entity-btn:hover { transform: translateY(-1px); opacity: 0.95; }
-    .entity-btn.active-bac { background: #DC2626; border-color: #991B1B; color: #FFFFFF; box-shadow: 0 3px 10px rgba(220, 38, 38, 0.28); }
-    .entity-btn.active-caceenp { background: #15803D; border-color: #166534; color: #FFFFFF; box-shadow: 0 3px 10px rgba(21, 128, 61, 0.28); }
-    .entity-btn.active-particular { background: #1D4ED8; border-color: #1E40AF; color: #FFFFFF; box-shadow: 0 3px 10px rgba(29, 78, 216, 0.28); }
-    .select-bac { border: 2px solid #DC2626 !important; background: #FEF2F2 !important; color: #991B1B !important; font-weight: 700; }
-    .select-caceenp { border: 2px solid #15803D !important; background: #F0FDF4 !important; color: #166534 !important; font-weight: 700; }
-    .select-particular { border: 2px solid #1D4ED8 !important; background: #EFF6FF !important; color: #1E40AF !important; font-weight: 700; }
+    .entity-btn:hover { transform: translateY(-1px); border-color: #64748B; }
+    .entity-btn.active-bac { background: #DC2626; border-color: #F87171; color: #FFFFFF; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.38); }
+    .entity-btn.active-caceenp { background: #15803D; border-color: #4ADE80; color: #FFFFFF; box-shadow: 0 4px 12px rgba(21, 128, 61, 0.38); }
+    .entity-btn.active-particular { background: #1D4ED8; border-color: #60A5FA; color: #FFFFFF; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.38); }
+    .select-bac { border: 2px solid #DC2626 !important; background: #261218 !important; color: #FECACA !important; font-weight: 700; }
+    .select-caceenp { border: 2px solid #15803D !important; background: #0E261A !important; color: #BBF7D0 !important; font-weight: 700; }
+    .select-particular { border: 2px solid #2563EB !important; background: #0F1E3D !important; color: #BFDBFE !important; font-weight: 700; }
     @media(max-width: 600px) { .entity-picker { grid-template-columns: 1fr; } }
-    .totales-bar { display: flex; gap: 16px; flex-wrap: wrap; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 0.86rem; color: var(--navy); }
+    .totales-bar { display: flex; gap: 16px; flex-wrap: wrap; background: #0C172A; border: 1px solid #2A3F63; border-radius: 8px; padding: 11px 14px; margin-top: 10px; font-size: 0.86rem; color: #E2E8F0; }
+    #valuadorSelect {
+      width: auto; margin: 0; padding: 6px 10px; font-size: 0.82rem;
+      background: #132038 !important; color: #F8FAFC !important;
+      border: 1px solid #334155 !important; border-radius: 6px; font-weight: 600;
+    }
+    #userEmailLabel { color: #94A3B8 !important; }
+    .pdf-warn-box {
+      background: rgba(220, 38, 38, 0.16);
+      border: 1px solid #EF4444;
+      color: #FECACA;
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      margin-top: 6px;
+      margin-bottom: 6px;
+    }
   </style>
 </head>
 <body>
@@ -121,7 +191,7 @@
 <header>
   <div>
     <h1>ValúaPro HN — Sistema Profesional de Avalúos</h1>
-    <small>Gestión Inteligente de Avalúos (v78.5)</small>
+    <small>Gestión Inteligente de Avalúos</small>
   </div>
   <div id="userBar" class="hidden" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
     <button class="sec" type="button" onclick="nuevoExpedienteLimpio()" style="padding:7px 13px; font-size:0.82rem;">Nuevo</button>
@@ -131,7 +201,7 @@
     </select>
     <span id="userEmailLabel" style="font-size:0.83rem; color:#475569; font-weight:600;"></span>
     <button class="gold" type="button" onclick="abrirModalBaseDatos()" style="padding:7px 13px; font-size:0.82rem;">Base de Datos</button>
-    <button class="sec" type="button" onclick="logout()" style="padding:7px 13px; font-size:0.82rem;">Cerrar Sesión</button>
+    <button class="logout-btn" type="button" onclick="logout()" style="padding:7px 13px; font-size:0.82rem;">Cerrar Sesión</button>
   </div>
 </header>
 
@@ -155,7 +225,7 @@
   <!-- PANEL PRINCIPAL -->
   <div id="appView" class="hidden">
     <!-- PASO 1: CARGA UNIFICADA -->
-    <div class="card">
+    <div class="card card-paso1">
       <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);"><span class="step-pill">1</span>Carga y Procesamiento del Expediente</h2>
       <div class="grid-2">
         <div>
@@ -185,22 +255,17 @@
           <input type="text" id="coordsLinkInput" placeholder="Ej. 15°50'57.8&quot;N 87°56'48.8&quot;W o enlace de Google Maps" />
 
           <label>1. Documentación Base (Escritura, SURE, Mapas Satelitales Alta Resolución)</label>
-          <input type="file" id="filesFase1" multiple accept=".pdf,image/*" />
+          <input type="file" id="filesFase1" multiple accept=".pdf,image/*" onchange="validarPesoArchivosPDF(this)" />
+          <div id="pdfWarnBox" class="pdf-warn-box hidden"></div>
 
-          <div class="grid-2" style="gap:10px;">
-            <div>
-              <label>2. Fotografías de Inspección / Dron</label>
-              <input type="file" id="filesFotosUnificado" multiple accept="image/*" style="margin-bottom:4px;" />
-            </div>
-            <div>
-              <label>Modo de Etiquetado de Fotos</label>
-              <select id="modoEtiquetaSelect">
-                <option value="hibrido">Híbrido (Respetar nombre descriptivo + IA)</option>
-                <option value="nombre_archivo">Respetar estrictamente mis nombres de archivo</option>
-                <option value="ia">Clasificar todo con Visión IA</option>
-              </select>
-            </div>
-          </div>
+          <label>2. Fotografías de Inspección / Dron</label>
+          <input type="file" id="filesFotosUnificado" multiple accept="image/*" />
+          <label>Modo de Etiquetado de Fotos</label>
+          <select id="modoEtiquetaSelect">
+            <option value="hibrido">Híbrido (Respetar nombre descriptivo + IA)</option>
+            <option value="nombre_archivo">Respetar estrictamente mis nombres de archivo</option>
+            <option value="ia">Clasificar todo con Visión IA</option>
+          </select>
 
           <label>3. Croquis / Plano de Sitio y Mejoras</label>
           <input type="file" id="filesCroquisUnificado" multiple accept=".pdf,image/*" />
@@ -215,7 +280,7 @@
           <!-- IMPORTADOR DIRECTO DESDE CARPETA COMPARTIDA EN GOOGLE DRIVE (CERO DUPLICACIÓN) -->
           <div id="boxDriveBandeja" class="subpanel hidden" style="margin-top:10px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
-              <b style="font-size:0.84rem; color:var(--navy);">Importar Fotos, Planos y Escrituras directo desde Google Drive</b>
+              <b style="font-size:0.84rem; color:#F8FAFC;">Importar Fotos, Planos y Escrituras directo desde Google Drive</b>
               <button type="button" class="sec" style="padding:4px 10px; font-size:0.76rem;" onclick="cargarSubcarpetasBandeja()" id="btnListarBandeja">Actualizar Bandeja_Campo</button>
             </div>
             <label>Seleccionar Subcarpeta de Cliente en Bandeja_Campo</label>
@@ -273,11 +338,11 @@
     </div>
 
     <!-- FICHA TÉCNICA EDITABLE COMPLETA -->
-    <div id="editorVisualCard" class="card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #E2E8F0; padding-bottom:12px;">
+    <div id="editorVisualCard" class="card card-editor hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #293B5C; padding-bottom:12px;">
         <div>
           <h2 style="margin:0; font-size:1.1rem; color:var(--navy);">Ficha Técnica Editable (<span id="lblExpActual"></span>)</h2>
-          <small style="color:#854D0E; background:#FEF9C3; padding:2px 8px; border-radius:4px;">Las casillas en amarillo requieren confirmación o criterio directo del valuador.</small>
+          <small style="color:#FEF08A; background:rgba(202,138,4,0.22); border:1px solid rgba(234,179,8,0.4); padding:2px 8px; border-radius:4px;">Las casillas en amarillo requieren confirmación o criterio directo del valuador.</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="sec" type="button" onclick="guardarCambiosVisuales()">Guardar Cambios</button>
@@ -347,21 +412,21 @@
             <input type="number" step="0.01" id="ed_vu_v2" placeholder="Pendiente" oninput="marcarAmarillos(); recalcularTotalesVivo();" style="margin-bottom:0;" />
             <button class="gold" type="button" onclick="sugerirValorV2()" id="btnSugerirV2" style="white-space:nowrap; padding:8px 10px; font-size:0.78rem;">Sugerir</button>
           </div>
-          <small id="lblSugerenciaV2" style="color:#1E40AF; display:block; margin-top:3px; font-size:0.76rem;"></small>
+          <small id="lblSugerenciaV2" style="color:#93C5FD; display:block; margin-top:3px; font-size:0.76rem;"></small>
         </div>
       </div>
 
       <!-- PONDERADOR DE TERRENO (PLANO VS BARRANCO / PENDIENTE) -->
       <div id="boxPonderadorTerreno" class="subpanel hidden">
-        <div style="font-weight:700; font-size:0.84rem; color:var(--navy); margin-bottom:8px;">Ponderación Técnica por Aprovechamiento Topográfico (Terreno Útil vs. Quebrada / Barranco / Servidumbre)</div>
+        <div style="font-weight:700; font-size:0.84rem; color:#F8FAFC; margin-bottom:8px;">Ponderación Técnica por Aprovechamiento Topográfico (Terreno Útil vs. Quebrada / Barranco / Servidumbre)</div>
         <div class="grid-4">
           <div><label>% Franja Aprovechable / Plana</label><input type="number" id="pond_pct_util" value="50" oninput="document.getElementById('pond_pct_barr').value = Math.max(0, 100 - (parseFloat(this.value)||0)); calcularPonderacionTerreno(false);" /></div>
           <div><label>Valor Plana Base (Lps / v²)</label><input type="number" id="pond_vu_util" value="800" oninput="calcularPonderacionTerreno(false)" /></div>
-          <div><label>% Franja Barranco / Ladera</label><input type="number" id="pond_pct_barr" value="50" readonly style="background:#E2E8F0;" /></div>
+          <div><label>% Franja Barranco / Ladera</label><input type="number" id="pond_pct_barr" value="50" readonly style="background:#1E293B; color:#94A3B8;" /></div>
           <div><label>Valor Residual Barranco (Lps / v²)</label><input type="number" id="pond_vu_barr" value="150" oninput="calcularPonderacionTerreno(false)" /></div>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <span id="lblResultadoPonderador" style="font-size:0.84rem; font-weight:700; color:#1E40AF;">Unitario Ponderado: L. 475.00 / v² (Coeficiente: 0.59)</span>
+          <span id="lblResultadoPonderador" style="font-size:0.84rem; font-weight:700; color:#93C5FD;">Unitario Ponderado: L. 475.00 / v² (Coeficiente: 0.59)</span>
           <div style="display:flex; gap:8px;">
             <button type="button" class="ok" style="padding:6px 12px; font-size:0.8rem;" onclick="calcularPonderacionTerreno(true)">Aplicar Lps/v² y Justificación Técnica</button>
           </div>
@@ -421,7 +486,7 @@
       </div>
 
       <!-- TABLA EDITABLE DE MEJORAS (SOPORTA 4, 6, 8, 12+ ÍTEMS) -->
-      <div style="overflow-x:auto; border:1px solid #CBD5E1; border-radius:8px; margin-bottom:12px;">
+      <div style="overflow-x:auto; border:1px solid #293B5C; border-radius:8px; margin-bottom:12px;">
         <table>
           <thead>
             <tr>
@@ -448,7 +513,7 @@
         <span><b>VRN Mejoras (Nuevo):</b> L. 0.00</span>
         <span><b>VNR Mejoras (Depreciado):</b> L. 0.00</span>
         <span><b>Área Techada (M2):</b> 0.00 m²</span>
-        <span style="margin-left:auto; font-size:0.95rem; color:#15803D;"><b>VALOR TOTAL AVALÚO: L. 0.00</b></span>
+        <span style="margin-left:auto; font-size:0.95rem; color:#4ADE80;"><b>VALOR TOTAL AVALÚO: L. 0.00</b></span>
       </div>
 
       <div class="grid-3" style="margin-top:14px;">
@@ -491,7 +556,7 @@
     </div>
 
     <!-- PASO 2: GALERÍA FOTOGRÁFICA Y CROQUIS DE UBICACIÓN -->
-    <div class="card">
+    <div class="card card-paso2">
       <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);"><span class="step-pill">2</span>Galería Fotográfica y Mapas de Ubicación (Alta Resolución)</h2>
       <div class="grid-2">
         <div>
@@ -501,7 +566,7 @@
           <textarea id="notasCalculosInput" rows="2" placeholder="Ej. Vivienda 109.31 m², porche 33.40 m², galera 18.91 m², muro 60 ml, edad 10 años..."></textarea>
           <div id="statusFase2" class="loader"></div>
         </div>
-        <div style="background:#F8FAFC; padding:14px; border-radius:8px; border:1px solid #E2E8F0; display:flex; flex-direction:column; justify-content:center;">
+        <div style="background:#0C1628; padding:14px; border-radius:8px; border:1px solid #293B5C; display:flex; flex-direction:column; justify-content:center;">
           <label style="margin-bottom:8px;">Editor de Mapas Satelitales con Flechas y Polígonos (10.3 / Localización)</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="gold" type="button" onclick="abrirEditorCroquis102('Macro Ubicación')">Editar Macro Ubicación</button>
@@ -510,16 +575,16 @@
         </div>
       </div>
 
-      <div id="portadaPickerBar" style="margin-top:14px; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:10px; padding:12px; display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
-        <div style="font-size:0.85rem; font-weight:700; color:var(--navy);">Fotos de Portada (BAC P1/P2 · Particular P1):</div>
+      <div id="portadaPickerBar" style="margin-top:14px; background:#0C1628; border:1px solid #293B5C; border-radius:10px; padding:12px; display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+        <div style="font-size:0.85rem; font-weight:700; color:#F8FAFC;">Fotos de Portada (BAC P1/P2 · Particular P1):</div>
         <div style="display:flex; align-items:center; gap:8px;">
           <span class="badge">P1</span>
-          <span id="lblPortada1" style="font-size:0.82rem; color:#334155;">Automática (Frontal / Aérea)</span>
+          <span id="lblPortada1" style="font-size:0.82rem; color:#CBD5E1;">Automática (Frontal / Aérea)</span>
           <button type="button" class="sec" onclick="limpiarPortada(1)" style="padding:3px 8px; font-size:0.74rem;">Limpiar</button>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
           <span class="badge badge-warn">P2</span>
-          <span id="lblPortada2" style="font-size:0.82rem; color:#334155;">Automática (Lateral / Calle)</span>
+          <span id="lblPortada2" style="font-size:0.82rem; color:#CBD5E1;">Automática (Lateral / Calle)</span>
           <button type="button" class="sec" onclick="limpiarPortada(2)" style="padding:3px 8px; font-size:0.74rem;">Limpiar</button>
         </div>
       </div>
@@ -528,7 +593,7 @@
     </div>
 
     <!-- HISTORIAL -->
-    <div class="card">
+    <div class="card card-historial">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h2 style="margin:0; font-size:1.1rem; color:var(--navy);">Expedientes Registrados</h2>
         <button class="sec" type="button" onclick="cargarExpedientes()" style="padding:6px 12px; font-size:0.83rem;">Actualizar Lista</button>
@@ -573,16 +638,16 @@
         <button class="sec" type="button" onclick="cerrarModalPoligono()">Cerrar</button>
       </div>
     </div>
-    <p style="font-size:0.83rem; margin:0 0 10px; color:#475569;" id="modalPolyHelp">
+    <p style="font-size:0.83rem; margin:0 0 10px; color:#CBD5E1;" id="modalPolyHelp">
       Arrastra cada cuadro de texto para mover la etiqueta y arrastra el punto rojo de la punta para señalar el inmueble, calle o referencia. Doble clic en un cuadro para editar texto.
     </p>
 
-    <div id="croquis102GalleryPicker" class="hidden" style="margin-bottom:10px; background:#EFF6FF; padding:8px 10px; border-radius:8px; border:1px solid #BFDBFE;">
+    <div id="croquis102GalleryPicker" class="hidden" style="margin-bottom:10px; background:#0F213E; padding:8px 10px; border-radius:8px; border:1px solid #2563EB;">
       <div style="font-size:0.8rem; font-weight:700; color:var(--navy); margin-bottom:6px;">Selecciona uno de tus mapas subidos o carga una captura nueva sin comprimir:</div>
       <div id="croquis102Thumbs" style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;"></div>
     </div>
 
-    <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center; background:#F8FAFC; padding:10px; border-radius:8px; border:1px solid #CBD5E1;">
+    <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center; background:#0C1628; padding:10px; border-radius:8px; border:1px solid #293B5C;">
       <div id="polyModeWrapper">
         <label style="margin:0 0 2px;">Modo</label>
         <select id="polyMode" onchange="redibujarPoligonoCanvas()" style="width:auto; margin:0; padding:6px;">
@@ -1050,6 +1115,21 @@
     }
   }
 
+  function validarPesoArchivosPDF(inputEl) {
+    const warnBox = document.getElementById('pdfWarnBox');
+    if (!warnBox || !inputEl || !inputEl.files) return true;
+    const pesados = Array.from(inputEl.files).filter(f => (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')) && f.size > 15 * 1024 * 1024);
+    if (pesados.length > 0) {
+      const lista = pesados.map(f => `${f.name} (${(f.size / (1024 * 1024)).toFixed(1)} MB)`).join(', ');
+      warnBox.innerHTML = `<b>Aviso de peso:</b> ${lista} supera los 15 MB. Comprímelo primero en Foxit o iLovePDF para evitar bloqueos de Google Apps Script y Gemini.`;
+      warnBox.classList.remove('hidden');
+      return false;
+    }
+    warnBox.classList.add('hidden');
+    warnBox.innerHTML = '';
+    return true;
+  }
+
   async function detectarMatriculasRapido() {
     const files = document.getElementById('filesFase1').files;
     if (!files.length) return alert('Selecciona primero la escritura pública.');
@@ -1106,6 +1186,9 @@
     if (!files.length && !fotosUnif.length && !croquisUnif.length && !EXPEDIENTE_ACTUAL_ID) {
       return alert('Adjunta al menos la escritura, el Folio Real o las fotografías de inspección.');
     }
+    if (!validarPesoArchivosPDF(document.getElementById('filesFase1'))) {
+      if (!confirm('Hay un PDF mayor a 15 MB que probablemente exceda el límite de Google/Gemini. ¿Deseas intentar subirlo de todas formas?')) return;
+    }
 
     const btn = document.getElementById('btnProcesar');
     const st = document.getElementById('statusFase1');
@@ -1126,9 +1209,9 @@
         st.innerText = 'Auditando fotografías de inspección, patologías y costos Ross-Heidecke...';
         document.getElementById('expFase2Select').value = EXPEDIENTE_ACTUAL_ID;
         await actualizarInspeccionInterno(EXPEDIENTE_ACTUAL_ID, st);
-        st.innerHTML = '<span style="color:#15803D;">Expediente, fotografías, costos y depreciación diferenciada procesados correctamente.</span>';
+        st.innerHTML = '<span style="color:#4ADE80;">Expediente, fotografías, costos y depreciación diferenciada procesados correctamente.</span>';
       } else {
-        st.innerHTML = '<span style="color:#15803D;">Estudio legal y croquis generados. Puedes agregar fotos o revisar la ficha técnica.</span>';
+        st.innerHTML = '<span style="color:#4ADE80;">Estudio legal y croquis generados. Puedes agregar fotos o revisar la ficha técnica.</span>';
       }
 
       document.getElementById('filesFase1').value = '';
@@ -1136,7 +1219,7 @@
       document.getElementById('filesCroquisUnificado').value = '';
     } catch (err) {
       console.error('Error en procesarInteligente:', err);
-      st.innerHTML = '<span style="color:#B91C1C;">Error durante la subida o procesamiento: ' + (err && err.message ? err.message : String(err)) + '</span>';
+      st.innerHTML = '<span style="color:#F87171;">Error durante la subida o procesamiento: ' + (err && err.message ? err.message : String(err)) + '</span>';
     } finally {
       btn.disabled = false;
     }
@@ -1335,7 +1418,7 @@
         <td><input type="number" value="${vut}" onchange="actualizarCampoMejora(${idx}, 'vut', this.value)" style="margin:0;"/></td>
         <td><input type="number" value="${edad}" onchange="actualizarCampoMejora(${idx}, 'edad', this.value)" style="margin:0;"/></td>
         <td><select onchange="actualizarCampoMejora(${idx}, 'estado_conservacion', this.value)" style="margin:0;">${estadosOpts}</select></td>
-        <td style="font-weight:700; color:#B45309;">${(depTotal * 100).toFixed(2)}%</td>
+        <td style="font-weight:700; color:#FBBF24;">${(depTotal * 100).toFixed(2)}%</td>
         <td>L. ${puDep.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
         <td style="font-weight:700;">L. ${subVnr.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
         <td><button type="button" class="danger" onclick="eliminarFilaMejora(${idx})">×</button></td>
@@ -1438,7 +1521,7 @@
         <span><b>VRN Mejoras (Nuevo):</b> ${fmt(totVrn)}</span>
         <span><b>VNR Mejoras (Depreciado):</b> ${fmt(totVnr)}</span>
         <span><b>Área Techada (M2):</b> ${areaTechadaM2.toFixed(2)} m²</span>
-        <span style="margin-left:auto; font-size:0.95rem; color:#15803D;"><b>VALOR TOTAL AVALÚO: ${fmt(granTotal)}</b></span>
+        <span style="margin-left:auto; font-size:0.95rem; color:#4ADE80;"><b>VALOR TOTAL AVALÚO: ${fmt(granTotal)}</b></span>
       `;
     }
   }
@@ -1733,7 +1816,7 @@
     try {
       const res = await apiCall({ action: 'auditar_con_claude', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
       if (!res.claude_activo) {
-        st.innerHTML = `<span style="color:#B45309;">${res.aviso || 'Auditoría secundaria desactivada. Usando Gemini.'}</span>`;
+        st.innerHTML = `<span style="color:#FBBF24;">${res.aviso || 'Auditoría secundaria desactivada. Usando Gemini.'}</span>`;
         return;
       }
       const hallazgos = (res.auditoria && res.auditoria.hallazgos) || [];
@@ -1742,11 +1825,11 @@
         st.innerHTML = `<span style="color:#15803D;">Auditoría aprobada (VERDE)${docsN}. Sin discrepancias detectadas.</span>`;
       } else {
         const lista = hallazgos.map(h => `• [${h.severidad ? h.severidad.toUpperCase() : 'ALERTA'} - ${h.campo}] ${h.mensaje}${h.valor_sugerido ? ' → Sugerido: ' + h.valor_sugerido : ''}`).join('\n');
-        st.innerHTML = `<span style="color:#B45309;">Auditoría encontró ${hallazgos.length} alerta(s)${docsN}.</span>`;
+        st.innerHTML = `<span style="color:#FBBF24;">Auditoría encontró ${hallazgos.length} alerta(s)${docsN}.</span>`;
         alert('RESULTADO DE AUDITORÍA (NIVEL 3):\n\n' + lista);
       }
     } catch (e) {
-      st.innerHTML = '<span style="color:#B45309;">Auditoría omitida por error de conexión.</span>';
+      st.innerHTML = '<span style="color:#FBBF24;">Auditoría omitida por error de conexión.</span>';
     } finally {
       btn.disabled = false;
     }
@@ -1771,10 +1854,10 @@
         }
         cargarExpedientes();
       } else if (st) {
-        st.innerHTML = '<span style="color:#B91C1C;">Error al guardar: ' + (res.error || 'Respuesta inválida') + '</span>';
+        st.innerHTML = '<span style="color:#F87171;">Error al guardar: ' + (res.error || 'Respuesta inválida') + '</span>';
       }
     } catch (errSave) {
-      if (st) st.innerHTML = '<span style="color:#B91C1C;">Error de conexión al guardar. Intenta de nuevo.</span>';
+      if (st) st.innerHTML = '<span style="color:#F87171;">Error de conexión al guardar. Intenta de nuevo.</span>';
     }
   }
 
@@ -1825,7 +1908,7 @@
     const res = await apiCall({ action: 'generar_calculos', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
     btn.disabled = false;
     if (res.ok) {
-      st.innerHTML = `Cálculos listos: <a href="${res.downloadUrl}" target="_blank" style="color:#B45309; font-weight:700; text-decoration:underline;">Descargar ${res.filename}</a>`;
+      st.innerHTML = `Cálculos listos: <a href="${res.downloadUrl}" target="_blank" style="color:#FBBF24; font-weight:700; text-decoration:underline;">Descargar ${res.filename}</a>`;
       window.open(res.downloadUrl, '_blank');
     } else {
       st.innerText = 'Error: ' + res.error;
@@ -2488,7 +2571,7 @@
         st.innerText = 'No se detectaron etiquetas adicionales visibles en este mapa.';
       }
     } catch (e) {
-      st.innerHTML = '<span style="color:#B91C1C;">Error analizando mapa: ' + e.message + '</span>';
+      st.innerHTML = '<span style="color:#F87171;">Error analizando mapa: ' + e.message + '</span>';
     } finally {
       btn.disabled = false;
     }
@@ -2516,7 +2599,7 @@
         });
         if (!up || !up.ok) {
           btn.disabled = false;
-          document.getElementById('statusModalPoly').innerHTML = '<span style="color:#B91C1C;">Error subiendo mapa a Drive.</span>';
+          document.getElementById('statusModalPoly').innerHTML = '<span style="color:#F87171;">Error subiendo mapa a Drive.</span>';
           return;
         }
         FOTOS_EXPEDIENTE.push({
@@ -2528,7 +2611,7 @@
         });
       } catch (eUp) {
         btn.disabled = false;
-        document.getElementById('statusModalPoly').innerHTML = '<span style="color:#B91C1C;">Error de conexión al guardar mapa.</span>';
+        document.getElementById('statusModalPoly').innerHTML = '<span style="color:#F87171;">Error de conexión al guardar mapa.</span>';
         return;
       }
     } else if (POLY_EDIT_IDX >= 0) {
