@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ValúaPro HN — Plataforma de Valuación Inmobiliaria</title>
+  <title>ValúaPro HN — Plataforma de Valuación Inmobiliaria v77</title>
   <style>
     :root {
-      --navy: #0B192C;
+      --navy: #0A1931;
       --navy-light: #1E3E62;
       --gold: #C59B27;
       --blue: #1D4ED8;
@@ -18,42 +18,44 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
     header {
-      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
-      color: #FFF;
-      padding: 16px 28px;
+      background: #FFFFFF;
+      color: var(--navy);
+      padding: 14px 26px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 4px 12px rgba(11, 25, 44, 0.15);
-      border-bottom: 3px solid var(--gold);
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 10px rgba(10, 25, 49, 0.08);
+      border-bottom: 3px solid var(--blue);
     }
-    header h1 { margin: 0; font-size: 1.3rem; letter-spacing: 0.3px; }
-    header small { color: #CBD5E1; font-size: 0.82rem; }
-    .container { max-width: 1240px; margin: 26px auto; padding: 0 18px; }
+    header h1 { margin: 0; font-size: 1.24rem; letter-spacing: 0.2px; color: var(--navy); }
+    header small { color: #475569; font-size: 0.81rem; }
+    .container { max-width: 1280px; margin: 24px auto; padding: 0 16px; }
     .card {
       background: var(--card);
       border: 1px solid #E2E8F0;
       border-radius: 12px;
-      padding: 22px;
-      margin-bottom: 22px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-      transition: box-shadow 0.2s;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
-    .card:hover { box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .grid-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
-    @media(max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; color: var(--navy); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .grid-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 15px; margin-top: 16px; }
+    @media(max-width: 900px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
+    @media(max-width: 768px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } header { padding: 12px 16px; } }
+    label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--navy); }
     input, select, textarea {
       width: 100%;
-      padding: 9px 11px;
+      padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 7px;
-      font-size: 0.9rem;
-      margin-bottom: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 9px;
       background: #FFF;
-      transition: all 0.2s;
+      transition: border-color 0.18s, box-shadow 0.18s;
     }
     input:focus, select:focus, textarea:focus {
       outline: none;
@@ -65,12 +67,12 @@
       background: var(--blue);
       color: #FFF;
       border: none;
-      padding: 10px 16px;
+      padding: 9px 15px;
       border-radius: 7px;
       font-weight: 600;
       cursor: pointer;
-      font-size: 0.88rem;
-      transition: transform 0.1s, opacity 0.2s, background 0.2s;
+      font-size: 0.85rem;
+      transition: transform 0.1s, opacity 0.2s;
     }
     button:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -78,22 +80,25 @@
     button.ok { background: #15803D; color: #FFF; }
     button.gold { background: var(--gold); color: #FFF; }
     button.warn { background: #D97706; color: #FFF; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #E2E8F0; }
-    th { background: #F8FAFC; color: var(--navy); font-weight: 700; }
-    .badge { padding: 4px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; background: #DBEAFE; color: #1E40AF; }
+    button.danger { background: #FEE2E2; color: #B91C1C; padding: 5px 9px; font-size: 0.78rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #E2E8F0; vertical-align: middle; }
+    th { background: #F8FAFC; color: var(--navy); font-weight: 700; font-size: 0.79rem; }
+    .badge { padding: 3px 9px; border-radius: 99px; font-size: 0.74rem; font-weight: 600; background: #DBEAFE; color: #1E40AF; display: inline-block; }
     .badge-warn { background: #FEF3C7; color: #92400E; }
     .hidden { display: none !important; }
     #machoteBox { background: #FFF; border: 1px dashed #94A3B8; border-radius: 10px; padding: 14px; text-align: center; }
-    .loader { color: var(--blue); font-weight: 600; margin-top: 8px; font-size: 0.9rem; }
-    .preventana { background: #EFF6FF; border: 1px solid #93C5FD; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
-    .sec-title { font-size: 0.96rem; font-weight: 700; color: var(--navy); border-bottom: 2px solid #E2E8F0; padding-bottom: 5px; margin: 18px 0 12px; }
+    .loader { color: var(--blue); font-weight: 600; margin-top: 8px; font-size: 0.88rem; }
+    .preventana { background: #EFF6FF; border: 1px solid #93C5FD; border-radius: 8px; padding: 13px; margin-bottom: 12px; }
+    .subpanel { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 9px; padding: 13px; margin: 10px 0 14px; }
+    .sec-title { font-size: 0.95rem; font-weight: 700; color: var(--navy); border-bottom: 2px solid #E2E8F0; padding-bottom: 5px; margin: 18px 0 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .foto-card { border: 1px solid #CBD5E1; border-radius: 10px; padding: 12px; background: #FFF; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
     .foto-card img { width: 100%; height: 165px; object-fit: contain; background: #0F172A; border-radius: 6px; margin-bottom: 8px; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(11,25,44,0.82); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
-    .modal-box { background: #FFF; border-radius: 12px; max-width: 960px; width: 100%; padding: 20px; max-height: 94vh; overflow-y: auto; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(10,25,49,0.82); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+    .modal-box { background: #FFF; border-radius: 12px; max-width: 980px; width: 100%; padding: 20px; max-height: 94vh; overflow-y: auto; }
     #polyCanvas { max-width: 100%; border: 2px solid var(--navy); cursor: crosshair; display: block; margin: 0 auto; border-radius: 6px; }
-    .step-pill { display: inline-block; background: var(--navy); color: #FFF; font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; margin-right: 6px; vertical-align: middle; }
+    .step-pill { display: inline-block; background: var(--navy); color: #FFF; font-size: 0.74rem; padding: 2px 8px; border-radius: 99px; margin-right: 6px; vertical-align: middle; }
+    .totales-bar { display: flex; gap: 16px; flex-wrap: wrap; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 0.86rem; color: var(--navy); }
   </style>
 </head>
 <body>
@@ -101,45 +106,45 @@
 <header>
   <div>
     <h1>ValúaPro HN — Sistema Profesional de Avalúos</h1>
-    <small>Gestión Inteligente de Avalúos Inmobiliarios | Honduras</small>
+    <small>Gestión Inteligente de Avalúos Inmobiliarios | BAC · CACEENP · Particular (v77)</small>
   </div>
   <div id="userBar" class="hidden" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-    <select id="valuadorSelect" onchange="cambiarValuadorActivo()" style="width:auto; margin:0; padding:6px 10px; font-size:0.82rem; background:#0F172A; color:#F8FAFC; border:1px solid #475569; border-radius:6px;">
-      <option value="Carlos Alberto Murillo Zambrano|REGRV-VA-66-2025">Valuador: Carlos A. Murillo (REGRV-VA-66-2025)</option>
+    <select id="valuadorSelect" onchange="cambiarValuadorActivo()" style="width:auto; margin:0; padding:6px 10px; font-size:0.82rem; background:#F8FAFC; color:var(--navy); border:1px solid #CBD5E1; border-radius:6px; font-weight:600;">
+      <option value="Carlos Alberto Murillo Zambrano|REGRV-VA-66-2025">Valuador: Ing. Carlos A. Murillo (REGRV-VA-66-2025)</option>
       <option value="Stevens Brocato|ADMIN-VALUAPRO">Valuador: Stevens Brocato (Administrador)</option>
     </select>
-    <span id="userEmailLabel" style="font-size:0.85rem; color:#E2E8F0;"></span>
-    <button class="gold" onclick="abrirModalBaseDatos()" style="padding:7px 13px; font-size:0.84rem;">Base de Datos</button>
-    <button class="sec" onclick="logout()" style="padding:7px 13px; font-size:0.84rem;">Cerrar Sesión</button>
+    <span id="userEmailLabel" style="font-size:0.83rem; color:#475569; font-weight:600;"></span>
+    <button class="gold" type="button" onclick="abrirModalBaseDatos()" style="padding:7px 13px; font-size:0.82rem;">Base de Datos</button>
+    <button class="sec" type="button" onclick="logout()" style="padding:7px 13px; font-size:0.82rem;">Cerrar Sesión</button>
   </div>
 </header>
 
 <div class="container">
-  <!-- LOGIN OTP (6 DÍGITOS) -->
+  <!-- LOGIN OTP -->
   <div id="loginView" class="card" style="max-width:420px; margin:60px auto;">
     <h2 style="margin-top:0; color:var(--navy);">Acceso al Sistema</h2>
     <div id="stepEmail">
       <label>Correo electrónico autorizado</label>
       <input type="email" id="loginEmail" placeholder="usuario@dominio.com" />
-      <button onclick="requestOtp()" id="btnReqOtp" style="width:100%;">Enviar código de verificación</button>
+      <button type="button" onclick="requestOtp()" id="btnReqOtp" style="width:100%;">Enviar código de verificación</button>
     </div>
     <div id="stepCode" class="hidden">
       <label>Código de 6 dígitos enviado a tu correo</label>
       <input type="text" id="loginCode" maxlength="6" placeholder="123456" inputmode="numeric" />
-      <button onclick="verifyOtp()" id="btnVerOtp" style="width:100%;">Ingresar al panel</button>
+      <button type="button" onclick="verifyOtp()" id="btnVerOtp" style="width:100%;">Ingresar al panel</button>
     </div>
     <p id="loginMsg" class="loader"></p>
   </div>
 
   <!-- PANEL PRINCIPAL -->
   <div id="appView" class="hidden">
-    <!-- CARGA UNIFICADA (BOTÓN INTELIGENTE) -->
+    <!-- PASO 1: CARGA UNIFICADA -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">1</span>Carga y Procesamiento del Expediente</h2>
+      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);"><span class="step-pill">1</span>Carga y Procesamiento del Expediente</h2>
       <div class="grid-2">
         <div>
           <label>Entidad / Plantilla Oficial de Destino</label>
-          <select id="formatoSelect">
+          <select id="formatoSelect" onchange="alCambiarFormatoDestino()">
             <option value="BAC Credomatic (Excel CASA BAC v4)">BAC Credomatic (Plantilla Oficial Excel .xlsx)</option>
             <option value="CACEENP Ltda. (Word SA-FOR-01)">Cooperativa CACEENP (Plantilla Oficial Word .docx)</option>
             <option value="Avalúo Particular / Privado (Word)">Avalúo Particular / Privado (Plantilla Word .docx)</option>
@@ -147,41 +152,51 @@
           <label>Solicitante / Cliente</label>
           <input type="text" id="clienteInput" placeholder="Nombre completo del solicitante" />
           <label>Enlace de Google Maps o Coordenadas Geográficas</label>
-          <input type="text" id="coordsLinkInput" placeholder="Ej. 15°51'21.70&quot;N 87°56'41.38&quot;O o enlace de Google Maps" />
+          <input type="text" id="coordsLinkInput" placeholder="Ej. 15°50'57.8&quot;N 87°56'48.8&quot;W o enlace de Google Maps" />
 
-          <label>1. Documentación Base (Escritura, SURE, Mapas)</label>
+          <label>1. Documentación Base (Escritura, SURE, Mapas Satelitales Alta Resolución)</label>
           <input type="file" id="filesFase1" multiple accept=".pdf,image/*" />
 
-          <label>2. Fotografías de Inspección</label>
-          <input type="file" id="filesFotosUnificado" multiple accept="image/*" />
+          <div class="grid-2" style="gap:10px;">
+            <div>
+              <label>2. Fotografías de Inspección / Dron</label>
+              <input type="file" id="filesFotosUnificado" multiple accept="image/*" />
+            </div>
+            <div>
+              <label>Modo de Etiquetado de Fotos</label>
+              <select id="modoEtiquetaSelect">
+                <option value="hibrido">Híbrido (Respetar nombre descriptivo + IA)</option>
+                <option value="nombre_archivo">Respetar estrictamente mis nombres de archivo</option>
+                <option value="ia">Clasificar todo con Visión IA</option>
+              </select>
+            </div>
+          </div>
 
-          <label>3. Croquis de Campo (Medidas)</label>
+          <label>3. Croquis / Plano de Sitio y Mejoras</label>
           <input type="file" id="filesCroquisUnificado" multiple accept=".pdf,image/*" />
 
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
-            <button class="sec" onclick="detectarMatriculasRapido()" id="btnMat">Ver Matrícula</button>
-            <button class="ok" onclick="procesarInteligente()" id="btnProcesar">Procesar</button>
+            <button class="sec" type="button" onclick="nuevoExpedienteLimpio()">Nuevo Expediente</button>
+            <button class="sec" type="button" onclick="detectarMatriculasRapido()" id="btnMat">Ver Matrícula</button>
+            <button class="ok" type="button" onclick="procesarInteligente()" id="btnProcesar">Procesar Expediente</button>
           </div>
           <div id="statusFase1" class="loader"></div>
 
-          <!-- PREVENTANA DE MATRÍCULAS -->
           <div id="boxPreventana" class="preventana hidden" style="margin-top:12px;">
             <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Matrícula(s) Detectada(s):</div>
-            <div id="infoMatriculas" style="font-size:0.9rem; margin-bottom:8px;"></div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="sec" onclick="copiarMatricula()" style="padding:6px 12px; font-size:0.82rem;">Copiar Matrícula Principal</button>
-            </div>
+            <div id="infoMatriculas" style="font-size:0.88rem; margin-bottom:8px;"></div>
+            <button class="sec" type="button" onclick="copiarMatricula()" style="padding:6px 12px; font-size:0.8rem;">Copiar Matrícula Principal</button>
             <div style="margin-top:10px; border-top:1px solid #BFDBFE; padding-top:8px;">
-              <label>Anexar Folio Real / Mapas:</label>
+              <label>Anexar Folio Real / Mapas adicionales:</label>
               <input type="file" id="filesSureExtra" multiple accept=".pdf,image/*" />
-              <button onclick="anexarSureYProcesar()" id="btnSureExtra" style="padding:7px 14px; font-size:0.85rem;">Subir y Procesar</button>
+              <button type="button" onclick="anexarSureYProcesar()" id="btnSureExtra" style="padding:7px 14px; font-size:0.84rem;">Subir y Procesar</button>
             </div>
           </div>
         </div>
 
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; gap:8px; flex-wrap:wrap;">
-            <label style="margin:0;">Croquis de Forma, Medidas y Colindancias</label>
+            <label style="margin:0;">Croquis Proporcional de Medidas y Colindancias</label>
             <select id="croquisOrientacionSelect" onchange="dibujarMachote(DATOS_ACTUALES)" style="width:auto; margin:0; padding:4px 8px; font-size:0.8rem;">
               <option value="escritura">Vista 1: Según Escritura (Recto)</option>
               <option value="mapa">Vista 2: Orientado según Mapa Satelital</option>
@@ -193,135 +208,253 @@
             </svg>
           </div>
           <div style="margin-top:8px; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
-            <button class="sec" onclick="descargarCroquisPNG(false)">PNG Fondo Blanco</button>
-            <button class="sec" onclick="descargarCroquisPNG(true)">PNG Transparente</button>
-            <button class="gold" onclick="imprimirHojaCuadriculada()">Hoja Cuadriculada (Campo)</button>
+            <button class="sec" type="button" onclick="descargarCroquisPNG(false)">PNG Fondo Blanco</button>
+            <button class="sec" type="button" onclick="descargarCroquisPNG(true)">PNG Transparente</button>
+            <button class="gold" type="button" onclick="imprimirHojaCuadriculada()">Hoja Cuadriculada (Campo)</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- PREVISUALIZACIÓN EDITABLE DEL AVALÚO (4 BOTONES LIMPIOS) -->
+    <!-- FICHA TÉCNICA EDITABLE COMPLETA -->
     <div id="editorVisualCard" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #E2E8F0; padding-bottom:12px;">
         <div>
-          <h2 style="margin:0; font-size:1.12rem; color:var(--navy);">Ficha Técnica Editable (<span id="lblExpActual"></span>)</h2>
-          <small style="color:#854D0E; background:#FEF9C3; padding:2px 8px; border-radius:4px;">Las casillas resaltadas en amarillo requieren confirmación o ingreso del perito valuador.</small>
+          <h2 style="margin:0; font-size:1.1rem; color:var(--navy);">Ficha Técnica Editable (<span id="lblExpActual"></span>)</h2>
+          <small style="color:#854D0E; background:#FEF9C3; padding:2px 8px; border-radius:4px;">Las casillas en amarillo requieren confirmación o criterio directo del valuador.</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="sec" onclick="guardarCambiosVisuales()">Guardar Cambios</button>
-          <button class="warn" onclick="auditarExpediente()" id="btnAuditar">Auditar</button>
-          <button class="ok" onclick="exportarPlantillaOficial()" id="btnExportarOficial">Exportar Informe</button>
-          <button class="gold" onclick="generarHojaCalculos()" id="btnGenerarCalculos">Generar Cálculos</button>
+          <button class="sec" type="button" onclick="guardarCambiosVisuales()">Guardar Cambios</button>
+          <button class="warn" type="button" onclick="auditarExpediente()" id="btnAuditar">Auditar</button>
+          <button class="ok" type="button" onclick="exportarPlantillaOficial()" id="btnExportarOficial">Exportar Informe</button>
+          <button class="gold" type="button" onclick="generarHojaCalculos()" id="btnGenerarCalculos">Generar Cálculos</button>
         </div>
       </div>
       <div id="exportStatusBox" class="loader"></div>
 
-      <div class="sec-title">A. Información General y Registral (Cruce Escritura + SURE)</div>
-      <div class="grid-3">
+      <div class="sec-title"><span>A. Información General, Registral y Geodésica (WGS84 + UTM 16N)</span></div>
+      <div class="grid-4">
         <div><label>Solicitante / Cliente</label><input id="ed_cliente" oninput="marcarAmarillos()" /></div>
         <div><label>Propietario Registral</label><input id="ed_propietario" oninput="marcarAmarillos()" /></div>
         <div><label>Matrícula Definitiva</label><input id="ed_matricula" oninput="marcarAmarillos()" /></div>
-        <div><label>Asiento Vigente (SURE)</label><input id="ed_asiento" oninput="marcarAmarillos()" /></div>
-        <div><label>Régimen de Dominio (Pleno / Útil)</label><input id="ed_dominio" oninput="marcarAmarillos()" /></div>
+        <div><label>Asiento Dominio Vigente</label><input id="ed_asiento" oninput="marcarAmarillos()" /></div>
+        <div><label>Régimen Dominio (PLENO / ÚTIL)</label><input id="ed_dominio" oninput="marcarAmarillos()" /></div>
         <div><label>Gravámenes Vigentes</label><input id="ed_gravamenes" oninput="marcarAmarillos()" /></div>
         <div><label>Instrumento y Notario</label><input id="ed_notario" oninput="marcarAmarillos()" /></div>
         <div><label>Clave Catastral</label><input id="ed_catastro" oninput="marcarAmarillos()" /></div>
-        <div><label>Municipio / Aldea (Cabecera Urbana)</label><input id="ed_municipio" oninput="marcarAmarillos()" /></div>
+        <div><label>Departamento</label><input id="ed_departamento" oninput="marcarAmarillos()" /></div>
+        <div><label>Municipio</label><input id="ed_municipio" oninput="marcarAmarillos()" /></div>
+        <div><label>Aldea (N/A si es Urbana)</label><input id="ed_aldea" placeholder="N/A" oninput="marcarAmarillos()" /></div>
+        <div>
+          <label>Naturaleza del Área (D17)</label>
+          <select id="ed_naturaleza" onchange="marcarAmarillos()">
+            <option value="URBANA">URBANA</option>
+            <option value="RURAL">RURAL</option>
+          </select>
+        </div>
       </div>
-      <div class="grid-3">
-        <div><label>Dirección según Escritura (Cláusula 1ª)</label><input id="ed_dir_esc" oninput="marcarAmarillos()" /></div>
-        <div><label>Dirección según Visita / Referencia</label><input id="ed_dir_vis" oninput="marcarAmarillos()" /></div>
-        <div><label>Coordenadas Geográficas</label><input id="ed_coords" oninput="marcarAmarillos()" /></div>
+      <div class="grid-4">
+        <div style="grid-column: span 2;"><label>Dirección según Escritura (Cláusula 1ª Literal)</label><input id="ed_dir_esc" oninput="marcarAmarillos()" /></div>
+        <div style="grid-column: span 2;"><label>Dirección según Visita / Referencia Campo</label><input id="ed_dir_vis" oninput="marcarAmarillos()" /></div>
+        <div style="grid-column: span 2;"><label>Coordenadas Geográficas (DMS o Decimal)</label><input id="ed_coords" oninput="recalcularUTMDesdeInput(); marcarAmarillos();" placeholder="15°50'57.8&quot;N 87°56'48.8&quot;W" /></div>
+        <div><label>UTM Este (X) — Zona 16N</label><input id="ed_utm_x" placeholder="Auto" /></div>
+        <div><label>UTM Norte (Y) — WGS84</label><input id="ed_utm_y" placeholder="Auto" /></div>
       </div>
 
-      <div class="sec-title">B. Equipamiento Urbano y Servicios Cercanos</div>
+      <div class="sec-title"><span>B. Entorno, Vías de Acceso y Equipamiento Cercano</span></div>
+      <div class="grid-4">
+        <div><label>Estado de Calles y Acceso (D19 / F91)</label><input id="ed_estado_calles" placeholder="Ej. Pavimentada con aceras / Terracería" oninput="marcarAmarillos()" /></div>
+        <div><label>Clasificación de Zona (D20)</label><input id="ed_clasif_zona" placeholder="Ej. R2, R3, Rural" /></div>
+        <div><label>Topografía (J72)</label><input id="ed_topografia" placeholder="Ej. Plana / Irregular con pendiente" /></div>
+        <div><label>Tipo de Terreno (J73)</label><input id="ed_tipo_terreno" placeholder="Medianero / Esquinero" oninput="marcarAmarillos()" /></div>
+      </div>
       <div class="grid-2">
         <div><label>Centros Educativos</label><input id="ed_edu" oninput="marcarAmarillos()" /></div>
         <div><label>Establecimientos de Salud</label><input id="ed_med" oninput="marcarAmarillos()" /></div>
-        <div><label>Centros Comerciales / Comercios</label><input id="ed_com" oninput="marcarAmarillos()" /></div>
-        <div><label>Áreas Recreativas / Playas / Parques</label><input id="ed_rec" oninput="marcarAmarillos()" /></div>
+        <div><label>Centros Comerciales / Bancos / Comercios</label><input id="ed_com" oninput="marcarAmarillos()" /></div>
+        <div><label>Áreas Recreativas / Parques / Playas</label><input id="ed_rec" oninput="marcarAmarillos()" /></div>
+        <div><label>Ventajas del Sector</label><input id="ed_ventajas" /></div>
+        <div><label>Desventajas / Riesgos Físicos</label><input id="ed_desventajas" /></div>
       </div>
 
-      <div class="sec-title">C. Superficie, Medidas y Valoración del Terreno</div>
-      <div class="grid-3">
-        <div><label>Área Total (m²)</label><input type="number" step="0.01" id="ed_area_m2" oninput="const m=parseFloat(this.value)||0; if(m>0) document.getElementById('ed_area_v2').value=(m*1.434267).toFixed(2); marcarAmarillos();" /></div>
-        <div><label>Área Total (v² = m² × 1.434267)</label><input type="number" step="0.01" id="ed_area_v2" oninput="marcarAmarillos()" /></div>
+      <div class="sec-title">
+        <span>C. Superficie, Homologación de Terreno y Linderos / Estaciones</span>
+        <button type="button" class="sec" style="padding:5px 11px; font-size:0.78rem;" onclick="togglePonderadorTerreno()">Ponderador Plano vs. Barranco</button>
+      </div>
+      <div class="grid-4">
+        <div><label>Área Legal Escritura (m²)</label><input type="number" step="0.01" id="ed_area_esc_m2" oninput="recalcularTotalesVivo()" /></div>
+        <div><label>Área Verificada / A Valuar (m²)</label><input type="number" step="0.01" id="ed_area_m2" oninput="const m=parseFloat(this.value)||0; if(m>0) document.getElementById('ed_area_v2').value=(m*1.434267).toFixed(2); marcarAmarillos(); recalcularTotalesVivo();" /></div>
+        <div><label>Área Total (v² = m² × 1.434267)</label><input type="number" step="0.01" id="ed_area_v2" oninput="marcarAmarillos(); recalcularTotalesVivo();" /></div>
         <div>
-          <label>Valor Unitario Terreno (Lps / v²)</label>
+          <label>Valor Unitario Homologado (Lps / v²)</label>
           <div style="display:flex; gap:6px;">
-            <input type="number" step="0.01" id="ed_vu_v2" placeholder="Pendiente" oninput="marcarAmarillos()" style="margin-bottom:0;" />
-            <button class="gold" type="button" onclick="sugerirValorV2()" id="btnSugerirV2" style="white-space:nowrap; padding:8px 10px; font-size:0.8rem;">Sugerir Lps/v²</button>
+            <input type="number" step="0.01" id="ed_vu_v2" placeholder="Pendiente" oninput="marcarAmarillos(); recalcularTotalesVivo();" style="margin-bottom:0;" />
+            <button class="gold" type="button" onclick="sugerirValorV2()" id="btnSugerirV2" style="white-space:nowrap; padding:8px 10px; font-size:0.78rem;">Sugerir</button>
           </div>
-          <small id="lblSugerenciaV2" style="color:#1E40AF; display:block; margin-top:4px;"></small>
+          <small id="lblSugerenciaV2" style="color:#1E40AF; display:block; margin-top:3px; font-size:0.76rem;"></small>
         </div>
+      </div>
+
+      <!-- PONDERADOR DE TERRENO (PLANO VS BARRANCO / PENDIENTE) -->
+      <div id="boxPonderadorTerreno" class="subpanel hidden">
+        <div style="font-weight:700; font-size:0.84rem; color:var(--navy); margin-bottom:8px;">Ponderación Técnica por Aprovechamiento Topográfico (Terreno Útil vs. Quebrada / Barranco / Servidumbre)</div>
+        <div class="grid-4">
+          <div><label>% Franja Aprovechable / Plana</label><input type="number" id="pond_pct_util" value="50" oninput="document.getElementById('pond_pct_barr').value = Math.max(0, 100 - (parseFloat(this.value)||0)); calcularPonderacionTerreno(false);" /></div>
+          <div><label>Valor Plana Base (Lps / v²)</label><input type="number" id="pond_vu_util" value="800" oninput="calcularPonderacionTerreno(false)" /></div>
+          <div><label>% Franja Barranco / Ladera</label><input type="number" id="pond_pct_barr" value="50" readonly style="background:#E2E8F0;" /></div>
+          <div><label>Valor Residual Barranco (Lps / v²)</label><input type="number" id="pond_vu_barr" value="150" oninput="calcularPonderacionTerreno(false)" /></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <span id="lblResultadoPonderador" style="font-size:0.84rem; font-weight:700; color:#1E40AF;">Unitario Ponderado: L. 475.00 / v² (Coeficiente: 0.59)</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="ok" style="padding:6px 12px; font-size:0.8rem;" onclick="calcularPonderacionTerreno(true)">Aplicar Lps/v² y Justificación Técnica</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 6px; flex-wrap:wrap; gap:8px;">
+        <label style="margin:0;">Rumbos Cardinales (BAC / CACEENP)</label>
+        <button type="button" class="sec" style="padding:4px 10px; font-size:0.76rem;" onclick="agregarLinderoCard()">+ Agregar Rumbo</button>
       </div>
       <div id="tablaLinderosContainer" style="margin-bottom:12px;"></div>
 
-      <div class="sec-title">D. Características Constructivas, Antigüedad y Distribución</div>
-      <div class="grid-3">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 6px; flex-wrap:wrap; gap:8px;">
+        <label style="margin:0;">Poligonal por Estaciones Topográficas (Opcional — Formato Particular)</label>
+        <button type="button" class="sec" style="padding:4px 10px; font-size:0.76rem;" onclick="agregarEstacionPoligono()">+ Agregar Estación (Ej. Estación A a 2)</button>
+      </div>
+      <div id="tablaEstacionesContainer" style="margin-bottom:12px;"></div>
+
+      <div class="sec-title">
+        <span>D. Características Constructivas y Cuadro Dinámico de Mejoras (Ross-Heidecke Diferenciado)</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="sec" style="padding:4px 9px; font-size:0.74rem;" onclick="agregarPresetMejora('Vivienda principal', 100, 'M2', 16000, 60)">+ Urbana (16k / VUT 60)</button>
+          <button type="button" class="sec" style="padding:4px 9px; font-size:0.74rem;" onclick="agregarPresetMejora('Vivienda rural económica', 85, 'M2', 10000, 50)">+ Rural Básica (10k / VUT 50)</button>
+          <button type="button" class="sec" style="padding:4px 9px; font-size:0.74rem;" onclick="agregarPresetMejora('Porche frontal', 25, 'M2', 8000, 40)">+ Porche (8k / VUT 40)</button>
+          <button type="button" class="sec" style="padding:4px 9px; font-size:0.74rem;" onclick="agregarPresetMejora('Galera frontal', 18, 'M2', 2000, 40)">+ Galera (2k / VUT 40)</button>
+          <button type="button" class="sec" style="padding:4px 9px; font-size:0.74rem;" onclick="agregarPresetMejora('Muro perimetral', 40, 'ML', 2500, 40)">+ Muro (2.5k/ML)</button>
+          <button type="button" class="sec" style="padding:4px 9px; font-size:0.74rem;" onclick="agregarPresetMejora('Pila de concreto', 1, 'UND', 10000, 40)">+ Pila (10k/UND)</button>
+          <button type="button" class="ok" style="padding:4px 10px; font-size:0.74rem;" onclick="agregarPresetMejora('', 0, 'M2', 0, 40)">+ Fila Vacía</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div>
+          <label>Estado General Construcción (D18)</label>
+          <select id="ed_estado_general" onchange="sincronizarEstadoGeneralEnMejoras()">
+            <option value="Bueno">Bueno (Clase 2.0 — 0.9748)</option>
+            <option value="Regular">Regular (Clase 2.5 — 0.9191)</option>
+            <option value="Reparaciones sencillas">Reparaciones sencillas (Clase 3.0 — 0.8190)</option>
+            <option value="Deficiente">Deficiente (Clase 4.0 — 0.4740)</option>
+            <option value="Malo">Malo / Crítico (Clase 4.5 — 0.2480)</option>
+            <option value="Demolición">Demolición (Clase 5.0 — 0.0000)</option>
+          </select>
+        </div>
+        <div><label>Antigüedad Base (años)</label><input type="number" id="ed_edad" oninput="marcarAmarillos(); recalcularTablaMejorasUI();" /></div>
+        <div><label>Vida Útil Principal (VUT)</label><input type="number" id="ed_vut" value="60" oninput="marcarAmarillos(); recalcularTablaMejorasUI();" /></div>
+        <div><label>Niveles Edificación</label><input type="number" id="ed_niveles" value="1" min="0" max="10" /></div>
+      </div>
+
+      <!-- TABLA EDITABLE DE MEJORAS (SOPORTA 4, 6, 8, 12+ ÍTEMS) -->
+      <div style="overflow-x:auto; border:1px solid #CBD5E1; border-radius:8px; margin-bottom:12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th style="min-width:175px;">Descripción Mejora</th>
+              <th style="width:92px;">Área / Cant.</th>
+              <th style="width:82px;">Unidad</th>
+              <th style="width:110px;">VRN Nuevo (Lps)</th>
+              <th style="width:74px;">VUT</th>
+              <th style="width:72px;">Edad</th>
+              <th style="min-width:135px;">Estado Heidecke</th>
+              <th>Deprec. %</th>
+              <th>VNR Unitario</th>
+              <th>Subtotal Deprec.</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbodyMejorasEditable"></tbody>
+        </table>
+      </div>
+
+      <div class="totales-bar" id="resumenTotalesVivo">
+        <span><b>Terreno:</b> L. 0.00</span>
+        <span><b>VRN Mejoras (Nuevo):</b> L. 0.00</span>
+        <span><b>VNR Mejoras (Depreciado):</b> L. 0.00</span>
+        <span><b>Área Techada (M2):</b> 0.00 m²</span>
+        <span style="margin-left:auto; font-size:0.95rem; color:#15803D;"><b>VALOR TOTAL AVALÚO: L. 0.00</b></span>
+      </div>
+
+      <div class="grid-3" style="margin-top:14px;">
         <div><label>Pisos</label><input id="ed_piso" oninput="marcarAmarillos()" /></div>
         <div><label>Paredes Externas</label><input id="ed_paredes_ext" oninput="marcarAmarillos()" /></div>
         <div><label>Paredes Internas</label><input id="ed_paredes_int" oninput="marcarAmarillos()" /></div>
         <div><label>Cielo Falso</label><input id="ed_cielo" oninput="marcarAmarillos()" /></div>
-        <div><label>Techo</label><input id="ed_techo" oninput="marcarAmarillos()" /></div>
+        <div><label>Cubierta de Techo</label><input id="ed_techo" oninput="marcarAmarillos()" /></div>
         <div><label>Puertas / Ventanas</label><input id="ed_puertas" oninput="marcarAmarillos()" /></div>
-        <div><label>Antigüedad (años)</label><input type="number" id="ed_edad" oninput="marcarAmarillos()" /></div>
-        <div><label>Vida Útil Diseño (VUT)</label><input type="number" id="ed_vut" value="60" oninput="marcarAmarillos()" /></div>
-        <div><label>Tipo de Terreno (Medianero / Esquinero)</label><input id="ed_tipo_terreno" oninput="marcarAmarillos()" /></div>
+        <div><label>Instalaciones Eléctricas (D110)</label><input id="ed_inst_elec" /></div>
+        <div><label>Instalaciones Hidrosanitarias (D111)</label><input id="ed_inst_hidro" /></div>
+        <div><label>Pintura (D108)</label><input id="ed_pintura" /></div>
       </div>
-      <div><label>Distribución de Ambientes</label><textarea id="ed_ambientes" rows="2" oninput="marcarAmarillos()"></textarea></div>
-      <div><label>Observaciones Técnicas / Legales (Máx. 420 caracteres)</label><textarea id="ed_obs" rows="2" maxlength="420" oninput="marcarAmarillos()"></textarea></div>
 
-      <div class="sec-title">E. Estado de Conservación (Componentes extraídos de fotos)</div>
+      <div class="grid-2">
+        <div><label>Distribución Interior de Ambientes (D116)</label><textarea id="ed_ambientes" rows="2" oninput="marcarAmarillos()"></textarea></div>
+        <div><label>Ambientes Exteriores y Obras Complementarias (D117 / D118)</label><textarea id="ed_ambientes_ext" rows="2"></textarea></div>
+      </div>
+      <div><label>Aspecto Cualitativo General del Inmueble (I75)</label><input id="ed_aspecto_cualitativo" /></div>
+      <div>
+        <label>Opinión Técnica del Valuador / Conclusiones y Gravámenes (C207 — Máx. 1,150 caracteres)</label>
+        <textarea id="ed_obs" rows="4" maxlength="1150" oninput="marcarAmarillos()"></textarea>
+      </div>
+
+      <div class="sec-title"><span>E. Estado de Conservación por Componentes</span></div>
       <div class="grid-3">
         <div><label>Pisos (Material / Estado)</label><input id="ed_comp_pisos" placeholder="Ej. Cerámica / Bueno" /></div>
         <div><label>Paredes Ext. (Material / Estado)</label><input id="ed_comp_paredes_ext" placeholder="Ej. Bloque repellado / Bueno" /></div>
         <div><label>Paredes Int. (Material / Estado)</label><input id="ed_comp_paredes_int" placeholder="Ej. Bloque pulido / Bueno" /></div>
-        <div><label>Cubierta de Techo (Material / Estado)</label><input id="ed_comp_techo" placeholder="Ej. Zinc / Bueno" /></div>
-        <div><label>Cielo Falso (Material / Estado)</label><input id="ed_comp_cielo" placeholder="Ej. PVC / Bueno" /></div>
+        <div><label>Cubierta de Techo (Material / Estado)</label><input id="ed_comp_techo" placeholder="Ej. Aluzinc / Bueno" /></div>
+        <div><label>Cielo Falso (Material / Estado)</label><input id="ed_comp_cielo" placeholder="Ej. Tabla yeso / Bueno" /></div>
         <div><label>Puertas (Material / Estado)</label><input id="ed_comp_puertas" placeholder="Ej. Madera / Bueno" /></div>
         <div><label>Ventanas (Material / Estado)</label><input id="ed_comp_ventanas" placeholder="Ej. Aluminio y vidrio / Bueno" /></div>
         <div><label>Sanitarios (Material / Estado)</label><input id="ed_comp_sanitarios" placeholder="Ej. Loza sanitaria / Bueno" /></div>
         <div><label>Lavatrastos (Material / Estado)</label><input id="ed_comp_lavatrastos" placeholder="Ej. Acero inox. / Bueno" /></div>
         <div><label>Lavamanos (Material / Estado)</label><input id="ed_comp_lavamanos" placeholder="Ej. Loza / Bueno" /></div>
-        <div><label>Muebles Fijos (Material / Estado)</label><input id="ed_comp_muebles" placeholder="Ej. Concreto/madera o N/A" /></div>
+        <div><label>Muebles Fijos (Material / Estado)</label><input id="ed_comp_muebles" placeholder="Ej. Madera y concreto o N/A" /></div>
         <div><label>Balcones / Portones / Aceras</label><input id="ed_comp_exteriores" placeholder="Ej. Hierro / Bueno o N/A" /></div>
       </div>
     </div>
 
-    <!-- GALERÍA FOTOGRÁFICA Y CROQUIS DE UBICACIÓN (SIN BOTONES REDUNDANTES) -->
+    <!-- PASO 2: GALERÍA FOTOGRÁFICA Y CROQUIS DE UBICACIÓN -->
     <div class="card">
-      <h2 style="margin-top:0; font-size:1.12rem; color:var(--navy);"><span class="step-pill">2</span>Galería Fotográfica y Croquis de Ubicación</h2>
+      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);"><span class="step-pill">2</span>Galería Fotográfica y Mapas de Ubicación (Alta Resolución)</h2>
       <div class="grid-2">
         <div>
           <label>Expediente Activo</label>
           <select id="expFase2Select" onchange="cargarExpedienteEnEditor(this.value)"></select>
-          <label>Notas de Campo / Parámetros de Construcción (Opcional, se usan al darle a Procesar)</label>
-          <textarea id="notasCalculosInput" rows="2" placeholder="Ej. Casa principal 145 m², porche 18 m², lavandería 12 m², edad 5 años..."></textarea>
+          <label>Notas de Campo / Parámetros de Construcción (Se usan al darle a Procesar)</label>
+          <textarea id="notasCalculosInput" rows="2" placeholder="Ej. Vivienda 109.31 m², porche 33.40 m², galera 18.91 m², muro 60 ml, edad 10 años..."></textarea>
           <div id="statusFase2" class="loader"></div>
         </div>
         <div style="background:#F8FAFC; padding:14px; border-radius:8px; border:1px solid #E2E8F0; display:flex; flex-direction:column; justify-content:center;">
-          <label style="margin-bottom:8px;">Croquis de Ubicación (Anexo 10.2 / Mapas)</label>
+          <label style="margin-bottom:8px;">Editor de Mapas Satelitales con Flechas y Polígonos (10.3 / Localización)</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="gold" type="button" onclick="abrirEditorCroquis102('Macro Ubicación')">Macro Ubicación</button>
-            <button class="gold" type="button" onclick="abrirEditorCroquis102('Micro Ubicación')">Micro Ubicación</button>
+            <button class="gold" type="button" onclick="abrirEditorCroquis102('Macro Ubicación')">Editar Macro Ubicación</button>
+            <button class="gold" type="button" onclick="abrirEditorCroquis102('Micro Ubicación')">Editar Micro Ubicación</button>
           </div>
         </div>
       </div>
 
-      <!-- Selector de Fotos de Portada (FOTOGRAFIA1 y FOTOGRAFIA2) -->
       <div id="portadaPickerBar" style="margin-top:14px; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:10px; padding:12px; display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
-        <div style="font-size:0.86rem; font-weight:700; color:var(--navy);">Fotos de Portada (BAC):</div>
+        <div style="font-size:0.85rem; font-weight:700; color:var(--navy);">Fotos de Portada (BAC P1/P2 · Particular P1):</div>
         <div style="display:flex; align-items:center; gap:8px;">
-          <span class="badge" style="background:#DBEAFE; color:#1E40AF;">P1</span>
-          <span id="lblPortada1" style="font-size:0.83rem; color:#334155;">Automática (Frontal)</span>
-          <button type="button" class="sec" onclick="limpiarPortada(1)" style="padding:3px 8px; font-size:0.75rem;">Limpiar</button>
+          <span class="badge">P1</span>
+          <span id="lblPortada1" style="font-size:0.82rem; color:#334155;">Automática (Frontal / Aérea)</span>
+          <button type="button" class="sec" onclick="limpiarPortada(1)" style="padding:3px 8px; font-size:0.74rem;">Limpiar</button>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
-          <span class="badge" style="background:#FEF3C7; color:#92400E;">P2</span>
-          <span id="lblPortada2" style="font-size:0.83rem; color:#334155;">Automática (Lateral / Aérea)</span>
-          <button type="button" class="sec" onclick="limpiarPortada(2)" style="padding:3px 8px; font-size:0.75rem;">Limpiar</button>
+          <span class="badge badge-warn">P2</span>
+          <span id="lblPortada2" style="font-size:0.82rem; color:#334155;">Automática (Lateral / Calle)</span>
+          <button type="button" class="sec" onclick="limpiarPortada(2)" style="padding:3px 8px; font-size:0.74rem;">Limpiar</button>
         </div>
       </div>
 
@@ -331,8 +464,8 @@
     <!-- HISTORIAL -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h2 style="margin:0; font-size:1.12rem; color:var(--navy);">Expedientes Registrados</h2>
-        <button class="sec" onclick="cargarExpedientes()" style="padding:6px 12px; font-size:0.85rem;">Actualizar Lista</button>
+        <h2 style="margin:0; font-size:1.1rem; color:var(--navy);">Expedientes Registrados</h2>
+        <button class="sec" type="button" onclick="cargarExpedientes()" style="padding:6px 12px; font-size:0.83rem;">Actualizar Lista</button>
       </div>
       <div style="overflow-x:auto;">
         <table>
@@ -348,38 +481,38 @@
 
 <!-- MODAL BASE DE DATOS -->
 <div id="modalBaseDatos" class="modal-bg hidden">
-  <div class="modal-box" style="max-width:520px;">
+  <div class="modal-box" style="max-width:540px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-      <h3 style="margin:0; color:var(--navy);">Base de Datos (.pdf, .xlsx, .docx)</h3>
-      <button class="sec" onclick="cerrarModalBaseDatos()">Cerrar</button>
+      <h3 style="margin:0; color:var(--navy);">Entrenar Base de Datos (.pdf, .xlsx, .docx)</h3>
+      <button class="sec" type="button" onclick="cerrarModalBaseDatos()">Cerrar</button>
     </div>
     <div style="display:flex; gap:10px; align-items:center;">
       <input type="file" id="fileEntrenarIA" multiple accept=".pdf,.xlsx,.docx" style="margin:0;" />
-      <button class="ok" onclick="entrenarConEjemploFinal()" id="btnEntrenarIA" style="display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
+      <button class="ok" type="button" onclick="entrenarConEjemploFinal()" id="btnEntrenarIA" style="display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        Subir
+        Subir Ejemplos
       </button>
     </div>
     <div id="statusEntrenarIA" class="loader"></div>
   </div>
 </div>
 
-<!-- MODAL EDITOR INTERACTIVO DE POLÍGONO, LÍNEA Y CROQUIS DE UBICACIÓN -->
+<!-- MODAL EDITOR DE POLÍGONO Y MAPAS -->
 <div id="modalPoligono" class="modal-bg hidden">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
-      <h3 style="margin:0; color:var(--navy);" id="modalPolyTitle">Editor de Linderos y Croquis de Ubicación</h3>
+      <h3 style="margin:0; color:var(--navy);" id="modalPolyTitle">Editor de Linderos y Mapas de Ubicación</h3>
       <div style="display:flex; gap:6px;">
         <button class="sec" type="button" onclick="togglePantallaCompletaCroquis()" id="btnFullscreenPoly" style="padding:6px 12px;">Pantalla Completa</button>
         <button class="sec" type="button" onclick="cerrarModalPoligono()">Cerrar</button>
       </div>
     </div>
-    <p style="font-size:0.84rem; margin:0 0 10px; color:#475569;" id="modalPolyHelp">
-      <b>Arrastra cada cuadro de texto</b> para mover la etiqueta y <b>arrastra el punto rojo de la punta</b> para apuntar exactamente al inmueble, calle o comercio. Doble clic en un cuadro para editar su texto.
+    <p style="font-size:0.83rem; margin:0 0 10px; color:#475569;" id="modalPolyHelp">
+      Arrastra cada cuadro de texto para mover la etiqueta y arrastra el punto rojo de la punta para señalar el inmueble, calle o referencia. Doble clic en un cuadro para editar texto.
     </p>
 
     <div id="croquis102GalleryPicker" class="hidden" style="margin-bottom:10px; background:#EFF6FF; padding:8px 10px; border-radius:8px; border:1px solid #BFDBFE;">
-      <div style="font-size:0.8rem; font-weight:700; color:var(--navy); margin-bottom:6px;">1. Haz clic en uno de tus mapas subidos o carga una captura nueva abajo:</div>
+      <div style="font-size:0.8rem; font-weight:700; color:var(--navy); margin-bottom:6px;">Selecciona uno de tus mapas subidos o carga una captura nueva sin comprimir:</div>
       <div id="croquis102Thumbs" style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;"></div>
     </div>
 
@@ -404,19 +537,19 @@
         <input type="range" id="polyWidth" min="2" max="14" value="5" oninput="document.getElementById('lblGrosor').innerText=this.value; redibujarPoligonoCanvas();" style="width:80px; margin:0;" />
       </div>
       <div>
-        <label style="margin:0 0 2px;">Tamaño Etiquetas: <span id="lblEscalaEtiq">85</span>%</label>
+        <label style="margin:0 0 2px;">Escala Etiquetas: <span id="lblEscalaEtiq">85</span>%</label>
         <input type="range" id="labelScaleRange" min="45" max="135" value="85" oninput="document.getElementById('lblEscalaEtiq').innerText=this.value; redibujarPoligonoCanvas();" style="width:95px; margin:0;" />
       </div>
       <div id="croquis102Tools" class="hidden" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
         <input type="file" id="bgCroquis102File" accept="image/*" onchange="cargarFondoCroquis102(this)" style="width:185px; margin:0; padding:4px; font-size:0.78rem;" />
         <input type="text" id="txtEtiquetaCroquis" placeholder="Ej. Calle de acceso / CA-13..." style="width:170px; margin:0; padding:6px;" />
-        <button class="sec" type="button" onclick="agregarEtiquetaCroquis()" style="padding:6px 10px;">+ Etiqueta con Flecha</button>
-        <button class="gold" type="button" onclick="sugerirEtiquetasMapaIA()" id="btnSugerirEtiqIA" style="padding:6px 10px;">Sugerir Etiquetas IA</button>
-        <button class="sec" type="button" onclick="eliminarEtiquetaSeleccionada()" style="padding:6px 10px; color:#B91C1C;">Borrar Seleccionada</button>
+        <button class="sec" type="button" onclick="agregarEtiquetaCroquis()" style="padding:6px 10px;">+ Etiqueta</button>
+        <button class="gold" type="button" onclick="sugerirEtiquetasMapaIA()" id="btnSugerirEtiqIA" style="padding:6px 10px;">Sugerir IA</button>
+        <button class="sec" type="button" onclick="eliminarEtiquetaSeleccionada()" style="padding:6px 10px; color:#B91C1C;">Borrar Etiqueta</button>
       </div>
       <button class="sec" type="button" id="btnNewStroke" onclick="iniciarNuevaLinea()">+ Nueva Línea</button>
       <button class="sec" type="button" id="btnUndoPoly" onclick="deshacerUltimoPunto()">Deshacer</button>
-      <button class="sec" type="button" onclick="limpiarPuntosPoligono()">Limpiar Todo</button>
+      <button class="sec" type="button" onclick="limpiarPuntosPoligono()">Limpiar</button>
       <button class="ok" type="button" onclick="guardarPoligonoEnFoto()" id="btnGuardarPoly">Guardar Vista</button>
     </div>
     <div id="statusModalPoly" class="loader" style="margin-bottom:6px;"></div>
@@ -441,11 +574,93 @@
   let POLY_IMG_OBJ = null;
   let DRAG_POINT_IDX = -1;
   let CROQUIS_LABELS = [];
-  let CROQUIS_ARROWS = [];
   let DRAG_LABEL_IDX = -1;
+  let DRAG_TIP_IDX = -1;
+  let SELECTED_LABEL_IDX = -1;
   let CROQUIS_102_TITULO = '';
 
   window.onload = () => { if (USER_EMAIL && SESSION_TOKEN) showApp(); };
+
+  // ==========================================================================
+  // TABLA OFICIAL ROSS-HEIDECKE + GEODESIA WGS84 -> UTM ZONA 16N
+  // ==========================================================================
+  function factorHeideckeUI(estadoRaw) {
+    const e = String(estadoRaw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    if (!e) return 0.9748;
+    if (/demolici|inservible|ruinos|valor cero|5\.0/.test(e)) return 0.0000;
+    if (/\bmuy\s+mal|\bmal[oa]?\b|critico|sever|4\.5/.test(e)) return 0.2480;
+    if (/deficiente|reparaciones importantes|deteriorad|4\.0/.test(e)) return 0.4740;
+    if (/intermedi|3\.5/.test(e)) return 0.6680;
+    if (/reparaciones sencillas|3\.0/.test(e)) return 0.8190;
+    if (/regular|2\.5/.test(e)) return 0.9191;
+    if (/muy buen|1\.5/.test(e)) return 0.9968;
+    if (/optimo|nuev|excelente|1\.0/.test(e)) return 1.0000;
+    return 0.9748;
+  }
+
+  function vutSugeridaPorNombre(desc, vutPrincipal) {
+    const s = String(desc || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (/\b(porche|porch|galera|garaje|cochera|estacionamiento|terraza|lavander|bodega|muro|cerco|acera|gradas|fosa|pozo|pila|asador)\b/.test(s)) return 40;
+    return Number(vutPrincipal || 60);
+  }
+
+  function parsearCoordenadasADecimal(coordStr) {
+    const s = String(coordStr || '').trim();
+    if (!s) return null;
+    const decMatch = s.match(/(-?\d{1,2}\.\d+)\s*[,;\s]+\s*(-?\d{2,3}\.\d+)/);
+    if (decMatch) {
+      const lat = parseFloat(decMatch[1]);
+      let lon = parseFloat(decMatch[2]);
+      if (lon > 0 && /w|o/i.test(s)) lon = -lon;
+      if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon };
+    }
+    const dmsRegex = /(\d{1,3})\s*[°º]\s*(\d{1,2})\s*['’′]\s*(\d{1,2}(?:\.\d+)?)\s*["”″]?\s*([NSns])\s*[,;\s]*(\d{1,3})\s*[°º]\s*(\d{1,2})\s*['’′]\s*(\d{1,2}(?:\.\d+)?)\s*["”″]?\s*([EWewOo])/i;
+    const m = s.match(dmsRegex);
+    if (m) {
+      let lat = parseInt(m[1], 10) + parseInt(m[2], 10) / 60 + parseFloat(m[3]) / 3600;
+      if (/s/i.test(m[4])) lat = -lat;
+      let lon = parseInt(m[5], 10) + parseInt(m[6], 10) / 60 + parseFloat(m[7]) / 3600;
+      if (/[wo]/i.test(m[8])) lon = -lon;
+      return { lat, lon };
+    }
+    return null;
+  }
+
+  function convertirLatLngAUTM16N(latDeg, lonDeg) {
+    const a = 6378137.0;
+    const f = 1.0 / 298.257223563;
+    const k0 = 0.9996;
+    const e2 = f * (2.0 - f);
+    const ep2 = e2 / (1.0 - e2);
+    const lon0 = -87.0 * Math.PI / 180.0;
+    const lat = latDeg * Math.PI / 180.0;
+    const lon = lonDeg * Math.PI / 180.0;
+    const N = a / Math.sqrt(1.0 - e2 * Math.pow(Math.sin(lat), 2));
+    const T = Math.pow(Math.tan(lat), 2);
+    const C = ep2 * Math.pow(Math.cos(lat), 2);
+    const A = Math.cos(lat) * (lon - lon0);
+    const M = a * (
+      (1.0 - e2 / 4.0 - 3.0 * e2 * e2 / 64.0 - 5.0 * Math.pow(e2, 3) / 256.0) * lat
+      - (3.0 * e2 / 8.0 + 3.0 * e2 * e2 / 32.0 + 45.0 * Math.pow(e2, 3) / 1024.0) * Math.sin(2.0 * lat)
+      + (15.0 * e2 * e2 / 256.0 + 45.0 * Math.pow(e2, 3) / 1024.0) * Math.sin(4.0 * lat)
+      - (35.0 * Math.pow(e2, 3) / 3072.0) * Math.sin(6.0 * lat)
+    );
+    const x = k0 * N * (A + (1.0 - T + C) * Math.pow(A, 3) / 6.0 + (5.0 - 18.0 * T + T * T + 72.0 * C - 58.0 * ep2) * Math.pow(A, 5) / 120.0) + 500000.0;
+    const y = k0 * (M + N * Math.tan(lat) * (A * A / 2.0 + (5.0 - T + 9.0 * C + 4.0 * C * C) * Math.pow(A, 4) / 24.0 + (61.0 - 58.0 * T + T * T + 600.0 * C - 330.0 * ep2) * Math.pow(A, 6) / 720.0));
+    return { x: x.toFixed(2), y: y.toFixed(2) };
+  }
+
+  function recalcularUTMDesdeInput() {
+    const cStr = document.getElementById('ed_coords').value;
+    const parsed = parsearCoordenadasADecimal(cStr);
+    if (parsed) {
+      const utm = convertirLatLngAUTM16N(parsed.lat, parsed.lon);
+      document.getElementById('ed_utm_x').value = utm.x;
+      document.getElementById('ed_utm_y').value = utm.y;
+      DATOS_ACTUALES.latitud_decimal = parsed.lat;
+      DATOS_ACTUALES.longitud_decimal = parsed.lon;
+    }
+  }
 
   async function apiCall(payload) {
     const res = await fetch(APPS_SCRIPT_URL, {
@@ -509,6 +724,24 @@
     cargarExpedientes();
   }
 
+  function nuevoExpedienteLimpio() {
+    EXPEDIENTE_ACTUAL_ID = '';
+    DATOS_ACTUALES = {};
+    FOTOS_EXPEDIENTE = [];
+    document.getElementById('expFase2Select').value = '';
+    document.getElementById('clienteInput').value = '';
+    document.getElementById('coordsLinkInput').value = '';
+    document.getElementById('notasCalculosInput').value = '';
+    document.getElementById('editorVisualCard').classList.add('hidden');
+    document.getElementById('boxPreventana').classList.add('hidden');
+    document.getElementById('galeriaFotosContainer').innerHTML = '';
+    document.getElementById('statusFase1').innerText = 'Listo para cargar un nuevo expediente desde cero.';
+  }
+
+  function alCambiarFormatoDestino() {
+    if (FOTOS_EXPEDIENTE.length > 0) renderGaleriaFotos();
+  }
+
   async function cargarExpedientes() {
     const res = await apiCall({ action: 'list_expedientes' });
     if (!res.ok) return;
@@ -523,7 +756,7 @@
         <td><b>${r.id}</b></td><td>${r.formato}</td><td><span class="badge">${r.estado}</span></td>
         <td>${r.propietario || r.cliente}</td><td>${r.matricula}</td>
         <td>
-          <button class="sec" style="padding:4px 9px; font-size:0.78rem;" onclick="cargarExpedienteEnEditor('${r.id}')">Abrir / Editar</button>
+          <button class="sec" type="button" style="padding:4px 9px; font-size:0.78rem;" onclick="cargarExpedienteEnEditor('${r.id}')">Abrir / Editar</button>
           <a href="${r.folderUrl}" target="_blank" style="margin-left:8px; font-size:0.82rem; color:var(--blue); font-weight:600;">Carpeta Drive</a>
         </td>
       </tr>`;
@@ -532,7 +765,18 @@
     if (prevSelected) sel.value = prevSelected;
   }
 
-  function optimizeImage(file, maxDim = 1400) {
+  // Protección de Alta Resolución para Mapas, Capturas PNG y Planos
+  function esArchivoMapaOPlanoAltaRes(filename, mimetype) {
+    const n = String(filename || '').toLowerCase();
+    if (String(mimetype || '').toLowerCase() === 'image/png') return true;
+    return /\b(mapa|mapas|maps|earth|satelit|macro|micro|ubicaci|plano|croquis|poligono|folio|sure)\b/.test(n.replace(/[_-]+/g, ' '));
+  }
+
+  function optimizeImage(file, maxDimDefault = 1650) {
+    const altaRes = esArchivoMapaOPlanoAltaRes(file.name, file.type);
+    const maxDim = altaRes ? 2400 : maxDimDefault;
+    const keepPng = String(file.type || '').toLowerCase() === 'image/png' && altaRes && file.size < 4500000;
+
     return new Promise((resolve) => {
       const reader = new FileReader();
       reader.onload = ev => {
@@ -546,7 +790,12 @@
           const c = document.createElement('canvas');
           c.width = w; c.height = h;
           c.getContext('2d').drawImage(img, 0, 0, w, h);
-          resolve({ base64: c.toDataURL('image/jpeg', 0.82).split(',')[1], mimetype: 'image/jpeg' });
+          if (keepPng) {
+            resolve({ base64: c.toDataURL('image/png').split(',')[1], mimetype: 'image/png' });
+          } else {
+            const qual = altaRes ? 0.94 : 0.86;
+            resolve({ base64: c.toDataURL('image/jpeg', qual).split(',')[1], mimetype: 'image/jpeg' });
+          }
         };
         img.src = ev.target.result;
       };
@@ -564,9 +813,9 @@
 
   async function subirArchivosAExpediente(expId, fileList, statusEl, prefix = '') {
     for (let i = 0; i < fileList.length; i++) {
-      statusEl.innerText = `Subiendo archivo ${i+1} de ${fileList.length} a Drive...`;
+      statusEl.innerText = `Subiendo archivo ${i + 1} de ${fileList.length} a Drive (conservando nitidez)...`;
       const isImg = fileList[i].type.startsWith('image/');
-      const prep = isImg ? await optimizeImage(fileList[i], 1600) : await fileToBase64(fileList[i]);
+      const prep = isImg ? await optimizeImage(fileList[i], 1800) : await fileToBase64(fileList[i]);
       await apiCall({ action: 'upload_doc', expediente_id: expId, filename: prefix + fileList[i].name, mimetype: prep.mimetype, base64: prep.base64 });
     }
   }
@@ -579,7 +828,7 @@
     btn.disabled = true;
 
     if (!EXPEDIENTE_ACTUAL_ID) {
-      EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random()*900);
+      EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900);
     }
     await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st);
 
@@ -634,7 +883,7 @@
 
     try {
       if (!EXPEDIENTE_ACTUAL_ID) {
-        EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random()*900);
+        EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900);
       }
 
       if (files.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st, '');
@@ -644,12 +893,12 @@
       await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st);
 
       if (FOTOS_EXPEDIENTE.length > 0 || croquisUnif.length > 0) {
-        st.innerText = 'Analizando fotografías de inspección, pisos, paredes y conservación...';
+        st.innerText = 'Auditando fotografías de inspección, patologías y costos Ross-Heidecke...';
         document.getElementById('expFase2Select').value = EXPEDIENTE_ACTUAL_ID;
         await actualizarInspeccionInterno(EXPEDIENTE_ACTUAL_ID, st);
-        st.innerHTML = '<span style="color:#15803D;">¡Proceso completado! Expediente, fotos y acabados actualizados.</span>';
+        st.innerHTML = '<span style="color:#15803D;">Expediente, fotografías, costos y depreciación diferenciada procesados correctamente.</span>';
       } else {
-        st.innerHTML = '<span style="color:#15803D;">¡Estudio legal y croquis generados! Ya puedes agregar fotos o darle a Auditar.</span>';
+        st.innerHTML = '<span style="color:#15803D;">Estudio legal y croquis generados. Puedes agregar fotos o revisar la ficha técnica.</span>';
       }
 
       document.getElementById('filesFase1').value = '';
@@ -661,7 +910,7 @@
   }
 
   async function ejecutarProcesamientoUnificado(expId, st, datosManuales = null) {
-    st.innerText = 'Procesando documentación legal, registral y geolocalización...';
+    st.innerText = 'Procesando documentación legal, Folio Real SURE y coordenadas...';
     const res = await apiCall({
       action: 'procesar_fase1',
       expediente_id: expId,
@@ -671,15 +920,17 @@
       datos_manuales: datosManuales
     });
     if (res.ok) {
+      EXPEDIENTE_ACTUAL_ID = res.expediente_id || expId;
       DATOS_ACTUALES = res.data;
       if (FOTOS_EXPEDIENTE.length > 0) {
         DATOS_ACTUALES.fotos_clasificadas = FOTOS_EXPEDIENTE.map(f => ({
           filename: f.filename, anexo: f.anexo, etiqueta: f.etiqueta,
+          es_mapa_base: Boolean(f.es_mapa_base),
           requiere_poligono: f.requiere_poligono, incluir: f.incluir, driveUrl: f.driveUrl
         }));
-        await apiCall({ action: 'guardar_edicion', expediente_id: expId, data: DATOS_ACTUALES });
+        await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
       }
-      llenarEditorVisual(expId, DATOS_ACTUALES);
+      llenarEditorVisual(EXPEDIENTE_ACTUAL_ID, DATOS_ACTUALES);
       dibujarMachote(DATOS_ACTUALES);
       await cargarExpedientes();
     } else {
@@ -690,11 +941,13 @@
   async function actualizarInspeccionInterno(expId, st) {
     const fotosMeta = FOTOS_EXPEDIENTE.map(f => ({
       filename: f.filename, anexo: f.anexo, etiqueta: f.etiqueta,
+      es_mapa_base: Boolean(f.es_mapa_base),
       requiere_poligono: f.requiere_poligono, incluir: f.incluir, driveUrl: f.driveUrl
     }));
     const res = await apiCall({
       action: 'procesar_fase2',
       expediente_id: expId,
+      formato: document.getElementById('formatoSelect').value,
       datos_fase1: JSON.stringify(DATOS_ACTUALES || {}),
       notas_calculos: document.getElementById('notasCalculosInput').value,
       fotos_clasificadas: fotosMeta
@@ -725,16 +978,262 @@
   async function recuperarFotosDrive() {
     if (!EXPEDIENTE_ACTUAL_ID) return;
     const st = document.getElementById('statusFase2');
-    st.innerText = 'Cargando fotografías guardadas en Drive para ' + EXPEDIENTE_ACTUAL_ID + '...';
-    const res = await apiCall({ action: 'list_fotos_drive', expediente_id: EXPEDIENTE_ACTUAL_ID });
+    st.innerText = 'Cargando fotografías y mapas guardados en Drive para ' + EXPEDIENTE_ACTUAL_ID + '...';
+    const res = await apiCall({
+      action: 'list_fotos_drive',
+      expediente_id: EXPEDIENTE_ACTUAL_ID,
+      formato: document.getElementById('formatoSelect').value
+    });
     if (res.ok && res.fotos && res.fotos.length > 0) {
       FOTOS_EXPEDIENTE = res.fotos.map((f, i) => Object.assign({ index: i }, f));
       renderGaleriaFotos();
-      st.innerText = `Se recuperaron ${FOTOS_EXPEDIENTE.length} fotografías desde Drive.`;
+      st.innerText = `Se recuperaron ${FOTOS_EXPEDIENTE.length} imágenes desde Drive.`;
     } else {
       FOTOS_EXPEDIENTE = [];
       renderGaleriaFotos();
       st.innerText = 'No hay fotografías previas en Drive para este expediente.';
+    }
+  }
+
+  // ==========================================================================
+  // TABLA DINÁMICA DE MEJORAS, LINDEROS Y ESTACIONES TOPOGRÁFICAS
+  // ==========================================================================
+  function renderLinderosUI() {
+    const linderos = DATOS_ACTUALES.linderos || [];
+    if (!linderos.length) {
+      document.getElementById('tablaLinderosContainer').innerHTML = '<small style="color:#64748B;">Sin rumbos cardinales registrados. Haz clic en "+ Agregar Rumbo".</small>';
+      return;
+    }
+    let html = '<table><thead><tr><th style="width:120px;">Rumbo</th><th style="width:130px;">Medida (m)</th><th>Colindante</th><th style="width:50px;"></th></tr></thead><tbody>';
+    linderos.forEach((l, idx) => {
+      html += `<tr>
+        <td><input value="${(l.rumbo || '').replace(/"/g, '&quot;')}" onchange="DATOS_ACTUALES.linderos[${idx}].rumbo=this.value; dibujarMachote(DATOS_ACTUALES);" style="margin:0;"/></td>
+        <td><input type="number" step="0.01" value="${l.medida_m !== undefined ? l.medida_m : ''}" onchange="DATOS_ACTUALES.linderos[${idx}].medida_m=parseFloat(this.value)||0; dibujarMachote(DATOS_ACTUALES);" style="margin:0;"/></td>
+        <td><input value="${(l.colindante || '').replace(/"/g, '&quot;')}" onchange="DATOS_ACTUALES.linderos[${idx}].colindante=this.value; dibujarMachote(DATOS_ACTUALES);" style="margin:0;"/></td>
+        <td><button type="button" class="danger" onclick="eliminarLinderoCard(${idx})">×</button></td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById('tablaLinderosContainer').innerHTML = html;
+  }
+
+  function agregarLinderoCard() {
+    if (!Array.isArray(DATOS_ACTUALES.linderos)) DATOS_ACTUALES.linderos = [];
+    DATOS_ACTUALES.linderos.push({ rumbo: 'Norte', medida_m: 0, colindante: '' });
+    renderLinderosUI();
+  }
+
+  function eliminarLinderoCard(idx) {
+    DATOS_ACTUALES.linderos.splice(idx, 1);
+    renderLinderosUI();
+    dibujarMachote(DATOS_ACTUALES);
+  }
+
+  function renderEstacionesUI() {
+    const ests = DATOS_ACTUALES.estaciones_poligono || [];
+    if (!ests.length) {
+      document.getElementById('tablaEstacionesContainer').innerHTML = '<small style="color:#64748B;">Sin estaciones topográficas especiales (se usarán los rumbos cardinales salvo que agregues estaciones para formato Particular).</small>';
+      return;
+    }
+    let html = '<table><thead><tr><th style="width:210px;">Tramo / Estación</th><th style="width:120px;">Distancia (m)</th><th>Colindancia / Rumbo</th><th style="width:50px;"></th></tr></thead><tbody>';
+    ests.forEach((e, idx) => {
+      html += `<tr>
+        <td><input value="${(e.tramo || '').replace(/"/g, '&quot;')}" placeholder="Estación A a la estación 2" onchange="DATOS_ACTUALES.estaciones_poligono[${idx}].tramo=this.value" style="margin:0;"/></td>
+        <td><input type="number" step="0.01" value="${e.medida_m !== undefined ? e.medida_m : ''}" onchange="DATOS_ACTUALES.estaciones_poligono[${idx}].medida_m=parseFloat(this.value)||0" style="margin:0;"/></td>
+        <td><input value="${(e.colindante || '').replace(/"/g, '&quot;')}" placeholder="por una parte calle y por otra propiedad de..." onchange="DATOS_ACTUALES.estaciones_poligono[${idx}].colindante=this.value" style="margin:0;"/></td>
+        <td><button type="button" class="danger" onclick="eliminarEstacionPoligono(${idx})">×</button></td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById('tablaEstacionesContainer').innerHTML = html;
+  }
+
+  function agregarEstacionPoligono() {
+    if (!Array.isArray(DATOS_ACTUALES.estaciones_poligono)) DATOS_ACTUALES.estaciones_poligono = [];
+    const n = DATOS_ACTUALES.estaciones_poligono.length + 1;
+    DATOS_ACTUALES.estaciones_poligono.push({ tramo: `Estación ${n} a la estación ${n + 1}`, medida_m: 0, colindante: '' });
+    renderEstacionesUI();
+  }
+
+  function eliminarEstacionPoligono(idx) {
+    DATOS_ACTUALES.estaciones_poligono.splice(idx, 1);
+    renderEstacionesUI();
+  }
+
+  function renderTablaMejorasUI() {
+    if (!Array.isArray(DATOS_ACTUALES.mejoras_calculo)) DATOS_ACTUALES.mejoras_calculo = [];
+    const tbody = document.getElementById('tbodyMejorasEditable');
+    tbody.innerHTML = '';
+    const edadDef = parseInt(document.getElementById('ed_edad').value, 10) || 0;
+    const vutDef = parseInt(document.getElementById('ed_vut').value, 10) || 60;
+    const estDef = document.getElementById('ed_estado_general').value || 'Regular';
+
+    DATOS_ACTUALES.mejoras_calculo.forEach((m, idx) => {
+      const area = Number(m.area || 0);
+      const unidad = String(m.unidad || 'M2').toUpperCase();
+      const pu = Number(m.pu_lps || 0);
+      const vut = Number(m.vut || vutSugeridaPorNombre(m.descripcion, vutDef));
+      const edad = m.edad !== undefined && m.edad !== '' ? Number(m.edad) : edadDef;
+      const est = m.estado_conservacion || estDef;
+      const fEst = factorHeideckeUI(est);
+      const kEdad = (vut > 0 && edad > 0) ? (0.5 * ((edad / vut) + Math.pow(edad / vut, 2))) : 0;
+      const depTotal = fEst <= 0 ? 1 : Math.max(0, Math.min(0.95, 1 - ((1 - kEdad) * fEst)));
+      const puDep = fEst <= 0 ? 0 : Math.round(pu * (1 - depTotal) * 100) / 100;
+      const subVnr = Math.round(area * puDep * 100) / 100;
+
+      m.unidad = unidad;
+      m.vut = vut;
+      m.edad = edad;
+      m.estado_conservacion = est;
+      m.factor_estado = fEst;
+
+      const estadosOpts = ['Bueno', 'Regular', 'Reparaciones sencillas', 'Deficiente', 'Malo', 'Demolición']
+        .map(op => `<option value="${op}" ${est.toLowerCase().indexOf(op.toLowerCase().slice(0,4)) >= 0 ? 'selected' : ''}>${op}</option>`).join('');
+      const unidOpts = ['M2', 'ML', 'UND']
+        .map(u => `<option value="${u}" ${unidad === u ? 'selected' : ''}>${u}</option>`).join('');
+
+      tbody.innerHTML += `<tr>
+        <td><b>${idx + 1}</b></td>
+        <td><input value="${(m.descripcion || '').replace(/"/g, '&quot;')}" onchange="actualizarCampoMejora(${idx}, 'descripcion', this.value)" style="margin:0;"/></td>
+        <td><input type="number" step="0.01" value="${area}" onchange="actualizarCampoMejora(${idx}, 'area', this.value)" style="margin:0;"/></td>
+        <td><select onchange="actualizarCampoMejora(${idx}, 'unidad', this.value)" style="margin:0;">${unidOpts}</select></td>
+        <td><input type="number" step="0.01" value="${pu}" onchange="actualizarCampoMejora(${idx}, 'pu_lps', this.value)" style="margin:0;"/></td>
+        <td><input type="number" value="${vut}" onchange="actualizarCampoMejora(${idx}, 'vut', this.value)" style="margin:0;"/></td>
+        <td><input type="number" value="${edad}" onchange="actualizarCampoMejora(${idx}, 'edad', this.value)" style="margin:0;"/></td>
+        <td><select onchange="actualizarCampoMejora(${idx}, 'estado_conservacion', this.value)" style="margin:0;">${estadosOpts}</select></td>
+        <td style="font-weight:700; color:#B45309;">${(depTotal * 100).toFixed(2)}%</td>
+        <td>L. ${puDep.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+        <td style="font-weight:700;">L. ${subVnr.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+        <td><button type="button" class="danger" onclick="eliminarFilaMejora(${idx})">×</button></td>
+      </tr>`;
+    });
+    recalcularTotalesVivo();
+  }
+
+  function actualizarCampoMejora(idx, campo, valor) {
+    const m = DATOS_ACTUALES.mejoras_calculo[idx];
+    if (!m) return;
+    if (['area', 'pu_lps', 'vut', 'edad'].includes(campo)) {
+      m[campo] = parseFloat(valor) || 0;
+    } else {
+      m[campo] = valor;
+      if (campo === 'descripcion' && (!m.vut || m.vut === 60)) {
+        m.vut = vutSugeridaPorNombre(valor, parseInt(document.getElementById('ed_vut').value, 10) || 60);
+      }
+      if (campo === 'estado_conservacion') {
+        m.factor_estado = factorHeideckeUI(valor);
+        if (/demolici/i.test(valor)) m.pu_lps = 0;
+      }
+    }
+    renderTablaMejorasUI();
+  }
+
+  function agregarPresetMejora(desc, area, unidad, pu, vut) {
+    if (!Array.isArray(DATOS_ACTUALES.mejoras_calculo)) DATOS_ACTUALES.mejoras_calculo = [];
+    const edadDef = parseInt(document.getElementById('ed_edad').value, 10) || 0;
+    const estDef = document.getElementById('ed_estado_general').value || 'Regular';
+    DATOS_ACTUALES.mejoras_calculo.push({
+      descripcion: desc,
+      area: area,
+      unidad: unidad,
+      pu_lps: pu,
+      vut: vut,
+      edad: edadDef,
+      estado_conservacion: estDef,
+      factor_estado: factorHeideckeUI(estDef)
+    });
+    renderTablaMejorasUI();
+  }
+
+  function eliminarFilaMejora(idx) {
+    DATOS_ACTUALES.mejoras_calculo.splice(idx, 1);
+    renderTablaMejorasUI();
+  }
+
+  function sincronizarEstadoGeneralEnMejoras() {
+    const nuevoEst = document.getElementById('ed_estado_general').value;
+    if (Array.isArray(DATOS_ACTUALES.mejoras_calculo)) {
+      DATOS_ACTUALES.mejoras_calculo.forEach(m => {
+        if (!/demolici/i.test(m.estado_conservacion || '')) {
+          m.estado_conservacion = nuevoEst;
+          m.factor_estado = factorHeideckeUI(nuevoEst);
+        }
+      });
+    }
+    renderTablaMejorasUI();
+  }
+
+  function recalcularTablaMejorasUI() {
+    const nuevaEdad = parseInt(document.getElementById('ed_edad').value, 10) || 0;
+    const nuevaVut = parseInt(document.getElementById('ed_vut').value, 10) || 60;
+    if (Array.isArray(DATOS_ACTUALES.mejoras_calculo)) {
+      DATOS_ACTUALES.mejoras_calculo.forEach((m, idx) => {
+        m.edad = nuevaEdad;
+        if (idx === 0) m.vut = nuevaVut;
+      });
+    }
+    renderTablaMejorasUI();
+  }
+
+  function recalcularTotalesVivo() {
+    const areaV2 = parseFloat(document.getElementById('ed_area_v2').value) || 0;
+    const vuV2 = parseFloat(document.getElementById('ed_vu_v2').value) || 0;
+    const totTerreno = Math.round(areaV2 * vuV2 * 100) / 100;
+
+    let totVrn = 0, totVnr = 0, areaTechadaM2 = 0;
+    (DATOS_ACTUALES.mejoras_calculo || []).forEach(m => {
+      const a = Number(m.area || 0);
+      const pu = Number(m.pu_lps || 0);
+      const vut = Number(m.vut || 60);
+      const edad = Number(m.edad || 0);
+      const fEst = factorHeideckeUI(m.estado_conservacion || 'Regular');
+      const kEdad = (vut > 0 && edad > 0) ? (0.5 * ((edad / vut) + Math.pow(edad / vut, 2))) : 0;
+      const dep = fEst <= 0 ? 1 : Math.max(0, Math.min(0.95, 1 - ((1 - kEdad) * fEst)));
+      const puDep = fEst <= 0 ? 0 : Math.round(pu * (1 - dep) * 100) / 100;
+      totVrn += Math.round(a * pu * 100) / 100;
+      totVnr += Math.round(a * puDep * 100) / 100;
+      if (String(m.unidad || 'M2').toUpperCase() === 'M2') areaTechadaM2 += a;
+    });
+
+    const granTotal = totTerreno + totVnr;
+    const fmt = n => 'L. ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const box = document.getElementById('resumenTotalesVivo');
+    if (box) {
+      box.innerHTML = `
+        <span><b>Terreno:</b> ${fmt(totTerreno)}</span>
+        <span><b>VRN Mejoras (Nuevo):</b> ${fmt(totVrn)}</span>
+        <span><b>VNR Mejoras (Depreciado):</b> ${fmt(totVnr)}</span>
+        <span><b>Área Techada (M2):</b> ${areaTechadaM2.toFixed(2)} m²</span>
+        <span style="margin-left:auto; font-size:0.95rem; color:#15803D;"><b>VALOR TOTAL AVALÚO: ${fmt(granTotal)}</b></span>
+      `;
+    }
+  }
+
+  function togglePonderadorTerreno() {
+    document.getElementById('boxPonderadorTerreno').classList.toggle('hidden');
+    calcularPonderacionTerreno(false);
+  }
+
+  function calcularPonderacionTerreno(aplicar) {
+    const pctU = Math.min(100, Math.max(0, parseFloat(document.getElementById('pond_pct_util').value) || 0));
+    const pctB = Math.max(0, 100 - pctU);
+    const vuU = parseFloat(document.getElementById('pond_vu_util').value) || 0;
+    const vuB = parseFloat(document.getElementById('pond_vu_barr').value) || 0;
+    const pond = Math.round(((pctU / 100) * vuU + (pctB / 100) * vuB) * 100) / 100;
+    const coef = vuU > 0 ? (pond / vuU).toFixed(2) : '1.00';
+    document.getElementById('lblResultadoPonderador').innerText = `Unitario Ponderado: L. ${pond.toFixed(2)} / v² (Coeficiente Homologación: ${coef})`;
+    if (aplicar) {
+      document.getElementById('ed_vu_v2').value = pond;
+      DATOS_ACTUALES.coeficiente_terreno = parseFloat(coef);
+      DATOS_ACTUALES.valor_base_v2_sin_castigo = vuU;
+      DATOS_ACTUALES.motivo_coeficiente_terreno = `Topografía mixta (${pctU}% área útil y ${pctB}% quebrada/pendiente)`;
+      const notaPond = `Valor de terreno homologado por aprovechamiento topográfico (${pctU}% área útil a L. ${vuU.toFixed(2)}/v² y ${pctB}% área con pendiente/quebrada a L. ${vuB.toFixed(2)}/v² = L. ${pond.toFixed(2)}/v²).`;
+      const obsEl = document.getElementById('ed_obs');
+      if (obsEl && obsEl.value.indexOf('aprovechamiento topográfico') < 0) {
+        obsEl.value = (obsEl.value ? obsEl.value.trim() + ' ' : '') + notaPond;
+      }
+      marcarAmarillos();
+      recalcularTotalesVivo();
     }
   }
 
@@ -744,38 +1243,55 @@
     document.getElementById('ed_cliente').value = d.cliente || '';
     document.getElementById('ed_propietario').value = d.propietario || '';
     document.getElementById('ed_matricula').value = (d.matricula || '').replace(/\s*-\s*0+\s*$/, '').replace(/\b0+(\d+)/g, '$1');
-    const _asMatch = String(d.asiento || '').match(/Asiento\s*(\d+)/i);
-    document.getElementById('ed_asiento').value = _asMatch ? _asMatch[1] : (d.asiento || '');
+    const _asMatch = String(d.asiento_propiedad || d.asiento || '').match(/Asiento\s*(\d+)/i);
+    document.getElementById('ed_asiento').value = _asMatch ? _asMatch[1] : (d.asiento_propiedad || d.asiento || '');
     document.getElementById('ed_dominio').value = d.tipo_dominio || '';
     document.getElementById('ed_gravamenes').value = d.gravamenes || '';
-    document.getElementById('ed_notario').value = (d.instrumento ? 'Inst. ' + d.instrumento + ' - ' : '') + (d.notario || '');
+    document.getElementById('ed_notario').value = d.notario ? ((d.instrumento && String(d.notario).indexOf('Inst.') < 0 ? 'Inst. ' + d.instrumento + ' - ' : '') + d.notario) : '';
     document.getElementById('ed_catastro').value = d.clave_catastral || '';
-    document.getElementById('ed_municipio').value = [d.municipio, d.aldea].filter(Boolean).join(', ');
+    document.getElementById('ed_departamento').value = d.departamento || '';
+    document.getElementById('ed_municipio').value = d.municipio || '';
+    document.getElementById('ed_aldea').value = d.aldea || 'N/A';
+    document.getElementById('ed_naturaleza').value = /RURAL/i.test(String(d.definir_area || d.naturaleza_area || '')) ? 'RURAL' : 'URBANA';
+
     document.getElementById('ed_dir_esc').value = d.direccion_escritura || '';
     document.getElementById('ed_dir_vis').value = d.direccion_visita || '';
     document.getElementById('ed_coords').value = d.coordenadas || '';
+    document.getElementById('ed_utm_x').value = d.utm_x || '';
+    document.getElementById('ed_utm_y').value = d.utm_y || '';
+    if ((!d.utm_x || !d.utm_y) && d.coordenadas) recalcularUTMDesdeInput();
+
+    document.getElementById('ed_estado_calles').value = d.estado_calles || '';
+    document.getElementById('ed_clasif_zona').value = d.clasificacion_zona || 'R2';
+    document.getElementById('ed_topografia').value = d.topografia || 'Plana';
+    document.getElementById('ed_tipo_terreno').value = d.tipo_terreno || 'Medianero';
 
     const srv = d.servicios_cercanos || {};
     document.getElementById('ed_edu').value = srv.educativos || '';
     document.getElementById('ed_med').value = srv.medicos || '';
     document.getElementById('ed_com').value = srv.comerciales || '';
     document.getElementById('ed_rec').value = srv.recreacion || '';
+    document.getElementById('ed_ventajas').value = d.ventajas || '';
+    document.getElementById('ed_desventajas').value = d.desventajas || '';
 
+    document.getElementById('ed_area_esc_m2').value = d.area_m2 || '';
     document.getElementById('ed_area_m2').value = d.area_campo_m2 || d.area_m2 || '';
     document.getElementById('ed_area_v2').value = d.area_campo_v2 || d.area_v2 || '';
     document.getElementById('ed_vu_v2').value = d.valor_unitario_v2 || '';
 
-    const linderos = d.linderos || [];
-    let lindHtml = '<table><thead><tr><th>Rumbo</th><th>Medida (m)</th><th>Colindante</th></tr></thead><tbody>';
-    linderos.forEach((l, idx) => {
-      lindHtml += `<tr>
-        <td><input value="${l.rumbo || ''}" onchange="DATOS_ACTUALES.linderos[${idx}].rumbo=this.value" style="margin:0;"/></td>
-        <td><input type="number" step="0.01" value="${l.medida_m || ''}" onchange="DATOS_ACTUALES.linderos[${idx}].medida_m=parseFloat(this.value)||0" style="margin:0;"/></td>
-        <td><input value="${l.colindante || ''}" onchange="DATOS_ACTUALES.linderos[${idx}].colindante=this.value" style="margin:0;"/></td>
-      </tr>`;
+    renderLinderosUI();
+    renderEstacionesUI();
+
+    const estGen = String(d.estado_conservacion || 'Regular');
+    const selEst = document.getElementById('ed_estado_general');
+    Array.from(selEst.options).forEach(opt => {
+      if (estGen.toLowerCase().indexOf(opt.value.toLowerCase().slice(0, 4)) >= 0) selEst.value = opt.value;
     });
-    lindHtml += '</tbody></table>';
-    document.getElementById('tablaLinderosContainer').innerHTML = linderos.length ? lindHtml : '';
+    document.getElementById('ed_edad').value = d.edad_anos !== undefined ? d.edad_anos : '';
+    document.getElementById('ed_vut').value = d.vut || 60;
+    document.getElementById('ed_niveles').value = d.niveles_edificacion || 1;
+
+    renderTablaMejorasUI();
 
     const mat = d.materiales || {};
     document.getElementById('ed_piso').value = mat.piso || '';
@@ -783,12 +1299,16 @@
     document.getElementById('ed_paredes_int').value = mat.paredes_int || '';
     document.getElementById('ed_cielo').value = mat.cielo_falso || '';
     document.getElementById('ed_techo').value = mat.techo || '';
-    document.getElementById('ed_puertas').value = (mat.puertas ? String(mat.puertas).split(' / ')[0].trim() : '');
-    document.getElementById('ed_edad').value = d.edad_anos !== undefined ? d.edad_anos : '';
-    document.getElementById('ed_vut').value = d.vut || 60;
-    document.getElementById('ed_tipo_terreno').value = d.tipo_terreno || 'Medianero';
+    document.getElementById('ed_puertas').value = [mat.puertas, mat.ventanas].filter(Boolean).join(' / ');
+    document.getElementById('ed_inst_elec').value = mat.instalaciones_elec || '';
+    document.getElementById('ed_inst_hidro').value = mat.instalaciones_hidro || '';
+    document.getElementById('ed_pintura').value = mat.pintura || '';
+
     document.getElementById('ed_ambientes').value = d.ambientes || '';
-    document.getElementById('ed_obs').value = (d.observaciones_finales || d.observaciones_legales || '').slice(0, 420);
+    document.getElementById('ed_ambientes_ext').value = [d.ambientes_exterior, d.obras_complementarias && d.obras_complementarias !== 'N/A' ? ('Obras: ' + d.obras_complementarias) : ''].filter(Boolean).join(' | ');
+    document.getElementById('ed_aspecto_cualitativo').value = d.aspecto_cualitativo || '';
+    document.getElementById('ed_obs').value = (d.observaciones_finales || d.observaciones_legales || '').slice(0, 1150);
+
     const comp = d.componentes_conservacion || {};
     const fmtC = (obj, fallback) => obj && (obj.material || obj.estado) ? [obj.material, obj.estado].filter(Boolean).join(' / ') : (fallback || '');
     document.getElementById('ed_comp_pisos').value = fmtC(comp.pisos, mat.piso);
@@ -802,15 +1322,16 @@
     document.getElementById('ed_comp_lavatrastos').value = fmtC(comp.lavatrastos, '');
     document.getElementById('ed_comp_lavamanos').value = fmtC(comp.lavamanos, '');
     document.getElementById('ed_comp_muebles').value = fmtC(comp.muebles_fijos, '');
-    document.getElementById('ed_comp_exteriores').value = [fmtC(comp.balcones,''), fmtC(comp.portones,''), fmtC(comp.aceras,'')].filter(Boolean).join(' | ');
+    document.getElementById('ed_comp_exteriores').value = [fmtC(comp.balcones, ''), fmtC(comp.portones, ''), fmtC(comp.aceras, '')].filter(Boolean).join(' | ');
     marcarAmarillos();
     actualizarLabelsPortada();
   }
 
   function marcarAmarillos() {
-    const ids = ['ed_cliente','ed_propietario','ed_matricula','ed_asiento','ed_dominio','ed_gravamenes','ed_notario','ed_catastro','ed_municipio','ed_dir_esc','ed_dir_vis','ed_coords','ed_edu','ed_med','ed_com','ed_rec','ed_area_m2','ed_area_v2','ed_vu_v2','ed_piso','ed_paredes_ext','ed_paredes_int','ed_cielo','ed_techo','ed_puertas','ed_edad','ed_vut','ed_tipo_terreno','ed_ambientes','ed_obs'];
+    const ids = ['ed_cliente','ed_propietario','ed_matricula','ed_asiento','ed_dominio','ed_gravamenes','ed_notario','ed_catastro','ed_municipio','ed_dir_esc','ed_dir_vis','ed_coords','ed_estado_calles','ed_edu','ed_med','ed_com','ed_rec','ed_area_m2','ed_area_v2','ed_vu_v2','ed_piso','ed_paredes_ext','ed_paredes_int','ed_cielo','ed_techo','ed_puertas','ed_edad','ed_vut','ed_tipo_terreno','ed_ambientes','ed_obs'];
     ids.forEach(id => {
       const el = document.getElementById(id);
+      if (!el) return;
       if (!el.value || el.value === '0') el.classList.add('faltante');
       else el.classList.remove('faltante');
     });
@@ -820,23 +1341,30 @@
     const btn = document.getElementById('btnSugerirV2');
     const lbl = document.getElementById('lblSugerenciaV2');
     btn.disabled = true;
-    lbl.innerText = 'Consultando comparables e historial...';
+    lbl.innerText = 'Consultando comparables de la misma naturaleza...';
     const res = await apiCall({
       action: 'sugerir_valor_v2',
+      expediente_id: EXPEDIENTE_ACTUAL_ID,
+      formato: document.getElementById('formatoSelect').value,
       municipio: document.getElementById('ed_municipio').value,
+      aldea: document.getElementById('ed_aldea').value,
+      definir_area: document.getElementById('ed_naturaleza').value,
       ubicacion: document.getElementById('ed_dir_vis').value || document.getElementById('ed_dir_esc').value,
       dominio: document.getElementById('ed_dominio').value,
       coordenadas: document.getElementById('ed_coords').value,
-      clasificacion_zona: DATOS_ACTUALES.definir_area || '',
-      tipo_acceso: DATOS_ACTUALES.estado_calles || ''
+      clasificacion_zona: document.getElementById('ed_clasif_zona').value,
+      tipo_acceso: document.getElementById('ed_estado_calles').value,
+      topografia: document.getElementById('ed_topografia').value,
+      desventajas: document.getElementById('ed_desventajas').value
     });
     btn.disabled = false;
     if (res.ok && res.data) {
       if (res.data.valor_sugerido_v2 > 0) {
         document.getElementById('ed_vu_v2').value = res.data.valor_sugerido_v2;
         marcarAmarillos();
+        recalcularTotalesVivo();
       }
-      lbl.innerText = `Rango ref.: L.${res.data.rango_min || '?'} - L.${res.data.rango_max || '?'}/v². ${res.data.justificacion || ''}`;
+      lbl.innerText = (res.data.valor_sugerido_v2 > 0 ? `Rango: L.${res.data.rango_min}–L.${res.data.rango_max}/v². ` : '') + (res.data.justificacion || '');
     } else {
       lbl.innerText = 'No se pudo estimar rango.';
     }
@@ -847,37 +1375,87 @@
     DATOS_ACTUALES.propietario = document.getElementById('ed_propietario').value;
     DATOS_ACTUALES.matricula = document.getElementById('ed_matricula').value;
     DATOS_ACTUALES.asiento = document.getElementById('ed_asiento').value;
+    DATOS_ACTUALES.asiento_propiedad = document.getElementById('ed_asiento').value;
     DATOS_ACTUALES.tipo_dominio = document.getElementById('ed_dominio').value;
     DATOS_ACTUALES.gravamenes = document.getElementById('ed_gravamenes').value;
+    const notVal = document.getElementById('ed_notario').value.trim();
+    const mInst = notVal.match(/^Inst\.?\s*([0-9A-Za-z-]+)\s*-\s*(.+)$/i);
+    if (mInst) {
+      DATOS_ACTUALES.instrumento = mInst[1];
+      DATOS_ACTUALES.notario = mInst[2];
+    } else if (notVal) {
+      DATOS_ACTUALES.notario = notVal;
+    }
     DATOS_ACTUALES.clave_catastral = document.getElementById('ed_catastro').value;
+    DATOS_ACTUALES.departamento = document.getElementById('ed_departamento').value;
+    DATOS_ACTUALES.municipio = document.getElementById('ed_municipio').value;
+    DATOS_ACTUALES.aldea = document.getElementById('ed_aldea').value || 'N/A';
+    DATOS_ACTUALES.definir_area = document.getElementById('ed_naturaleza').value;
+    DATOS_ACTUALES.naturaleza_area = document.getElementById('ed_naturaleza').value;
+
     DATOS_ACTUALES.direccion_escritura = document.getElementById('ed_dir_esc').value;
     DATOS_ACTUALES.direccion_visita = document.getElementById('ed_dir_vis').value;
     DATOS_ACTUALES.coordenadas = document.getElementById('ed_coords').value;
+    DATOS_ACTUALES.utm_x = document.getElementById('ed_utm_x').value;
+    DATOS_ACTUALES.utm_y = document.getElementById('ed_utm_y').value;
+
+    DATOS_ACTUALES.estado_calles = document.getElementById('ed_estado_calles').value;
+    DATOS_ACTUALES.clasificacion_zona = document.getElementById('ed_clasif_zona').value;
+    DATOS_ACTUALES.topografia = document.getElementById('ed_topografia').value;
+    DATOS_ACTUALES.tipo_terreno = document.getElementById('ed_tipo_terreno').value;
+
     DATOS_ACTUALES.servicios_cercanos = {
       educativos: document.getElementById('ed_edu').value,
       medicos: document.getElementById('ed_med').value,
       comerciales: document.getElementById('ed_com').value,
       recreacion: document.getElementById('ed_rec').value
     };
-    DATOS_ACTUALES.area_m2 = parseFloat(document.getElementById('ed_area_m2').value) || 0;
+    DATOS_ACTUALES.ventajas = document.getElementById('ed_ventajas').value;
+    DATOS_ACTUALES.desventajas = document.getElementById('ed_desventajas').value;
+
+    const areaCampo = parseFloat(document.getElementById('ed_area_m2').value) || 0;
+    const areaEsc = parseFloat(document.getElementById('ed_area_esc_m2').value) || areaCampo;
+    DATOS_ACTUALES.area_m2 = areaEsc;
+    DATOS_ACTUALES.area_campo_m2 = areaCampo;
     DATOS_ACTUALES.area_v2 = parseFloat(document.getElementById('ed_area_v2').value) || 0;
+    DATOS_ACTUALES.area_campo_v2 = DATOS_ACTUALES.area_v2;
     DATOS_ACTUALES.valor_unitario_v2 = parseFloat(document.getElementById('ed_vu_v2').value) || 0;
+
+    DATOS_ACTUALES.estado_conservacion = document.getElementById('ed_estado_general').value;
     DATOS_ACTUALES.edad_anos = parseInt(document.getElementById('ed_edad').value, 10) || 0;
     DATOS_ACTUALES.vut = parseInt(document.getElementById('ed_vut').value, 10) || 60;
-    DATOS_ACTUALES.tipo_terreno = document.getElementById('ed_tipo_terreno').value;
+    DATOS_ACTUALES.niveles_edificacion = parseInt(document.getElementById('ed_niveles').value, 10) || 1;
     DATOS_ACTUALES.ambientes = document.getElementById('ed_ambientes').value;
-    DATOS_ACTUALES.observaciones_finales = document.getElementById('ed_obs').value.slice(0, 420);
+
+    const extParts = document.getElementById('ed_ambientes_ext').value.split('|').map(x => x.trim());
+    if (extParts[0] !== undefined) DATOS_ACTUALES.ambientes_exterior = extParts[0];
+    if (extParts[1]) DATOS_ACTUALES.obras_complementarias = extParts[1].replace(/^Obras:\s*/i, '');
+
+    DATOS_ACTUALES.aspecto_cualitativo = document.getElementById('ed_aspecto_cualitativo').value;
+    DATOS_ACTUALES.observaciones_finales = document.getElementById('ed_obs').value.slice(0, 1150);
+
+    const pvSplit = String(document.getElementById('ed_puertas').value || '').split('/').map(x => x.trim());
     DATOS_ACTUALES.materiales = Object.assign({}, DATOS_ACTUALES.materiales || {}, {
       piso: document.getElementById('ed_piso').value,
       paredes_ext: document.getElementById('ed_paredes_ext').value,
       paredes_int: document.getElementById('ed_paredes_int').value,
       cielo_falso: document.getElementById('ed_cielo').value,
       techo: document.getElementById('ed_techo').value,
-      puertas: String(document.getElementById('ed_puertas').value || '').split(' / ')[0].trim()
+      puertas: pvSplit[0] || '',
+      ventanas: pvSplit[1] || (DATOS_ACTUALES.materiales && DATOS_ACTUALES.materiales.ventanas) || '',
+      instalaciones_elec: document.getElementById('ed_inst_elec').value,
+      instalaciones_hidro: document.getElementById('ed_inst_hidro').value,
+      pintura: document.getElementById('ed_pintura').value
     });
+
     const parseC = (id) => {
       const parts = (document.getElementById(id).value || '').split('/').map(x => x.trim());
       return { material: parts[0] || '', estado: parts[1] || '', obs: '' };
+    };
+    const extTriplet = (document.getElementById('ed_comp_exteriores').value || '').split('|').map(x => x.trim());
+    const parseRawPair = (raw) => {
+      const p = String(raw || '').split('/').map(x => x.trim());
+      return { material: p[0] || '', estado: p[1] || '', obs: '' };
     };
     DATOS_ACTUALES.componentes_conservacion = Object.assign({}, DATOS_ACTUALES.componentes_conservacion || {}, {
       pisos: parseC('ed_comp_pisos'),
@@ -890,24 +1468,28 @@
       sanitarios: parseC('ed_comp_sanitarios'),
       lavatrastos: parseC('ed_comp_lavatrastos'),
       lavamanos: parseC('ed_comp_lavamanos'),
-      muebles_fijos: parseC('ed_comp_muebles')
+      muebles_fijos: parseC('ed_comp_muebles'),
+      balcones: extTriplet[0] ? parseRawPair(extTriplet[0]) : ((DATOS_ACTUALES.componentes_conservacion || {}).balcones || { material: '', estado: '', obs: '' }),
+      portones: extTriplet[1] ? parseRawPair(extTriplet[1]) : ((DATOS_ACTUALES.componentes_conservacion || {}).portones || { material: '', estado: '', obs: '' }),
+      aceras: extTriplet[2] ? parseRawPair(extTriplet[2]) : ((DATOS_ACTUALES.componentes_conservacion || {}).aceras || { material: '', estado: '', obs: '' })
     });
+
     const valParts = (document.getElementById('valuadorSelect').value || 'Carlos Alberto Murillo Zambrano|REGRV-VA-66-2025').split('|');
     DATOS_ACTUALES.valuador_nombre = valParts[0];
     DATOS_ACTUALES.valuador_carnet = valParts[1] || '';
     DATOS_ACTUALES.fotos_clasificadas = FOTOS_EXPEDIENTE.map(f => ({
       filename: f.filename, anexo: f.anexo, etiqueta: f.etiqueta,
-      requiere_poligono: f.requiere_poligono, incluir: f.incluir, driveUrl: f.driveUrl
+      es_mapa_base: Boolean(f.es_mapa_base),
+      requiere_poligono: f.requiere_poligono, incluir: f.incluir,
+      _desmarcado_manual: Boolean(f._desmarcado_manual),
+      driveUrl: f.driveUrl
     }));
-    // v69: Portada explícita (P1 / P2)
     DATOS_ACTUALES.portada_foto_1 = DATOS_ACTUALES.portada_foto_1 || '';
     DATOS_ACTUALES.portada_foto_2 = DATOS_ACTUALES.portada_foto_2 || '';
   }
 
   function cambiarValuadorActivo() {
-    if (EXPEDIENTE_ACTUAL_ID) {
-      sincronizarObjetoDatos();
-    }
+    if (EXPEDIENTE_ACTUAL_ID) sincronizarObjetoDatos();
   }
 
   async function auditarExpediente() {
@@ -918,22 +1500,18 @@
     sincronizarObjetoDatos();
     st.innerText = 'Auditando expediente contra escritura, SURE y croquis (Nivel 3)...';
     try {
-      const res = await apiCall({
-        action: 'auditar_con_claude',
-        expediente_id: EXPEDIENTE_ACTUAL_ID,
-        data: DATOS_ACTUALES
-      });
+      const res = await apiCall({ action: 'auditar_con_claude', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
       if (!res.claude_activo) {
-        st.innerHTML = `<span style="color:#B45309;">${res.aviso || 'Auditoría secundaria desactivada. Usando 100% Gemini.'}</span>`;
+        st.innerHTML = `<span style="color:#B45309;">${res.aviso || 'Auditoría secundaria desactivada. Usando Gemini.'}</span>`;
         return;
       }
       const hallazgos = (res.auditoria && res.auditoria.hallazgos) || [];
       const docsN = res.docs_auditados !== undefined ? ` (${res.docs_auditados} doc. legales/croquis revisados)` : '';
       if (hallazgos.length === 0) {
-        st.innerHTML = `<span style="color:#15803D;">¡Auditoría aprobada (VERDE)${docsN}! No se encontraron discrepancias.</span>`;
+        st.innerHTML = `<span style="color:#15803D;">Auditoría aprobada (VERDE)${docsN}. Sin discrepancias detectadas.</span>`;
       } else {
         const lista = hallazgos.map(h => `• [${h.severidad ? h.severidad.toUpperCase() : 'ALERTA'} - ${h.campo}] ${h.mensaje}${h.valor_sugerido ? ' → Sugerido: ' + h.valor_sugerido : ''}`).join('\n');
-        st.innerHTML = `<span style="color:#B45309;">Auditoría encontró ${hallazgos.length} alerta(s)${docsN}. Revisa el detalle.</span>`;
+        st.innerHTML = `<span style="color:#B45309;">Auditoría encontró ${hallazgos.length} alerta(s)${docsN}.</span>`;
         alert('RESULTADO DE AUDITORÍA (NIVEL 3):\n\n' + lista);
       }
     } catch (e) {
@@ -946,7 +1524,7 @@
   async function guardarCambiosVisuales(silencioso = false) {
     if (!EXPEDIENTE_ACTUAL_ID) return;
     const st = document.getElementById('exportStatusBox');
-    if (!silencioso && st) st.innerText = 'Guardando cambios y aplicando reglas de coherencia...';
+    if (!silencioso && st) st.innerText = 'Guardando cambios y sincronizando Ross-Heidecke...';
     sincronizarObjetoDatos();
     dibujarMachote(DATOS_ACTUALES);
     try {
@@ -957,7 +1535,7 @@
           llenarEditorVisual(EXPEDIENTE_ACTUAL_ID, DATOS_ACTUALES);
         }
         if (!silencioso && st) {
-          st.innerHTML = '<span style="color:#15803D;">¡Cambios guardados en Drive correctamente!</span>';
+          st.innerHTML = '<span style="color:#15803D;">Cambios guardados en Drive correctamente.</span>';
           setTimeout(() => { if (st.innerText.includes('Cambios guardados')) st.innerText = ''; }, 3000);
         }
         cargarExpedientes();
@@ -977,10 +1555,10 @@
     sincronizarObjetoDatos();
 
     let secElapsed = 0;
-    st.innerText = 'Guardando ediciones y empaquetando informe oficial... (0s)';
+    st.innerText = 'Guardando ediciones y ensamblando informe oficial... (0s)';
     const expTimer = setInterval(() => {
       secElapsed++;
-      st.innerText = `Empaquetando documento y fotografías en Drive... (${secElapsed}s)`;
+      st.innerText = `Inyectando datos XML, tabla Ross-Heidecke y fotografías en alta nitidez... (${secElapsed}s)`;
     }, 1000);
 
     await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
@@ -996,7 +1574,7 @@
     clearInterval(expTimer);
     btn.disabled = false;
     if (res.ok) {
-      st.innerHTML = `¡Informe generado! <a href="${res.downloadUrl}" target="_blank" style="color:#15803D; font-weight:700; text-decoration:underline;">Descargar ${res.filename}</a> | <a href="${res.viewUrl}" target="_blank">Abrir en Drive</a>`;
+      st.innerHTML = `Informe generado: <a href="${res.downloadUrl}" target="_blank" style="color:#15803D; font-weight:700; text-decoration:underline;">Descargar ${res.filename}</a> | <a href="${res.viewUrl}" target="_blank">Ver en Drive</a>`;
       window.open(res.downloadUrl, '_blank');
     } else {
       st.innerText = 'Error: ' + res.error;
@@ -1010,18 +1588,13 @@
     btn.disabled = true;
     sincronizarObjetoDatos();
 
-    st.innerText = 'Generando hoja de cálculos...';
+    st.innerText = 'Generando memoria de cálculo Ross-Heidecke...';
     await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
 
-    const res = await apiCall({
-      action: 'generar_calculos',
-      expediente_id: EXPEDIENTE_ACTUAL_ID,
-      data: DATOS_ACTUALES
-    });
-
+    const res = await apiCall({ action: 'generar_calculos', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
     btn.disabled = false;
     if (res.ok) {
-      st.innerHTML = `¡Cálculos generados! <a href="${res.downloadUrl}" target="_blank" style="color:#B45309; font-weight:700; text-decoration:underline;">Descargar ${res.filename}</a>`;
+      st.innerHTML = `Cálculos listos: <a href="${res.downloadUrl}" target="_blank" style="color:#B45309; font-weight:700; text-decoration:underline;">Descargar ${res.filename}</a>`;
       window.open(res.downloadUrl, '_blank');
     } else {
       st.innerText = 'Error: ' + res.error;
@@ -1032,15 +1605,15 @@
     const existentesNames = new Set(FOTOS_EXPEDIENTE.map(x => x.filename));
     const nuevas = [];
     let omitidas = 0;
+    const fmtActual = document.getElementById('formatoSelect').value;
+    const esBAC = fmtActual.toUpperCase().includes('BAC');
+    const modoEtq = document.getElementById('modoEtiquetaSelect').value;
 
     for (let i = 0; i < files.length; i++) {
-      if (existentesNames.has(files[i].name)) {
-        omitidas++;
-        continue;
-      }
-      st.innerText = `Optimizando imagen nueva ${nuevas.length + 1}...`;
+      if (existentesNames.has(files[i].name)) { omitidas++; continue; }
+      st.innerText = `Procesando imagen ${nuevas.length + 1} (protegiendo nitidez)...`;
       const isImg = files[i].type.startsWith('image/');
-      const prep = isImg ? await optimizeImage(files[i], 1300) : await fileToBase64(files[i]);
+      const prep = isImg ? await optimizeImage(files[i], 1650) : await fileToBase64(files[i]);
       const exifHint = `Fecha captura: ${new Date(files[i].lastModified).toLocaleString()}`;
       nuevas.push({
         index: FOTOS_EXPEDIENTE.length + nuevas.length,
@@ -1048,8 +1621,8 @@
         base64: prep.base64,
         mimetype: prep.mimetype,
         exifHint: exifHint,
-        anexo: 'Anexo 4: Áreas Interiores y Acabados',
-        etiqueta: 'Vista interior del inmueble',
+        anexo: esBAC ? '10.1 Fotografías' : 'Anexo 4: Áreas Interiores y Acabados',
+        etiqueta: 'Fotografía de inspección',
         requiere_poligono: false,
         incluir: isImg,
         driveUrl: ''
@@ -1057,7 +1630,7 @@
     }
 
     if (!nuevas.length) {
-      st.innerText = `Las ${omitidas} fotos seleccionadas ya estaban guardadas (0 duplicados).`;
+      st.innerText = `Las ${omitidas} imágenes seleccionadas ya estaban en el expediente.`;
       return;
     }
 
@@ -1067,13 +1640,16 @@
 
     for (let b = 0; b < soloImgs.length; b += batchSize) {
       const lote = soloImgs.slice(b, b + batchSize);
-      st.innerText = `Clasificando con IA lote ${Math.floor(b/batchSize)+1} de ${Math.ceil(soloImgs.length/batchSize)}...`;
+      st.innerText = `Clasificando lote ${Math.floor(b / batchSize) + 1} de ${Math.ceil(soloImgs.length / batchSize)}...`;
       const payloadLote = lote.map((item, idx) => ({
         index: idx, filename: item.filename, base64: item.base64,
         mimetype: item.mimetype, exifHint: item.exifHint
       }));
       const res = await apiCall({
         action: 'clasificar_lote_fotos',
+        formato: fmtActual,
+        modo_etiqueta: modoEtq,
+        usar_nombre_archivo: modoEtq === 'nombre_archivo',
         lote: payloadLote,
         contexto: contexto,
         linderos: DATOS_ACTUALES.linderos || []
@@ -1091,27 +1667,27 @@
     }
 
     for (let i = 0; i < nuevas.length; i++) {
-      st.innerText = `Guardando en Drive archivo ${i+1} de ${nuevas.length}...`;
+      st.innerText = `Guardando en Drive archivo ${i + 1} de ${nuevas.length}...`;
       const f = nuevas[i];
+      const esPlano = String(f.anexo || '').includes('10.2') || String(f.anexo || '').includes('Anexo 7');
+      const esMapa = !esPlano && (String(f.anexo || '').includes('10.3') || (esArchivoMapaOPlanoAltaRes(f.filename, f.mimetype) && !/\b(dji|dron|aerea)\b/i.test(f.filename)));
+      f.es_mapa_base = esMapa;
+      const prefijoDrive = esPlano ? 'CROQUIS_' : (esMapa ? '' : 'CAMPO_');
       const up = await apiCall({
         action: 'upload_doc', expediente_id: expId,
-        filename: 'CAMPO_' + f.filename, mimetype: f.mimetype, base64: f.base64
+        filename: prefijoDrive + f.filename, mimetype: f.mimetype, base64: f.base64
       });
       if (up.ok) f.driveUrl = up.directUrl;
       FOTOS_EXPEDIENTE.push(f);
     }
-
     renderGaleriaFotos();
   }
 
   function asignarPortada(num, idx) {
     const f = FOTOS_EXPEDIENTE[idx];
     if (!f) return;
-    if (num === 1) {
-      DATOS_ACTUALES.portada_foto_1 = f.etiqueta || f.filename;
-    } else {
-      DATOS_ACTUALES.portada_foto_2 = f.etiqueta || f.filename;
-    }
+    if (num === 1) DATOS_ACTUALES.portada_foto_1 = f.etiqueta || f.filename;
+    else DATOS_ACTUALES.portada_foto_2 = f.etiqueta || f.filename;
     actualizarLabelsPortada();
     renderGaleriaFotos();
   }
@@ -1126,8 +1702,34 @@
   function actualizarLabelsPortada() {
     const l1 = document.getElementById('lblPortada1');
     const l2 = document.getElementById('lblPortada2');
-    if (l1) l1.innerText = DATOS_ACTUALES.portada_foto_1 || 'Automática (Frontal)';
-    if (l2) l2.innerText = DATOS_ACTUALES.portada_foto_2 || 'Automática (Lateral / Aérea)';
+    if (l1) l1.innerText = DATOS_ACTUALES.portada_foto_1 || 'Automática (Frontal / Aérea)';
+    if (l2) l2.innerText = DATOS_ACTUALES.portada_foto_2 || 'Automática (Lateral / Calle)';
+  }
+
+  function obtenerOpcionesAnexoSegunFormato(anexoActual) {
+    const fmt = (document.getElementById('formatoSelect').value || '').toUpperCase();
+    const esBAC = fmt.includes('BAC');
+    const a = String(anexoActual || '');
+    if (esBAC) {
+      const opts = [
+        { val: '10.1 Fotografías', match: a.includes('10.1') || (!a.includes('10.2') && !a.includes('10.3') && !a.includes('Solo lectura')) },
+        { val: '10.2 Planos', match: a.includes('10.2') },
+        { val: '10.3 Imagen Digital', match: a.includes('10.3') },
+        { val: 'Croquis / Cotas de Construcción (Solo lectura IA)', match: a.includes('Solo lectura') }
+      ];
+      return opts.map(o => `<option value="${o.val}" ${o.match ? 'selected' : ''}>${o.val}</option>`).join('');
+    } else {
+      const opts = [
+        { val: 'Anexo 1: Ubicación y Entorno', match: a.includes('Anexo 1') || a.includes('10.3') },
+        { val: 'Anexo 2: Fachadas y Exteriores', match: a.includes('Anexo 2') },
+        { val: 'Anexo 3: Terreno y Calles de Acceso', match: a.includes('Anexo 3') },
+        { val: 'Anexo 4: Áreas Interiores y Acabados', match: a.includes('Anexo 4') || a.includes('10.1') },
+        { val: 'Anexo 6: Riesgos y Hallazgos', match: a.includes('Anexo 6') },
+        { val: 'Anexo 7: Plano de Forma, Medidas y Colindancias', match: a.includes('Anexo 7') || a.includes('10.2') },
+        { val: 'Croquis / Cotas de Construcción (Solo lectura IA)', match: a.includes('Solo lectura') }
+      ];
+      return opts.map(o => `<option value="${o.val}" ${o.match ? 'selected' : ''}>${o.val}</option>`).join('');
+    }
   }
 
   function renderGaleriaFotos() {
@@ -1135,48 +1737,40 @@
     const cont = document.getElementById('galeriaFotosContainer');
     cont.innerHTML = '';
     FOTOS_EXPEDIENTE.forEach((f, idx) => {
-      if (!f.mimetype.startsWith('image/')) return;
+      if (!f.mimetype || !f.mimetype.startsWith('image/')) return;
       const esP1 = DATOS_ACTUALES.portada_foto_1 && DATOS_ACTUALES.portada_foto_1 === (f.etiqueta || f.filename);
       const esP2 = DATOS_ACTUALES.portada_foto_2 && DATOS_ACTUALES.portada_foto_2 === (f.etiqueta || f.filename);
+      const imgSrc = f.base64 ? `data:${f.mimetype};base64,${f.base64}` : (f.thumbUrl || f.driveUrl || '');
       cont.innerHTML += `
         <div class="foto-card" style="${(esP1 || esP2) ? 'border:2px solid ' + (esP1 ? '#1D4ED8' : '#D97706') + ';' : ''}">
-          <img src="data:${f.mimetype};base64,${f.base64}" />
+          <img src="${imgSrc}" loading="lazy" />
           <div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
-            ${f.requiere_poligono ? '<span class="badge badge-warn">Sugerido: Linderos</span>' : '<span class="badge">Vista</span>'}
+            ${f.requiere_poligono ? '<span class="badge badge-warn">Sugerido: Linderos</span>' : '<span class="badge">Imagen</span>'}
             <div style="display:flex; gap:4px;">
-              <button type="button" class="${esP1 ? '' : 'sec'}" style="padding:3px 7px; font-size:0.74rem;" onclick="asignarPortada(1, ${idx})" title="Asignar como Foto Portada 1">P1</button>
-              <button type="button" class="${esP2 ? 'warn' : 'sec'}" style="padding:3px 7px; font-size:0.74rem;" onclick="asignarPortada(2, ${idx})" title="Asignar como Foto Portada 2">P2</button>
+              <button type="button" class="${esP1 ? '' : 'sec'}" style="padding:3px 7px; font-size:0.74rem;" onclick="asignarPortada(1, ${idx})" title="Foto Portada 1">P1</button>
+              <button type="button" class="${esP2 ? 'warn' : 'sec'}" style="padding:3px 7px; font-size:0.74rem;" onclick="asignarPortada(2, ${idx})" title="Foto Portada 2">P2</button>
               <button type="button" class="warn" style="padding:3px 8px; font-size:0.74rem;" onclick="abrirEditorPoligono(${idx})">Linderos</button>
             </div>
           </div>
           <label>Sección / Anexo</label>
-          <select onchange="FOTOS_EXPEDIENTE[${idx}].anexo=this.value; if(this.value.includes('Solo lectura IA')){ FOTOS_EXPEDIENTE[${idx}].incluir=false; renderGaleriaFotos(); }">
-            <option ${f.anexo.includes('Anexo 1')?'selected':''}>Anexo 1: Ubicación y Entorno</option>
-            <option ${f.anexo.includes('Anexo 2')?'selected':''}>Anexo 2: Fachadas y Exteriores</option>
-            <option ${f.anexo.includes('Anexo 3')?'selected':''}>Anexo 3: Terreno y Calles de Acceso</option>
-            <option ${f.anexo.includes('Anexo 4')?'selected':''}>Anexo 4: Áreas Interiores y Acabados</option>
-            <option ${f.anexo.includes('10.2')?'selected':''}>Anexo 10.2: Planos y Croquis de Ubicación</option>
-            <option ${f.anexo.includes('Anexo 6')?'selected':''}>Anexo 6: Riesgos y Hallazgos</option>
-            <option ${f.anexo.includes('Solo lectura IA') || f.anexo.includes('Croquis de Campo')?'selected':''}>Croquis / Cotas de Construcción (Solo lectura IA)</option>
+          <select onchange="FOTOS_EXPEDIENTE[${idx}].anexo=this.value; FOTOS_EXPEDIENTE[${idx}].es_mapa_base=this.value.includes('10.3'); if(this.value.includes('Solo lectura IA')){ FOTOS_EXPEDIENTE[${idx}].incluir=false; renderGaleriaFotos(); }">
+            ${obtenerOpcionesAnexoSegunFormato(f.anexo)}
           </select>
-          <label>Pie de Foto</label>
-          <input value="${f.etiqueta}" onchange="FOTOS_EXPEDIENTE[${idx}].etiqueta=this.value" />
+          <label>Pie de Foto (${f.filename.slice(0, 26)})</label>
+          <input value="${(f.etiqueta || '').replace(/"/g, '&quot;')}" onchange="FOTOS_EXPEDIENTE[${idx}].etiqueta=this.value" />
           <label style="display:flex; align-items:center; gap:6px; font-weight:normal; margin-top:4px;">
-            <input type="checkbox" ${f.incluir?'checked':''} onchange="FOTOS_EXPEDIENTE[${idx}].incluir=this.checked" style="width:auto; margin:0;" /> Incluir en reporte oficial
+            <input type="checkbox" ${f.incluir ? 'checked' : ''} onchange="FOTOS_EXPEDIENTE[${idx}].incluir=this.checked; FOTOS_EXPEDIENTE[${idx}]._desmarcado_manual=!this.checked;" style="width:auto; margin:0;" /> Incluir en reporte oficial
           </label>
         </div>
       `;
     });
   }
 
-  let DRAG_TIP_IDX = -1;
-  let SELECTED_LABEL_IDX = -1;
-
   function abrirEditorPoligono(idx) {
     POLY_EDIT_IDX = idx;
     POLY_POINTS = [];
+    POLY_STROKES = [];
     CROQUIS_LABELS = [];
-    CROQUIS_ARROWS = [];
     DRAG_POINT_IDX = -1;
     DRAG_LABEL_IDX = -1;
     DRAG_TIP_IDX = -1;
@@ -1184,26 +1778,23 @@
     CROQUIS_102_TITULO = '';
     document.getElementById('croquis102Tools').classList.add('hidden');
     document.getElementById('croquis102GalleryPicker').classList.add('hidden');
-    document.getElementById('polyModeWrapper').classList.remove('hidden');
-    document.getElementById('polyColorWrapper').classList.remove('hidden');
-    document.getElementById('polyWidthWrapper').classList.remove('hidden');
-    document.getElementById('btnUndoPoly').classList.remove('hidden');
     document.getElementById('statusModalPoly').innerText = '';
     document.getElementById('polyMode').value = 'closed';
-    document.getElementById('modalPolyTitle').innerText = 'Editor de Linderos y Líneas de Frente sobre Fotografía';
-    document.getElementById('modalPolyHelp').innerHTML = 'Haz clic sobre la fotografía para marcar las esquinas del terreno. Puedes <b>arrastrar cualquier punto amarillo</b> para ajustarlo.';
+    document.getElementById('modalPolyTitle').innerText = 'Editor de Linderos sobre Fotografía';
+    document.getElementById('modalPolyHelp').innerHTML = 'Haz clic sobre la fotografía para marcar las esquinas del terreno. Puedes arrastrar cualquier punto amarillo para ajustarlo.';
 
     const f = FOTOS_EXPEDIENTE[idx];
     document.getElementById('modalPoligono').classList.remove('hidden');
     const canvas = document.getElementById('polyCanvas');
     const ctx = canvas.getContext('2d');
     POLY_IMG_OBJ = new Image();
+    POLY_IMG_OBJ.crossOrigin = 'anonymous';
     POLY_IMG_OBJ.onload = () => {
       canvas.width = POLY_IMG_OBJ.width;
       canvas.height = POLY_IMG_OBJ.height;
       ctx.drawImage(POLY_IMG_OBJ, 0, 0);
     };
-    POLY_IMG_OBJ.src = `data:${f.mimetype};base64,${f.base64}`;
+    POLY_IMG_OBJ.src = f.base64 ? `data:${f.mimetype};base64,${f.base64}` : f.driveUrl;
     bindCanvasMouseEvents(canvas);
   }
 
@@ -1212,7 +1803,7 @@
     POLY_EDIT_IDX = -2;
     CROQUIS_102_TITULO = tipoLamina;
     POLY_POINTS = [];
-    CROQUIS_ARROWS = [];
+    POLY_STROKES = [];
     DRAG_POINT_IDX = -1;
     DRAG_LABEL_IDX = -1;
     DRAG_TIP_IDX = -1;
@@ -1222,36 +1813,30 @@
     document.getElementById('modalPoligono').classList.remove('hidden');
     document.getElementById('croquis102Tools').classList.remove('hidden');
     document.getElementById('croquis102GalleryPicker').classList.remove('hidden');
-    document.getElementById('polyModeWrapper').classList.remove('hidden');
-    document.getElementById('polyColorWrapper').classList.remove('hidden');
-    document.getElementById('polyWidthWrapper').classList.remove('hidden');
-    document.getElementById('btnUndoPoly').classList.remove('hidden');
-
     document.getElementById('polyMode').value = 'croquis102';
-    document.getElementById('modalPolyTitle').innerText = 'Generador de Croquis de ' + tipoLamina;
-    document.getElementById('modalPolyHelp').innerHTML = '<b>Arrastra cada cuadro</b> para acomodar la etiqueta y <b>arrastra el punto rojo</b> hasta el punto exacto donde señala la flecha. <b>Doble clic</b> en un cuadro para editar el texto.';
+    document.getElementById('modalPolyTitle').innerText = 'Editor de Mapa Satelital — ' + tipoLamina;
 
     const thumbsCont = document.getElementById('croquis102Thumbs');
     thumbsCont.innerHTML = '';
     const ordenadasThumb = FOTOS_EXPEDIENTE.slice().sort((a, b) => {
-      const aMap = (a.es_mapa_base || /mapa|earth|ubic|entorno/i.test(a.filename + ' ' + a.anexo)) ? 0 : 1;
-      const bMap = (b.es_mapa_base || /mapa|earth|ubic|entorno/i.test(b.filename + ' ' + b.anexo)) ? 0 : 1;
+      const aMap = (a.es_mapa_base || /mapa|maps|earth|ubic|10\.3/i.test(a.filename + ' ' + a.anexo)) ? 0 : 1;
+      const bMap = (b.es_mapa_base || /mapa|maps|earth|ubic|10\.3/i.test(b.filename + ' ' + b.anexo)) ? 0 : 1;
       return aMap - bMap;
     });
 
     let firstMapImg = null;
-    const soloMapasThumb = ordenadasThumb.filter(f => f.mimetype && f.mimetype.startsWith('image/') && (f.es_mapa_base || /mapa|maps|earth|ubic|satelit/i.test(f.filename + ' ' + f.anexo)));
+    const soloMapasThumb = ordenadasThumb.filter(f => f.mimetype && f.mimetype.startsWith('image/') && (f.es_mapa_base || /mapa|maps|earth|ubic|satelit|10\.3/i.test(f.filename + ' ' + a_safe(f.anexo))));
+    function a_safe(v) { return String(v || ''); }
     const listaThumbsFinal = soloMapasThumb.length > 0 ? soloMapasThumb : ordenadasThumb;
     listaThumbsFinal.forEach(f => {
       if (!f.mimetype || !f.mimetype.startsWith('image/')) return;
-      const isMapCandidate = Boolean(f.es_mapa_base || /mapa|maps|earth|ubic|entorno/i.test(f.filename + ' ' + f.anexo));
       if (!firstMapImg) firstMapImg = f;
       const wrap = document.createElement('div');
       wrap.style.cssText = 'text-align:center; flex-shrink:0; cursor:pointer;';
       const imgEl = document.createElement('img');
-      imgEl.src = `data:${f.mimetype};base64,${f.base64}`;
+      imgEl.src = f.base64 ? `data:${f.mimetype};base64,${f.base64}` : f.driveUrl;
       imgEl.title = f.filename;
-      imgEl.style.cssText = 'width:84px; height:54px; object-fit:cover; border-radius:6px; border:2px solid ' + (isMapCandidate ? '#1D4ED8' : '#CBD5E1') + '; display:block;';
+      imgEl.style.cssText = 'width:84px; height:54px; object-fit:cover; border-radius:6px; border:2px solid #1D4ED8; display:block;';
       const lbl = document.createElement('small');
       lbl.innerText = f.filename.slice(0, 14);
       lbl.style.cssText = 'font-size:0.68rem; color:#334155; display:block; margin-top:2px;';
@@ -1260,23 +1845,23 @@
       wrap.onclick = () => {
         guardarEstadoMapaActual();
         cargarEstadoMapa(f.filename);
-        cargarImagenDesdeDataUrl(`data:${f.mimetype};base64,${f.base64}`);
+        cargarImagenDesdeDataUrl(f.base64 ? `data:${f.mimetype};base64,${f.base64}` : f.driveUrl);
       };
       thumbsCont.appendChild(wrap);
     });
 
     const propName = (DATOS_ACTUALES.propietario || 'INMUEBLE VALUADO').toUpperCase();
     CROQUIS_LABELS = [
-      { text: propName, x: 480, y: 210, px: 480, py: 285, bg: '#FEF08A', isMain: true },
-      { text: 'CALLE DE ACCESO', x: 250, y: 340, px: 380, py: 310, bg: '#FFFFFF', isMain: false }
+      { text: propName, x: 640, y: 260, px: 640, py: 360, bg: '#FEF08A', isMain: true },
+      { text: 'CALLE DE ACCESO', x: 340, y: 440, px: 490, py: 400, bg: '#FFFFFF', isMain: false }
     ];
 
     const canvas = document.getElementById('polyCanvas');
-    canvas.width = 960;
-    canvas.height = 560;
+    canvas.width = 1400;
+    canvas.height = 820;
     POLY_IMG_OBJ = null;
 
-    if (firstMapImg) {
+    if (firstMapImg && firstMapImg.base64) {
       cargarImagenDesdeDataUrl(`data:${firstMapImg.mimetype};base64,${firstMapImg.base64}`);
     } else {
       redibujarPoligonoCanvas();
@@ -1286,10 +1871,12 @@
 
   function cargarImagenDesdeDataUrl(dataUrl) {
     const img = new Image();
+    img.crossOrigin = 'anonymous';
     img.onload = () => {
       const canvas = document.getElementById('polyCanvas');
-      canvas.width = 960;
-      canvas.height = Math.round((img.height * 960) / img.width);
+      const targetW = Math.max(1400, Math.min(2400, img.width));
+      canvas.width = targetW;
+      canvas.height = Math.round((img.height * targetW) / img.width);
       POLY_IMG_OBJ = img;
       redibujarPoligonoCanvas();
     };
@@ -1306,8 +1893,9 @@
 
   function agregarEtiquetaCroquis() {
     const txt = document.getElementById('txtEtiquetaCroquis').value.trim();
-    if (!txt) return alert('Escribe primero el texto de la etiqueta (ej. Carretera CA-13, Escuela, Calle de acceso).');
-    CROQUIS_LABELS.push({ text: txt.toUpperCase(), x: 260, y: 150, px: 340, py: 210, bg: '#FFFFFF', isMain: false });
+    if (!txt) return alert('Escribe el texto de la etiqueta (ej. Carretera CA-13, Entrada, Escuela).');
+    const canvas = document.getElementById('polyCanvas');
+    CROQUIS_LABELS.push({ text: txt.toUpperCase(), x: Math.round(canvas.width * 0.3), y: Math.round(canvas.height * 0.25), px: Math.round(canvas.width * 0.4), py: Math.round(canvas.height * 0.35), bg: '#FFFFFF', isMain: false });
     SELECTED_LABEL_IDX = CROQUIS_LABELS.length - 1;
     document.getElementById('txtEtiquetaCroquis').value = '';
     redibujarPoligonoCanvas();
@@ -1333,9 +1921,10 @@
     canvas.ondblclick = (e) => {
       if (POLY_EDIT_IDX !== -2) return;
       const pos = getCoords(e);
+      const hitW = Math.max(150, canvas.width * 0.14);
       for (let i = CROQUIS_LABELS.length - 1; i >= 0; i--) {
         const lb = CROQUIS_LABELS[i];
-        if (Math.abs(pos.x - lb.x) < 130 && Math.abs(pos.y - lb.y) < 24) {
+        if (Math.abs(pos.x - lb.x) < hitW && Math.abs(pos.y - lb.y) < 34) {
           const nuevo = prompt('Editar texto de la etiqueta:', lb.text);
           if (nuevo !== null && nuevo.trim() !== '') {
             lb.text = nuevo.trim();
@@ -1351,9 +1940,11 @@
       const mode = document.getElementById('polyMode').value;
 
       if (mode === 'croquis102') {
+        const tipR = Math.max(18, canvas.width / 70);
+        const hitW = Math.max(150, canvas.width * 0.14);
         for (let i = CROQUIS_LABELS.length - 1; i >= 0; i--) {
           const lb = CROQUIS_LABELS[i];
-          if (Math.hypot(pos.x - lb.px, pos.y - lb.py) <= 16) {
+          if (Math.hypot(pos.x - lb.px, pos.y - lb.py) <= tipR) {
             DRAG_TIP_IDX = i;
             SELECTED_LABEL_IDX = i;
             redibujarPoligonoCanvas();
@@ -1362,7 +1953,7 @@
         }
         for (let i = CROQUIS_LABELS.length - 1; i >= 0; i--) {
           const lb = CROQUIS_LABELS[i];
-          if (Math.abs(pos.x - lb.x) < 135 && Math.abs(pos.y - lb.y) < 24) {
+          if (Math.abs(pos.x - lb.x) < hitW && Math.abs(pos.y - lb.y) < 34) {
             DRAG_LABEL_IDX = i;
             SELECTED_LABEL_IDX = i;
             redibujarPoligonoCanvas();
@@ -1408,57 +1999,54 @@
       }
     };
 
-    canvas.onmouseup = () => {
-      DRAG_POINT_IDX = -1;
-      DRAG_LABEL_IDX = -1;
-      DRAG_TIP_IDX = -1;
-    };
+    canvas.onmouseup = () => { DRAG_POINT_IDX = -1; DRAG_LABEL_IDX = -1; DRAG_TIP_IDX = -1; };
   }
 
-  function drawNorthArrow(ctx, x, y) {
+  function drawNorthArrow(ctx, x, y, sc) {
     ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc, sc);
     ctx.fillStyle = '#FFFFFF';
-    ctx.strokeStyle = '#0B192C';
+    ctx.strokeStyle = '#0A1931';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(x, y, 24, 0, Math.PI * 2);
+    ctx.arc(0, 0, 24, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-
     ctx.fillStyle = '#DC2626';
     ctx.beginPath();
-    ctx.moveTo(x, y - 18);
-    ctx.lineTo(x - 7, y + 5);
-    ctx.lineTo(x, y);
-    ctx.lineTo(x + 7, y + 5);
+    ctx.moveTo(0, -18);
+    ctx.lineTo(-7, 5);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(7, 5);
     ctx.closePath();
     ctx.fill();
-
-    ctx.fillStyle = '#0B192C';
+    ctx.fillStyle = '#0A1931';
     ctx.font = 'bold 12px Arial';
     ctx.textAlign = 'center';
-    ctx.fillText('N', x, y + 18);
+    ctx.fillText('N', 0, 18);
     ctx.restore();
   }
 
-  function drawCalloutBubble(ctx, lb, lblScale, isSelected, cleanExport) {
+  function drawCalloutBubble(ctx, lb, lblScale, isSelected, cleanExport, canvasScale) {
     ctx.save();
-    const fontSize = Math.max(9, Math.round(13 * lblScale));
+    const sc = lblScale * canvasScale;
+    const fontSize = Math.max(11, Math.round(14 * sc));
     ctx.font = `bold ${fontSize}px Arial`;
-    const padX = Math.round(14 * lblScale);
-    const boxH = Math.round(25 * lblScale);
+    const padX = Math.round(16 * sc);
+    const boxH = Math.round(28 * sc);
     const w = ctx.measureText(lb.text).width + padX;
     const bx = lb.x - w / 2;
     const by = lb.y - boxH / 2;
 
     const ang = Math.atan2(lb.py - lb.y, lb.px - lb.x);
-    const baseHalf = Math.min(10 * lblScale, w * 0.22);
+    const baseHalf = Math.min(11 * sc, w * 0.22);
     const perpX = -Math.sin(ang) * baseHalf;
     const perpY = Math.cos(ang) * baseHalf;
 
-    ctx.fillStyle = lb.bg || 'rgba(255, 255, 255, 0.94)';
-    ctx.strokeStyle = lb.isMain ? '#B45309' : '#0B192C';
-    ctx.lineWidth = lb.isMain ? 2 : 1.4;
+    ctx.fillStyle = lb.bg || 'rgba(255, 255, 255, 0.95)';
+    ctx.strokeStyle = lb.isMain ? '#B45309' : '#0A1931';
+    ctx.lineWidth = (lb.isMain ? 2.2 : 1.5) * canvasScale;
 
     ctx.beginPath();
     ctx.moveTo(lb.x + perpX, lb.y + perpY);
@@ -1473,20 +2061,20 @@
 
     if (!cleanExport && isSelected) {
       ctx.strokeStyle = '#2563EB';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(bx - 2, by - 2, w + 4, boxH + 4);
+      ctx.lineWidth = 2 * canvasScale;
+      ctx.strokeRect(bx - 3, by - 3, w + 6, boxH + 6);
     }
 
-    ctx.fillStyle = '#0B192C';
+    ctx.fillStyle = '#0A1931';
     ctx.textAlign = 'center';
     ctx.fillText(lb.text, lb.x, lb.y + Math.round(fontSize * 0.35));
 
     if (!cleanExport) {
       ctx.fillStyle = '#DC2626';
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.6 * canvasScale;
       ctx.beginPath();
-      ctx.arc(lb.px, lb.py, 5.5, 0, Math.PI * 2);
+      ctx.arc(lb.px, lb.py, 6 * canvasScale, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
@@ -1503,9 +2091,6 @@
     } else {
       ctx.fillStyle = '#F8FAFC';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = '#CBD5E1';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
     }
 
     const color = document.getElementById('polyColor').value;
@@ -1541,7 +2126,7 @@
       if (!cleanExport) {
         ctx.setLineDash([]);
         ctx.fillStyle = color;
-        ctx.strokeStyle = '#0B192C';
+        ctx.strokeStyle = '#0A1931';
         ctx.lineWidth = 1.5 * scaleFactor;
         POLY_POINTS.forEach(p => {
           ctx.beginPath();
@@ -1553,9 +2138,9 @@
     }
 
     if (mode === 'croquis102' || POLY_EDIT_IDX === -2) {
-      drawNorthArrow(ctx, canvas.width - 45, 45);
+      drawNorthArrow(ctx, canvas.width - Math.round(52 * scaleFactor), Math.round(52 * scaleFactor), scaleFactor);
       CROQUIS_LABELS.forEach((lb, idx) => {
-        drawCalloutBubble(ctx, lb, lblScale, idx === SELECTED_LABEL_IDX, cleanExport);
+        drawCalloutBubble(ctx, lb, lblScale, idx === SELECTED_LABEL_IDX, cleanExport, scaleFactor);
       });
     }
   }
@@ -1591,8 +2176,8 @@
     } else {
       const propName = (DATOS_ACTUALES.propietario || 'INMUEBLE VALUADO').toUpperCase();
       CROQUIS_LABELS = [
-        { text: propName, x: 480, y: 210, px: 480, py: 285, bg: '#FEF08A', isMain: true },
-        { text: 'CALLE DE ACCESO', x: 250, y: 340, px: 380, py: 310, bg: '#FFFFFF', isMain: false }
+        { text: propName, x: 640, y: 260, px: 640, py: 360, bg: '#FEF08A', isMain: true },
+        { text: 'CALLE DE ACCESO', x: 340, y: 440, px: 490, py: 400, bg: '#FFFFFF', isMain: false }
       ];
       POLY_STROKES = [];
       POLY_POINTS = [];
@@ -1600,17 +2185,14 @@
   }
 
   function deshacerUltimoPunto() {
-    if (POLY_POINTS.length > 0) {
-      POLY_POINTS.pop();
-    } else if (POLY_STROKES.length > 0) {
-      const lastS = POLY_STROKES.pop();
-      POLY_POINTS = lastS.points || [];
-    }
+    if (POLY_POINTS.length > 0) POLY_POINTS.pop();
+    else if (POLY_STROKES.length > 0) POLY_POINTS = (POLY_STROKES.pop().points || []);
     redibujarPoligonoCanvas();
   }
 
   function limpiarPuntosPoligono() {
     POLY_POINTS = [];
+    POLY_STROKES = [];
     if (POLY_EDIT_IDX === -2) CROQUIS_LABELS = [];
     redibujarPoligonoCanvas();
   }
@@ -1621,7 +2203,7 @@
     const btn = document.getElementById('btnFullscreenPoly');
     if (!box || !canvas) return;
     if (box.style.maxWidth === '99vw') {
-      box.style.maxWidth = '960px';
+      box.style.maxWidth = '980px';
       box.style.width = '100%';
       box.style.maxHeight = '94vh';
       canvas.style.width = '';
@@ -1650,10 +2232,10 @@
     st.innerText = 'Analizando lugares visibles en el mapa con IA...';
     try {
       const tmpC = document.createElement('canvas');
-      tmpC.width = canvas.width;
-      tmpC.height = canvas.height;
+      tmpC.width = Math.min(1400, canvas.width);
+      tmpC.height = Math.round((canvas.height * tmpC.width) / canvas.width);
       tmpC.getContext('2d').drawImage(POLY_IMG_OBJ, 0, 0, tmpC.width, tmpC.height);
-      const b64 = tmpC.toDataURL('image/jpeg', 0.85).split(',')[1];
+      const b64 = tmpC.toDataURL('image/jpeg', 0.90).split(',')[1];
       const res = await apiCall({ action: 'sugerir_etiquetas_mapa', mimetype: 'image/jpeg', base64: b64 });
       if (res.ok && res.data && res.data.etiquetas && res.data.etiquetas.length > 0) {
         res.data.etiquetas.forEach(et => {
@@ -1661,10 +2243,10 @@
           const py = Math.round(Math.max(0.05, Math.min(0.95, et.ry || 0.5)) * canvas.height);
           CROQUIS_LABELS.push({
             text: String(et.texto || '').toUpperCase().slice(0, 28),
-            x: px, y: Math.max(30, py - 45), px: px, py: py, bg: '#FFFFFF', isMain: false
+            x: px, y: Math.max(36, py - 55), px: px, py: py, bg: '#FFFFFF', isMain: false
           });
         });
-        st.innerHTML = '<span style="color:#15803D;">Se agregaron ' + res.data.etiquetas.length + ' etiquetas sugeridas. Arrástralas o borra las que no necesites.</span>';
+        st.innerHTML = '<span style="color:#15803D;">Se agregaron ' + res.data.etiquetas.length + ' etiquetas sugeridas.</span>';
         redibujarPoligonoCanvas();
       } else {
         st.innerText = 'No se detectaron etiquetas adicionales visibles en este mapa.';
@@ -1685,61 +2267,60 @@
     btn.disabled = true;
     redibujarPoligonoCanvas(true);
     const canvas = document.getElementById('polyCanvas');
-    const newB64 = canvas.toDataURL('image/jpeg', 0.88).split(',')[1];
+    const newB64 = canvas.toDataURL('image/jpeg', 0.95).split(',')[1];
     redibujarPoligonoCanvas(false);
+    const esBAC = (document.getElementById('formatoSelect').value || '').toUpperCase().includes('BAC');
 
     if (POLY_EDIT_IDX === -2) {
-      const fname = 'Croquis_' + CROQUIS_102_TITULO.replace(/\s+/g, '_') + '_' + Date.now() + '.jpg';
+      const fname = 'Mapa_' + CROQUIS_102_TITULO.replace(/\s+/g, '_') + '_' + Date.now() + '.jpg';
       try {
         const up = await apiCall({
           action: 'upload_doc', expediente_id: EXPEDIENTE_ACTUAL_ID,
-          filename: 'CAMPO_' + fname, mimetype: 'image/jpeg', base64: newB64
+          filename: fname, mimetype: 'image/jpeg', base64: newB64
         });
         if (!up || !up.ok) {
           btn.disabled = false;
-          document.getElementById('statusModalPoly').innerHTML = '<span style="color:#B91C1C;">Error subiendo croquis a Drive: ' + (up && up.error ? up.error : 'Sin respuesta') + '</span>';
+          document.getElementById('statusModalPoly').innerHTML = '<span style="color:#B91C1C;">Error subiendo mapa a Drive.</span>';
           return;
         }
         FOTOS_EXPEDIENTE.push({
           index: FOTOS_EXPEDIENTE.length, filename: fname, base64: newB64, mimetype: 'image/jpeg',
-          anexo: 'Anexo 10.2: Planos y Croquis de Ubicación',
-          etiqueta: 'Croquis de ' + CROQUIS_102_TITULO + ' del inmueble',
+          es_mapa_base: true,
+          anexo: esBAC ? '10.3 Imagen Digital' : 'Anexo 1: Ubicación y Entorno',
+          etiqueta: CROQUIS_102_TITULO + ' satelital del inmueble',
           requiere_poligono: false, incluir: true, driveUrl: up.directUrl
         });
       } catch (eUp) {
         btn.disabled = false;
-        document.getElementById('statusModalPoly').innerHTML = '<span style="color:#B91C1C;">Error de conexión al guardar croquis.</span>';
+        document.getElementById('statusModalPoly').innerHTML = '<span style="color:#B91C1C;">Error de conexión al guardar mapa.</span>';
         return;
       }
     } else if (POLY_EDIT_IDX >= 0) {
       const f = FOTOS_EXPEDIENTE[POLY_EDIT_IDX];
       f.base64 = newB64;
       f.mimetype = 'image/jpeg';
+      const pref = f.es_mapa_base ? '' : 'CAMPO_';
       const up = await apiCall({
         action: 'upload_doc', expediente_id: EXPEDIENTE_ACTUAL_ID,
-        filename: 'CAMPO_' + f.filename, mimetype: 'image/jpeg', base64: newB64
+        filename: pref + f.filename, mimetype: 'image/jpeg', base64: newB64
       });
       if (up.ok) f.driveUrl = up.directUrl;
     }
 
     btn.disabled = false;
     const polySt = document.getElementById('statusModalPoly');
-    polySt.innerHTML = '<span style="color:#15803D;">¡Polígono guardado en Drive! Puedes cerrar o seguir con la siguiente foto.</span>';
-    setTimeout(() => { if (polySt.innerText.includes('Polígono guardado')) polySt.innerText = ''; }, 3000);
+    polySt.innerHTML = '<span style="color:#15803D;">Vista guardada en alta resolución en Drive.</span>';
+    setTimeout(() => { if (polySt.innerText.includes('Vista guardada')) polySt.innerText = ''; }, 3000);
     renderGaleriaFotos();
     guardarCambiosVisuales(true);
   }
 
-  function abrirModalBaseDatos() {
-    document.getElementById('modalBaseDatos').classList.remove('hidden');
-  }
-  function cerrarModalBaseDatos() {
-    document.getElementById('modalBaseDatos').classList.add('hidden');
-  }
+  function abrirModalBaseDatos() { document.getElementById('modalBaseDatos').classList.remove('hidden'); }
+  function cerrarModalBaseDatos() { document.getElementById('modalBaseDatos').classList.add('hidden'); }
 
   async function entrenarConEjemploFinal() {
     const files = document.getElementById('fileEntrenarIA').files;
-    if (!files || !files.length) return alert('Selecciona uno o varios archivos (.pdf, .xlsx o .docx) para subir.');
+    if (!files || !files.length) return alert('Selecciona uno o varios archivos (.pdf, .xlsx o .docx).');
     const btn = document.getElementById('btnEntrenarIA');
     const st = document.getElementById('statusEntrenarIA');
     btn.disabled = true;
@@ -1759,26 +2340,24 @@
           action: 'entrenar_ejemplo_final', filename: f.name,
           formato: 'Base Histórica', mimetype: prep.mimetype, base64: prep.base64
         });
-        if (res.ok) {
-          if (res.duplicado) repetidos++;
-          else guardados++;
-        } else { errores++; }
+        if (res.ok) { if (res.duplicado) repetidos++; else guardados++; }
+        else errores++;
       } catch (e) { errores++; }
     }
 
     btn.disabled = false;
     document.getElementById('fileEntrenarIA').value = '';
-    st.innerText = `Carga masiva completada: ${guardados} nuevos guardados en Base de Datos, ${repetidos} repetidos omitidos${errores ? ', ' + errores + ' con error' : ''}.`;
+    st.innerText = `Carga completada: ${guardados} nuevos en Base de Datos, ${repetidos} repetidos omitidos${errores ? ', ' + errores + ' con error' : ''}.`;
   }
 
   function dibujarMachote(data) {
     const svg = document.getElementById('machoteSvg');
-    const linderos = data.linderos || [];
+    const linderos = (data && data.linderos) || [];
     const getL = (r) => linderos.find(x => String(x.rumbo).toLowerCase().includes(r)) || { medida_m: 10, colindante: 'Sin dato' };
     const n = getL('norte'), s = getL('sur'), e = getL('este'), o = getL('oeste');
 
     const orientMode = (document.getElementById('croquisOrientacionSelect') || {}).value || 'escritura';
-    const rotDeg = orientMode === 'mapa' ? (Number(data.angulo_rotacion_mapa) || -45) : 0;
+    const rotDeg = orientMode === 'mapa' ? (Number(data.angulo_rotacion_mapa) || 0) : 0;
 
     const wTop = parseFloat(n.medida_m) || 10;
     const wBot = parseFloat(s.medida_m) || wTop;
@@ -1797,25 +2376,27 @@
     const y1 = cy - pxH / 2, y2 = cy + pxH / 2;
     const x1Top = cx - pxTop / 2, x2Top = cx + pxTop / 2;
     const x1Bot = cx - pxBot / 2, x2Bot = cx + pxBot / 2;
+    const aM2 = (data && (data.area_campo_m2 || data.area_m2)) || 0;
+    const aV2 = (data && (data.area_campo_v2 || data.area_v2)) || 0;
 
     svg.innerHTML = `
       <rect x="0" y="0" width="460" height="310" fill="#FFFFFF" />
       <g transform="rotate(${rotDeg} ${cx} ${cy})">
         <polygon points="${x1Top},${y1} ${x2Top},${y1} ${x2Bot},${y2} ${x1Bot},${y2}" fill="#F0FDF4" stroke="#DC2626" stroke-width="2.5" />
-        <text x="${cx}" y="${y1 - 18}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0B192C">${String(n.colindante).slice(0,36)}</text>
+        <text x="${cx}" y="${y1 - 18}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0A1931">${String(n.colindante).slice(0, 36)}</text>
         <text x="${cx}" y="${y1 - 5}" text-anchor="middle" font-size="11" font-weight="bold" fill="#B45309">${n.medida_m} m</text>
         <text x="${cx}" y="${y2 + 14}" text-anchor="middle" font-size="11" font-weight="bold" fill="#B45309">${s.medida_m} m</text>
-        <text x="${cx}" y="${y2 + 27}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0B192C">${String(s.colindante).slice(0,36)}</text>
+        <text x="${cx}" y="${y2 + 27}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0A1931">${String(s.colindante).slice(0, 36)}</text>
         <text x="${Math.min(x1Top, x1Bot) - 10}" y="${cy - 4}" text-anchor="end" font-size="11" font-weight="bold" fill="#B45309">${o.medida_m} m</text>
-        <text x="${Math.min(x1Top, x1Bot) - 10}" y="${cy + 10}" text-anchor="end" font-size="9.5" fill="#0B192C">${String(o.colindante).slice(0,22)}</text>
+        <text x="${Math.min(x1Top, x1Bot) - 10}" y="${cy + 10}" text-anchor="end" font-size="9.5" fill="#0A1931">${String(o.colindante).slice(0, 22)}</text>
         <text x="${Math.max(x2Top, x2Bot) + 10}" y="${cy - 4}" text-anchor="start" font-size="11" font-weight="bold" fill="#B45309">${e.medida_m} m</text>
-        <text x="${Math.max(x2Top, x2Bot) + 10}" y="${cy + 10}" text-anchor="start" font-size="9.5" fill="#0B192C">${String(e.colindante).slice(0,22)}</text>
+        <text x="${Math.max(x2Top, x2Bot) + 10}" y="${cy + 10}" text-anchor="start" font-size="9.5" fill="#0A1931">${String(e.colindante).slice(0, 22)}</text>
       </g>
-      <circle cx="425" cy="35" r="18" fill="#FFF" stroke="#0B192C" stroke-width="1.5" />
+      <circle cx="425" cy="35" r="18" fill="#FFF" stroke="#0A1931" stroke-width="1.5" />
       <polygon points="425,19 419,37 425,33 431,37" fill="#DC2626" />
-      <text x="425" y="50" text-anchor="middle" font-weight="bold" font-size="11" fill="#0B192C">N</text>
-      <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="11" font-weight="bold" fill="#1D4ED8">Área: ${data.area_m2 || 0} m²</text>
-      <text x="${cx}" y="${cy + 11}" text-anchor="middle" font-size="10" font-weight="bold" fill="#1E293B">(${data.area_v2 || 0} v²)</text>
+      <text x="425" y="50" text-anchor="middle" font-weight="bold" font-size="11" fill="#0A1931">N</text>
+      <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="11" font-weight="bold" fill="#1D4ED8">Área: ${aM2} m²</text>
+      <text x="${cx}" y="${cy + 11}" text-anchor="middle" font-size="10" font-weight="bold" fill="#1E293B">(${aV2} v²)</text>
     `;
   }
 
@@ -1828,7 +2409,7 @@
       svgStr = svgStr.replace('fill="#F0FDF4"', 'fill="none"');
     }
     const canvas = document.createElement('canvas');
-    canvas.width = 1380; canvas.height = 930;
+    canvas.width = 1840; canvas.height = 1240;
     const ctx = canvas.getContext('2d');
     if (!transparente) {
       ctx.fillStyle = '#FFFFFF';
@@ -1870,7 +2451,7 @@
     const x1Bot = cx - pxBot / 2, x2Bot = cx + pxBot / 2;
 
     const gridSvg = `
-      <svg width="760" height="880" viewBox="0 0 760 880" xmlns="http://www.w3.org/2000/svg" style="border:1.5px solid #0B192C; background:#FFF;">
+      <svg width="760" height="880" viewBox="0 0 760 880" xmlns="http://www.w3.org/2000/svg" style="border:1.5px solid #0A1931; background:#FFF;">
         <defs>
           <pattern id="smallGrid" width="15" height="15" patternUnits="userSpaceOnUse">
             <path d="M 15 0 L 0 0 0 15" fill="none" stroke="#E2E8F0" stroke-width="0.8"/>
@@ -1881,18 +2462,18 @@
           </pattern>
         </defs>
         <rect width="760" height="880" fill="url(#grid)" />
-        <circle cx="705" cy="52" r="22" fill="#FFF" stroke="#0B192C" stroke-width="1.8" />
+        <circle cx="705" cy="52" r="22" fill="#FFF" stroke="#0A1931" stroke-width="1.8" />
         <polygon points="705,33 698,55 705,50 712,55" fill="#DC2626" />
-        <text x="705" y="70" text-anchor="middle" font-weight="bold" font-size="12" fill="#0B192C">N</text>
+        <text x="705" y="70" text-anchor="middle" font-weight="bold" font-size="12" fill="#0A1931">N</text>
         <polygon points="${x1Top},${y1} ${x2Top},${y1} ${x2Bot},${y2} ${x1Bot},${y2}" fill="rgba(255,255,255,0.55)" stroke="#DC2626" stroke-width="3" />
-        <text x="${cx}" y="${y1 - 24}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0B192C">NORTE: ${String(n.colindante).slice(0,48)}</text>
+        <text x="${cx}" y="${y1 - 24}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0A1931">NORTE: ${String(n.colindante).slice(0, 48)}</text>
         <text x="${cx}" y="${y1 - 8}" text-anchor="middle" font-size="13" font-weight="bold" fill="#B45309">${n.medida_m} m</text>
         <text x="${cx}" y="${y2 + 18}" text-anchor="middle" font-size="13" font-weight="bold" fill="#B45309">${s.medida_m} m</text>
-        <text x="${cx}" y="${y2 + 34}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0B192C">SUR: ${String(s.colindante).slice(0,48)}</text>
+        <text x="${cx}" y="${y2 + 34}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0A1931">SUR: ${String(s.colindante).slice(0, 48)}</text>
         <text x="${Math.min(x1Top, x1Bot) - 12}" y="${cy - 6}" text-anchor="end" font-size="13" font-weight="bold" fill="#B45309">${o.medida_m} m</text>
-        <text x="${Math.min(x1Top, x1Bot) - 12}" y="${cy + 10}" text-anchor="end" font-size="11" fill="#0B192C">OESTE: ${String(o.colindante).slice(0,26)}</text>
+        <text x="${Math.min(x1Top, x1Bot) - 12}" y="${cy + 10}" text-anchor="end" font-size="11" fill="#0A1931">OESTE: ${String(o.colindante).slice(0, 26)}</text>
         <text x="${Math.max(x2Top, x2Bot) + 12}" y="${cy - 6}" text-anchor="start" font-size="13" font-weight="bold" fill="#B45309">${e.medida_m} m</text>
-        <text x="${Math.max(x2Top, x2Bot) + 12}" y="${cy + 10}" text-anchor="start" font-size="11" fill="#0B192C">ESTE: ${String(e.colindante).slice(0,26)}</text>
+        <text x="${Math.max(x2Top, x2Bot) + 12}" y="${cy + 10}" text-anchor="start" font-size="11" fill="#0A1931">ESTE: ${String(e.colindante).slice(0, 26)}</text>
         <text x="20" y="862" font-size="11" fill="#475569">Matrícula: ${data.matricula || '---'} | Área Legal: ${data.area_m2 || 0} m² (${data.area_v2 || 0} v²)</text>
       </svg>
     `;
@@ -1901,7 +2482,7 @@
     win.document.write(`<html><head><title>Hoja de Levantamiento de Campo - ${EXPEDIENTE_ACTUAL_ID || ''}</title>
       <style>@media print { @page { size: letter portrait; margin: 0.35in; } body { margin: 0; } }</style>
     </head><body style="font-family:Arial,sans-serif;text-align:center;">
-      <div style="display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:0 auto 6px;font-size:12px;color:#0B192C;">
+      <div style="display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:0 auto 6px;font-size:12px;color:#0A1931;">
         <b>CROQUIS DE LEVANTAMIENTO EN CAMPO (${EXPEDIENTE_ACTUAL_ID || 'EXPEDIENTE'})</b>
         <span>Propietario: ${data.propietario || '---'}</span>
       </div>
