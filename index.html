@@ -8,7 +8,7 @@
     :root {
       --navy: #0A1931;
       --navy-deep: #071020;
-      --input-bg: #111D33;
+      --input-bg: #F1F5F9;
       --gold: #C59B27;
       --gold-hover: #D9AD36;
       --blue: #2563EB;
@@ -66,31 +66,31 @@
     input, select, textarea {
       width: 100%;
       padding: 8px 11px;
-      border: 1px solid #1E3252;
+      border: 1px solid #CBD5E1;
       border-radius: 7px;
       font-size: 0.87rem;
       margin-bottom: 10px;
       background: var(--input-bg);
-      color: #F8FAFC;
-      transition: border-color 0.18s, box-shadow 0.18s;
+      color: #1E293B;
+      transition: border-color 0.18s, box-shadow 0.18s, background-color 0.18s;
     }
-    input::placeholder, textarea::placeholder { color: #94A3B8; }
+    input::placeholder, textarea::placeholder { color: #64748B; }
     input[type="file"] {
       padding: 7px 9px;
-      color: #E2E8F0;
+      color: #334155;
       font-size: 0.82rem;
     }
     input[type="file"]::file-selector-button {
-      background: #1E3354;
-      color: #F8FAFC;
-      border: 1px solid #3B557E;
+      background: #E2E8F0;
+      color: #0A1931;
+      border: 1px solid #CBD5E1;
       border-radius: 5px;
       padding: 4px 10px;
       margin-right: 10px;
       font-weight: 600;
       cursor: pointer;
     }
-    input[type="file"]::file-selector-button:hover { background: #2B456E; }
+    input[type="file"]::file-selector-button:hover { background: #CBD5E1; }
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: #3B82F6;
@@ -159,9 +159,9 @@
     .entity-btn.active-bac { background: #DC2626; border-color: #991B1B; color: #FFFFFF; box-shadow: 0 3px 10px rgba(220, 38, 38, 0.28); }
     .entity-btn.active-caceenp { background: #15803D; border-color: #166534; color: #FFFFFF; box-shadow: 0 3px 10px rgba(21, 128, 61, 0.28); }
     .entity-btn.active-particular { background: #1D4ED8; border-color: #1E40AF; color: #FFFFFF; box-shadow: 0 3px 10px rgba(29, 78, 216, 0.28); }
-    .select-bac { border: 2px solid #DC2626 !important; background: #1E1117 !important; color: #FECACA !important; font-weight: 700; }
-    .select-caceenp { border: 2px solid #15803D !important; background: #0D2016 !important; color: #BBF7D0 !important; font-weight: 700; }
-    .select-particular { border: 2px solid #2563EB !important; background: #101D38 !important; color: #DBEAFE !important; font-weight: 700; }
+    .select-bac { border: 2px solid #DC2626 !important; background: #FEF2F2 !important; color: #991B1B !important; font-weight: 700; }
+    .select-caceenp { border: 2px solid #15803D !important; background: #F0FDF4 !important; color: #166534 !important; font-weight: 700; }
+    .select-particular { border: 2px solid #2563EB !important; background: #EFF6FF !important; color: #1E40AF !important; font-weight: 700; }
     @media(max-width: 600px) { .entity-picker { grid-template-columns: 1fr; } }
     .totales-bar { display: flex; gap: 16px; flex-wrap: wrap; background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 8px; padding: 11px 14px; margin-top: 10px; font-size: 0.86rem; color: var(--navy); }
     #valuadorSelect {
@@ -250,11 +250,11 @@
           <label>Enlace de Google Maps o Coordenadas Geográficas</label>
           <input type="text" id="coordsLinkInput" placeholder="Ej. 15°50'57.8&quot;N 87°56'48.8&quot;W o enlace de Google Maps" />
 
-          <label>1. Documentación Base (Escritura, SURE, Mapas Satelitales Alta Resolución)</label>
+          <label>1. Documentación Base (Escritura, Folio Real SURE)</label>
           <input type="file" id="filesFase1" multiple accept=".pdf,image/*" onchange="validarPesoArchivosPDF(this)" />
           <div id="pdfWarnBox" class="pdf-warn-box hidden"></div>
 
-          <label>2. Fotografías de Inspección / Dron</label>
+          <label>2. Fotografías de Inspección / Dron / Mapas</label>
           <input type="file" id="filesFotosUnificado" multiple accept="image/*" />
           <label>Modo de Etiquetado de Fotos</label>
           <select id="modoEtiquetaSelect">
@@ -1195,11 +1195,14 @@
         EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900);
       }
 
+      const yaTieneFase1 = Boolean(DATOS_ACTUALES && (DATOS_ACTUALES.matricula || DATOS_ACTUALES.propietario));
       if (files.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st, '');
       if (croquisUnif.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, croquisUnif, st, 'CROQUIS_');
       if (fotosUnif.length) await procesarLoteArchivosFotos(EXPEDIENTE_ACTUAL_ID, fotosUnif, st);
 
-      await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st);
+      if (files.length > 0 || !yaTieneFase1) {
+        await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st);
+      }
 
       if (FOTOS_EXPEDIENTE.length > 0 || croquisUnif.length > 0) {
         st.innerText = 'Auditando fotografías de inspección, patologías y costos Ross-Heidecke...';
