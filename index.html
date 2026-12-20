@@ -391,7 +391,9 @@
         <div><label>Centros Comerciales / Bancos / Comercios</label><input id="ed_com" oninput="marcarAmarillos()" /></div>
         <div><label>Áreas Recreativas / Parques / Playas</label><input id="ed_rec" oninput="marcarAmarillos()" /></div>
         <div><label>Ventajas del Sector</label><input id="ed_ventajas" /></div>
-        <div><label>Desventajas / Riesgos Físicos</label><input id="ed_desventajas" /></div>
+        <div><label>Desventajas del Entorno</label><input id="ed_desventajas" /></div>
+        <div><label>Riesgos Físicos / Geotécnicos del Terreno (Particular)</label><textarea id="ed_riesgos_fisicos" rows="2" placeholder="Topografía, relleno, drenaje pluvial, manto freático o colindancias naturales (sin texto legal CNBS)..."></textarea></div>
+        <div><label>Potencial de Desarrollo (Particular)</label><textarea id="ed_potencial_desarrollo" rows="2" placeholder="Vocación del terreno libre, factibilidad de ampliación o uso residencial..."></textarea></div>
       </div>
 
       <div class="sec-title">
@@ -441,24 +443,14 @@
       </div>
       <div id="tablaEstacionesContainer" style="margin-bottom:12px;"></div>
 
-      <div class="sec-title">
+      <div class="sec-title" style="align-items:center;">
         <span>D. Características Constructivas y Cuadro Dinámico de Mejoras (Ross-Heidecke Diferenciado)</span>
-        <div style="display:flex; gap:5px; flex-wrap:wrap;">
-          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Vivienda principal', 100, 'M2', 16000, 60)">+ Viv. Estándar (16k)</button>
-          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Apartamento / Viv. Media-Alta', 60, 'M2', 17500, 60)">+ Media-Alta (17.5k)</button>
-          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Vivienda económica', 70, 'M2', 13000, 60)">+ Económica (13k)</button>
-          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Vivienda rural básica', 80, 'M2', 10000, 50)">+ Rural (10k / VUT 50)</button>
-          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Cabaña madera tratada', 45, 'M2', 11500, 35)">+ Cabaña Madera (11.5k)</button>
-          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Porche frontal', 25, 'M2', 8000, 40)">+ Porche (8k)</button>
-          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Terraza techada 2do nivel', 20, 'M2', 8000, 40)">+ Terraza (8k)</button>
-          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Galera / Garaje techado', 22, 'M2', 2500, 40)">+ Galera/Garaje (2.5k)</button>
-          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Área de lavandería techada', 12, 'M2', 4000, 40)">+ Lavandería (4k)</button>
-          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Bodega', 12, 'M2', 6500, 60)">+ Bodega (6.5k)</button>
-          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Muro perimetral h=2.00 m', 45, 'ML', 3500, 40)">+ Muro h=2m (3.5k/ML)</button>
-          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Aceras exteriores de concreto', 30, 'M2', 750, 40)">+ Aceras (750/M2)</button>
-          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Fosa séptica / Cisterna', 1, 'UND', 45000, 40)">+ Fosa/Cisterna (45k)</button>
-          <button type="button" class="sec" style="padding:4px 8px; font-size:0.73rem;" onclick="agregarPresetMejora('Pila de concreto', 1, 'UND', 10000, 20)">+ Pila (10k / VUT 20)</button>
-          <button type="button" class="ok" style="padding:4px 10px; font-size:0.73rem;" onclick="agregarPresetMejora('', 0, 'M2', 0, 40)">+ Fila Vacía</button>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <select id="selCatalogoMejoras" onchange="insertarDesdeCatalogoDesplegable(this)" style="width:auto; min-width:320px; margin:0; padding:6px 10px; font-size:0.81rem; font-weight:600; background:#F8FAFC; border:1.5px solid #94A3B8; color:var(--navy); border-radius:7px; cursor:pointer;">
+            <option value="">+ Agregar obra o edificación del catálogo...</option>
+          </select>
+          <button type="button" class="gold" style="padding:6px 11px; font-size:0.78rem;" onclick="agregarMuroAutoPerimetro()" title="Suma automáticamente las medidas de los linderos o estaciones en metros lineales">+ Muro (Auto Perímetro)</button>
+          <button type="button" class="ok" style="padding:6px 11px; font-size:0.78rem;" onclick="agregarPresetMejora('', 0, 'M2', 0, 40)">+ Fila Vacía</button>
         </div>
       </div>
 
@@ -668,7 +660,11 @@
         <input type="range" id="labelScaleRange" min="45" max="135" value="85" oninput="document.getElementById('lblEscalaEtiq').innerText=this.value; redibujarPoligonoCanvas();" style="width:95px; margin:0;" />
       </div>
       <div id="croquis102Tools" class="hidden" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-        <input type="file" id="bgCroquis102File" accept="image/*" onchange="cargarFondoCroquis102(this)" style="width:185px; margin:0; padding:4px; font-size:0.78rem;" />
+        <select id="selTipoLaminaModal" onchange="CROQUIS_102_TITULO=this.value; document.getElementById('modalPolyTitle').innerText='Editor de Mapa Satelital — ' + this.value;" style="width:auto; margin:0; padding:6px 8px; font-weight:700; border:2px solid #1D4ED8; background:#EFF6FF; color:#1E40AF;">
+          <option value="Macro Ubicación">Lámina 1: Macro Ubicación (Vista Amplia / Carretera)</option>
+          <option value="Micro Ubicación">Lámina 2: Micro Ubicación (Zoom Cercano / Calles)</option>
+        </select>
+        <input type="file" id="bgCroquis102File" accept="image/*" onchange="cargarFondoCroquis102(this)" style="width:175px; margin:0; padding:4px; font-size:0.78rem;" />
         <input type="text" id="txtEtiquetaCroquis" placeholder="Ej. Calle de acceso / CA-13..." style="width:170px; margin:0; padding:6px;" />
         <button class="sec" type="button" onclick="agregarEtiquetaCroquis()" style="padding:6px 10px;">+ Etiqueta</button>
         <button class="gold" type="button" onclick="sugerirEtiquetasMapaIA()" id="btnSugerirEtiqIA" style="padding:6px 10px;">Sugerir IA</button>
@@ -879,6 +875,8 @@
     document.getElementById('clienteInput').value = '';
     document.getElementById('coordsLinkInput').value = '';
     document.getElementById('notasCalculosInput').value = '';
+    if (document.getElementById('ed_riesgos_fisicos')) document.getElementById('ed_riesgos_fisicos').value = '';
+    if (document.getElementById('ed_potencial_desarrollo')) document.getElementById('ed_potencial_desarrollo').value = '';
     document.getElementById('editorVisualCard').classList.add('hidden');
     document.getElementById('boxPreventana').classList.add('hidden');
     document.getElementById('galeriaFotosContainer').innerHTML = '';
@@ -1376,6 +1374,7 @@
   }
 
   function renderTablaMejorasUI() {
+    actualizarCatalogoDesplegableUI();
     if (!Array.isArray(DATOS_ACTUALES.mejoras_calculo)) DATOS_ACTUALES.mejoras_calculo = [];
     const tbody = document.getElementById('tbodyMejorasEditable');
     tbody.innerHTML = '';
@@ -1461,9 +1460,85 @@
     renderTablaMejorasUI();
   }
 
+  function agregarMuroAutoPerimetro() {
+    let perimetroML = 0;
+    if (Array.isArray(DATOS_ACTUALES.estaciones_poligono) && DATOS_ACTUALES.estaciones_poligono.length > 0) {
+      DATOS_ACTUALES.estaciones_poligono.forEach(e => { perimetroML += (parseFloat(e.medida_m) || 0); });
+    } else if (Array.isArray(DATOS_ACTUALES.linderos) && DATOS_ACTUALES.linderos.length > 0) {
+      DATOS_ACTUALES.linderos.forEach(l => { perimetroML += (parseFloat(l.medida_m) || 0); });
+    }
+    perimetroML = Math.round(perimetroML * 100) / 100;
+    if (perimetroML <= 0) perimetroML = 45;
+    agregarPresetMejora('Muro perimetral de bloque', perimetroML, 'ML', 3000, 40);
+  }
+
   function eliminarFilaMejora(idx) {
     DATOS_ACTUALES.mejoras_calculo.splice(idx, 1);
     renderTablaMejorasUI();
+  }
+
+  const CATALOGO_MEJORAS_PRESETS = [
+    { grupo: '1. Edificaciones Principales (Vivienda / Apartamentos)', items: [
+      { id: 'viv_std', label: 'Vivienda urbana estándar', desc: 'Vivienda principal', area: 100, unidad: 'M2', pu: 16000, vut: 60 },
+      { id: 'viv_alta', label: 'Apartamento / Vivienda media-alta', desc: 'Apartamento / Vivienda media-alta', area: 60, unidad: 'M2', pu: 17500, vut: 60 },
+      { id: 'viv_econ', label: 'Vivienda económica urbana', desc: 'Vivienda económica', area: 70, unidad: 'M2', pu: 13000, vut: 60 },
+      { id: 'viv_rural', label: 'Vivienda rural básica', desc: 'Vivienda rural básica', area: 80, unidad: 'M2', pu: 10000, vut: 50 },
+      { id: 'cab_mad', label: 'Cabaña de madera tratada', desc: 'Cabaña madera tratada', area: 45, unidad: 'M2', pu: 11500, vut: 35 }
+    ]},
+    { grupo: '2. Áreas Exteriores Techadas (Porche, Garaje, Lavandería, Bodega)', items: [
+      { id: 'porche', label: 'Porche frontal techado', desc: 'Porche frontal', area: 25, unidad: 'M2', pu: 8000, vut: 40 },
+      { id: 'terraza', label: 'Terraza techada (2do nivel)', desc: 'Terraza techada 2do nivel', area: 20, unidad: 'M2', pu: 8000, vut: 40 },
+      { id: 'galera', label: 'Galera / Garaje techado ligero', desc: 'Galera / Garaje techado', area: 22, unidad: 'M2', pu: 2500, vut: 40 },
+      { id: 'garaje_formal', label: 'Garaje techado formal (columnas/cielo)', desc: 'Garaje techado formal', area: 24, unidad: 'M2', pu: 7000, vut: 40 },
+      { id: 'lav_abierta', label: 'Área de lavandería techada abierta', desc: 'Área de lavandería techada', area: 12, unidad: 'M2', pu: 4000, vut: 40 },
+      { id: 'lav_cerrada', label: 'Área de lavandería cerrada de bloque', desc: 'Área de lavandería cerrada', area: 12, unidad: 'M2', pu: 13500, vut: 40 },
+      { id: 'bodega', label: 'Bodega exterior', desc: 'Bodega', area: 12, unidad: 'M2', pu: 6500, vut: 40 }
+    ]},
+    { grupo: '3. Muros, Cercos y Obras Complementarias', items: [
+      { id: 'muro_auto', label: 'Muro perimetral de bloque (Auto Perímetro ML)', autoPerimetro: true, desc: 'Muro perimetral de bloque', area: 45, unidad: 'ML', pu: 3000, vut: 40 },
+      { id: 'muro_2m', label: 'Muro perimetral h=2.00 m (45 ML base)', desc: 'Muro perimetral h=2.00 m', area: 45, unidad: 'ML', pu: 3500, vut: 40 },
+      { id: 'aceras', label: 'Aceras / Huellas exteriores de concreto', desc: 'Aceras exteriores de concreto', area: 30, unidad: 'M2', pu: 750, vut: 40 },
+      { id: 'fosa', label: 'Fosa séptica / Cisterna', desc: 'Fosa séptica / Cisterna', area: 1, unidad: 'UND', pu: 45000, vut: 40 },
+      { id: 'pila', label: 'Pila de concreto', desc: 'Pila de concreto', area: 1, unidad: 'UND', pu: 10000, vut: 20 }
+    ]}
+  ];
+
+  function actualizarCatalogoDesplegableUI() {
+    const sel = document.getElementById('selCatalogoMejoras');
+    if (!sel) return;
+    const estActual = (document.getElementById('ed_estado_general') || {}).value || 'Bueno';
+    const edadActual = parseInt((document.getElementById('ed_edad') || {}).value, 10) || 0;
+    const fEst = factorHeideckeUI(estActual);
+
+    let htmlOpts = `<option value="">+ Agregar obra del catálogo (Estado: ${estActual}${edadActual > 0 ? ', ' + edadActual + ' años' : ''})...</option>`;
+    CATALOGO_MEJORAS_PRESETS.forEach(g => {
+      htmlOpts += `<optgroup label="${g.grupo}">`;
+      g.items.forEach(it => {
+        const kEdad = (it.vut > 0 && edadActual > 0) ? (0.5 * ((edadActual / it.vut) + Math.pow(edadActual / it.vut, 2))) : 0;
+        const dep = fEst <= 0 ? 1 : Math.max(0, Math.min(0.95, 1 - ((1 - kEdad) * fEst)));
+        const puNeto = fEst <= 0 ? 0 : Math.round(it.pu * (1 - dep));
+        const fmtN = n => 'L.' + Number(n).toLocaleString('en-US');
+        htmlOpts += `<option value="${it.id}">${it.label} — Nuevo: ${fmtN(it.pu)}/${it.unidad} → Neto hoy: ${fmtN(puNeto)}/${it.unidad} (VUT ${it.vut})</option>`;
+      });
+      htmlOpts += `</optgroup>`;
+    });
+    sel.innerHTML = htmlOpts;
+  }
+
+  function insertarDesdeCatalogoDesplegable(selEl) {
+    const id = selEl.value;
+    if (!id) return;
+    let hit = null;
+    CATALOGO_MEJORAS_PRESETS.forEach(g => {
+      g.items.forEach(it => { if (it.id === id) hit = it; });
+    });
+    selEl.value = '';
+    if (!hit) return;
+    if (hit.autoPerimetro) {
+      agregarMuroAutoPerimetro();
+    } else {
+      agregarPresetMejora(hit.desc, hit.area, hit.unidad, hit.pu, hit.vut);
+    }
   }
 
   function sincronizarEstadoGeneralEnMejoras() {
@@ -1476,6 +1551,7 @@
         }
       });
     }
+    actualizarCatalogoDesplegableUI();
     renderTablaMejorasUI();
   }
 
@@ -1488,6 +1564,7 @@
         if (idx === 0) m.vut = nuevaVut;
       });
     }
+    actualizarCatalogoDesplegableUI();
     renderTablaMejorasUI();
   }
 
@@ -1589,6 +1666,8 @@
     document.getElementById('ed_rec').value = srv.recreacion || '';
     document.getElementById('ed_ventajas').value = d.ventajas || '';
     document.getElementById('ed_desventajas').value = d.desventajas || '';
+    document.getElementById('ed_riesgos_fisicos').value = d.riesgos_fisicos || '';
+    document.getElementById('ed_potencial_desarrollo').value = d.potencial_desarrollo || '';
 
     document.getElementById('ed_area_esc_m2').value = d.area_m2 || '';
     document.getElementById('ed_area_m2').value = d.area_campo_m2 || d.area_m2 || '';
@@ -1725,6 +1804,8 @@
     };
     DATOS_ACTUALES.ventajas = document.getElementById('ed_ventajas').value;
     DATOS_ACTUALES.desventajas = document.getElementById('ed_desventajas').value;
+    DATOS_ACTUALES.riesgos_fisicos = document.getElementById('ed_riesgos_fisicos').value;
+    DATOS_ACTUALES.potencial_desarrollo = document.getElementById('ed_potencial_desarrollo').value;
 
     const areaCampo = parseFloat(document.getElementById('ed_area_m2').value) || 0;
     const areaEsc = parseFloat(document.getElementById('ed_area_esc_m2').value) || areaCampo;
@@ -2133,6 +2214,8 @@
     document.getElementById('croquis102GalleryPicker').classList.remove('hidden');
     document.getElementById('polyMode').value = 'croquis102';
     document.getElementById('modalPolyTitle').innerText = 'Editor de Mapa Satelital — ' + tipoLamina;
+    const selLam = document.getElementById('selTipoLaminaModal');
+    if (selLam) selLam.value = tipoLamina;
 
     const thumbsCont = document.getElementById('croquis102Thumbs');
     thumbsCont.innerHTML = '';
@@ -2142,25 +2225,37 @@
       return aMap - bMap;
     });
 
-    let firstMapImg = null;
-    const soloMapasThumb = ordenadasThumb.filter(f => f.mimetype && f.mimetype.startsWith('image/') && (f.es_mapa_base || /mapa|maps|earth|ubic|satelit|10\.3/i.test(f.filename + ' ' + a_safe(f.anexo))));
     function a_safe(v) { return String(v || ''); }
-    const listaThumbsFinal = soloMapasThumb.length > 0 ? soloMapasThumb : ordenadasThumb;
+    const soloMapasThumb = ordenadasThumb.filter(f => f.mimetype && f.mimetype.startsWith('image/') && (f.es_mapa_base || /mapa|maps|earth|ubic|satelit|10\.3/i.test(f.filename + ' ' + a_safe(f.anexo))));
+    const listaThumbsFinal = (soloMapasThumb.length > 0 ? soloMapasThumb : ordenadasThumb).filter(f => f.mimetype && f.mimetype.startsWith('image/'));
+
+    // Seleccionar automáticamente el mapa correspondiente a Macro (vista amplia) o Micro (zoom cercano) para evitar cruces
+    const pideMicro = /micro/i.test(tipoLamina);
+    let targetMapImg = listaThumbsFinal.find(f => pideMicro
+      ? /\bmicro\b|mapa[\s_-]*2/i.test(f.filename + ' ' + (f.etiqueta || ''))
+      : /\bmacro\b|mapa[\s_-]*1/i.test(f.filename + ' ' + (f.etiqueta || ''))
+    );
+    if (!targetMapImg && listaThumbsFinal.length > 0) {
+      targetMapImg = (pideMicro && listaThumbsFinal.length >= 2) ? listaThumbsFinal[1] : listaThumbsFinal[0];
+    }
+    const firstMapImg = targetMapImg;
+
     listaThumbsFinal.forEach(f => {
-      if (!f.mimetype || !f.mimetype.startsWith('image/')) return;
-      if (!firstMapImg) firstMapImg = f;
       const wrap = document.createElement('div');
       wrap.style.cssText = 'text-align:center; flex-shrink:0; cursor:pointer;';
       const imgEl = document.createElement('img');
       imgEl.src = f.base64 ? `data:${f.mimetype};base64,${f.base64}` : f.driveUrl;
-      imgEl.title = f.filename;
-      imgEl.style.cssText = 'width:84px; height:54px; object-fit:cover; border-radius:6px; border:2px solid #1D4ED8; display:block;';
+      imgEl.title = (f.etiqueta ? f.etiqueta + ' — ' : '') + f.filename;
+      const isSel = (firstMapImg && firstMapImg.filename === f.filename);
+      imgEl.style.cssText = 'width:88px; height:56px; object-fit:cover; border-radius:6px; border:' + (isSel ? '3px solid #15803D' : '2px solid #94A3B8') + '; display:block;';
       const lbl = document.createElement('small');
-      lbl.innerText = f.filename.slice(0, 14);
-      lbl.style.cssText = 'font-size:0.68rem; color:#334155; display:block; margin-top:2px;';
+      lbl.innerText = (/macro/i.test(f.etiqueta || f.filename) ? '[MACRO] ' : (/micro/i.test(f.etiqueta || f.filename) ? '[MICRO] ' : '')) + f.filename.slice(0, 12);
+      lbl.style.cssText = 'font-size:0.68rem; color:#334155; font-weight:' + (isSel ? '700' : '400') + '; display:block; margin-top:2px;';
       wrap.appendChild(imgEl);
       wrap.appendChild(lbl);
       wrap.onclick = () => {
+        Array.from(thumbsCont.querySelectorAll('img')).forEach(im => { im.style.border = '2px solid #94A3B8'; });
+        imgEl.style.border = '3px solid #15803D';
         guardarEstadoMapaActual();
         cargarEstadoMapa(f.filename);
         cargarImagenDesdeDataUrl(f.base64 ? `data:${f.mimetype};base64,${f.base64}` : f.driveUrl);
