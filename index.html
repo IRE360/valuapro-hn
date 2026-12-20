@@ -180,6 +180,129 @@
       margin-top: 6px;
       margin-bottom: 6px;
     }
+  
+    /* --- v79.2: BLOQUES DIFERENCIADOS A-E, JERARQUÍA VISUAL Y SEMÁFORO SUAVE --- */
+    .ficha-block {
+      background: #F8FAFC;
+      border: 1px solid #DCE3EE;
+      border-left: 4px solid #1D4ED8;
+      border-radius: 10px;
+      padding: 16px 18px 8px;
+      margin-top: 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .ficha-block.block-a { border-left-color: #1D4ED8; background: #F8FAFC; }
+    .ficha-block.block-b { border-left-color: #0284C7; background: #F9FBFD; }
+    .ficha-block.block-c { border-left-color: #0F766E; background: #F7FBFA; }
+    .ficha-block.block-d { border-left-color: #B45309; background: #FAF9F6; }
+    .ficha-block.block-e { border-left-color: #475569; background: #F8FAFC; }
+    .ficha-block .sec-title {
+      margin-top: 0;
+      margin-bottom: 14px;
+      border-bottom: 1.5px solid #E2E8F0;
+      padding-bottom: 8px;
+    }
+    .block-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 6px;
+      background: var(--navy); color: #FFFFFF; font-size: 0.78rem; font-weight: 800;
+      margin-right: 8px;
+    }
+    /* Campos críticos ligeramente más oscuros (Matrícula, Propietario, Áreas, VU/v², Rumbos) */
+    .input-key {
+      background-color: #E2E8F0 !important;
+      border: 1.5px solid #94A3B8 !important;
+      color: #0A1931 !important;
+      font-weight: 700 !important;
+    }
+    .input-key:focus {
+      background-color: #FFFFFF !important;
+      border-color: #1D4ED8 !important;
+    }
+    /* Antigüedad con tinte suave diferenciado */
+    .input-edad {
+      background-color: #EDE9FE !important;
+      border: 1.5px solid #C4B5FD !important;
+      color: #3B0764 !important;
+      font-weight: 700 !important;
+    }
+    /* Rumbos / Linderos en contenedor sutilmente más oscuro */
+    .linderos-box {
+      background: #EDF2F7;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .linderos-box th { background: #E2E8F0; }
+    .linderos-box input { background: #FFFFFF; font-weight: 600; border-color: #CBD5E1; }
+
+    /* Semáforo suave degradado para Estado Ross-Heidecke */
+    .est-semaforo { font-weight: 700 !important; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+    .est-muy-bueno  { background-color: #DCFCE7 !important; border-color: #86EFAC !important; color: #14532D !important; }
+    .est-bueno      { background-color: #ECFDF5 !important; border-color: #A7F3D0 !important; color: #065F46 !important; }
+    .est-intermedio { background-color: #F7FEE7 !important; border-color: #BEF264 !important; color: #365314 !important; }
+    .est-regular    { background-color: #FEF9C3 !important; border-color: #FDE047 !important; color: #713F12 !important; }
+    .est-deficiente { background-color: #FFEDD5 !important; border-color: #FDBA74 !important; color: #7C2D12 !important; }
+    .est-malo       { background-color: #FEE2E2 !important; border-color: #FCA5A5 !important; color: #7F1D1D !important; }
+    .est-muy-malo   { background-color: #FECACA !important; border-color: #F87171 !important; color: #7F1D1D !important; }
+    .est-demolicion { background-color: #E2E8F0 !important; border-color: #94A3B8 !important; color: #334155 !important; }
+
+    /* Selector interactivo de Mejoras por 3 Bloques (sin lista gigante) */
+    .cat-tabs-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+    .cat-tab-btn {
+      background: #FFFFFF; color: var(--navy); border: 1.5px solid #CBD5E1;
+      padding: 6px 12px; border-radius: 8px; font-size: 0.79rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .cat-tab-btn:hover { border-color: #2563EB; background: #EFF6FF; }
+    .cat-tab-btn.active {
+      background: var(--navy); color: #FFFFFF; border-color: var(--navy);
+      box-shadow: 0 3px 8px rgba(10, 25, 49, 0.18);
+    }
+    .cat-drawer {
+      background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px;
+      padding: 12px; margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(10, 25, 49, 0.06);
+    }
+    .cat-cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 10px;
+    }
+    .cat-item-card {
+      background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px;
+      padding: 10px 12px; cursor: pointer; text-align: left;
+      transition: all 0.14s ease; display: flex; flex-direction: column; gap: 4px;
+    }
+    .cat-item-card:hover {
+      background: #EFF6FF; border-color: #2563EB; transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.12);
+    }
+    .cat-item-title { font-size: 0.83rem; font-weight: 700; color: var(--navy); display: flex; justify-content: space-between; align-items: center; }
+    .cat-item-sub { font-size: 0.75rem; color: #475569; display: flex; justify-content: space-between; align-items: center; }
+    .cat-neto-pill { background: #DCFCE7; color: #166534; font-weight: 700; padding: 1px 6px; border-radius: 4px; font-size: 0.73rem; }
+
+    /* Tarjetas de Totales KPI diferenciadas */
+    .totales-kpi-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px;
+    }
+    @media(max-width: 960px) { .totales-kpi-grid { grid-template-columns: 1fr 1fr; } }
+    .kpi-card {
+      background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px;
+      padding: 9px 12px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .kpi-card small { font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.3px; color: #64748B; font-weight: 700; }
+    .kpi-card b { font-size: 0.93rem; color: var(--navy); }
+    .kpi-card.kpi-terreno { background: #EFF6FF; border-color: #BFDBFE; }
+    .kpi-card.kpi-terreno b { color: #1E40AF; }
+    .kpi-card.kpi-vnr { background: #FFFBEB; border-color: #FDE68A; }
+    .kpi-card.kpi-vnr b { color: #92400E; }
+    .kpi-card.kpi-total { background: #DCFCE7; border: 1.5px solid #22C55E; }
+    .kpi-card.kpi-total small { color: #166534; }
+    .kpi-card.kpi-total b { font-size: 1.04rem; color: #15803D; }
+
   </style>
 </head>
 <body>
@@ -196,6 +319,7 @@
       <option value="Stevens Brocato|ADMIN-VALUAPRO">Valuador: Stevens Brocato (Administrador)</option>
     </select>
     <span id="userEmailLabel" style="font-size:0.83rem; color:#475569; font-weight:600;"></span>
+    <button class="sec" type="button" onclick="abrirModalUsuarios()" style="padding:7px 13px; font-size:0.82rem;">Accesos</button>
     <button class="gold" type="button" onclick="abrirModalBaseDatos()" style="padding:7px 13px; font-size:0.82rem;">Base de Datos</button>
     <button class="logout-btn" type="button" onclick="logout()" style="padding:7px 13px; font-size:0.82rem;">Cerrar Sesión</button>
   </div>
@@ -338,7 +462,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #E2E8F0; padding-bottom:12px;">
         <div>
           <h2 style="margin:0; font-size:1.1rem; color:var(--navy);">Ficha Técnica Editable (<span id="lblExpActual"></span>)</h2>
-          <small style="color:#854D0E; background:#FEF9C3; border:1px solid #FDE047; padding:2px 8px; border-radius:4px;">Las casillas en amarillo requieren confirmación o criterio directo del valuador.</small>
+          <small style="color:#854D0E; background:#FEF9C3; border:1px solid #FDE047; padding:2px 8px; border-radius:4px;">Las casillas en gris más oscuro son datos clave del avalúo; las amarillas requieren confirmación del valuador.</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="sec" type="button" onclick="guardarCambiosVisuales()">Guardar Cambios</button>
@@ -349,197 +473,222 @@
       </div>
       <div id="exportStatusBox" class="loader"></div>
 
-      <div class="sec-title"><span>A. Información General, Registral y Geodésica (WGS84 + UTM 16N)</span></div>
-      <div class="grid-4">
-        <div><label>Solicitante / Cliente</label><input id="ed_cliente" oninput="marcarAmarillos()" /></div>
-        <div><label>Propietario Registral</label><input id="ed_propietario" oninput="marcarAmarillos()" /></div>
-        <div><label>Matrícula Definitiva</label><input id="ed_matricula" oninput="marcarAmarillos()" /></div>
-        <div><label>Asiento Dominio Vigente</label><input id="ed_asiento" oninput="marcarAmarillos()" /></div>
-        <div><label>Régimen Dominio (PLENO / ÚTIL)</label><input id="ed_dominio" oninput="marcarAmarillos()" /></div>
-        <div><label>Gravámenes Vigentes</label><input id="ed_gravamenes" oninput="marcarAmarillos()" /></div>
-        <div><label>Instrumento y Notario</label><input id="ed_notario" oninput="marcarAmarillos()" /></div>
-        <div><label>Clave Catastral</label><input id="ed_catastro" oninput="marcarAmarillos()" /></div>
-        <div><label>Departamento</label><input id="ed_departamento" oninput="marcarAmarillos()" /></div>
-        <div><label>Municipio</label><input id="ed_municipio" oninput="marcarAmarillos()" /></div>
-        <div><label>Aldea (N/A si es Urbana)</label><input id="ed_aldea" placeholder="N/A" oninput="marcarAmarillos()" /></div>
-        <div>
-          <label>Naturaleza del Área (D17)</label>
-          <select id="ed_naturaleza" onchange="marcarAmarillos()">
-            <option value="URBANA">URBANA</option>
-            <option value="RURAL">RURAL</option>
-          </select>
-        </div>
-      </div>
-      <div class="grid-4">
-        <div style="grid-column: span 2;"><label>Dirección según Escritura (Cláusula 1ª Literal)</label><input id="ed_dir_esc" oninput="marcarAmarillos()" /></div>
-        <div style="grid-column: span 2;"><label>Dirección según Visita / Referencia Campo</label><input id="ed_dir_vis" oninput="marcarAmarillos()" /></div>
-        <div style="grid-column: span 2;"><label>Coordenadas Geográficas (DMS o Decimal)</label><input id="ed_coords" oninput="recalcularUTMDesdeInput(); marcarAmarillos();" placeholder="15°50'57.8&quot;N 87°56'48.8&quot;W" /></div>
-        <div><label>UTM Este (X) — Zona 16N</label><input id="ed_utm_x" placeholder="Auto" /></div>
-        <div><label>UTM Norte (Y) — WGS84</label><input id="ed_utm_y" placeholder="Auto" /></div>
-      </div>
-
-      <div class="sec-title"><span>B. Entorno, Vías de Acceso y Equipamiento Cercano</span></div>
-      <div class="grid-4">
-        <div><label>Estado de Calles y Acceso (D19 / F91)</label><input id="ed_estado_calles" placeholder="Ej. Pavimentada con aceras / Terracería" oninput="marcarAmarillos()" /></div>
-        <div><label>Clasificación de Zona (D20)</label><input id="ed_clasif_zona" placeholder="Ej. R2, R3, Rural" /></div>
-        <div><label>Topografía (J72)</label><input id="ed_topografia" placeholder="Ej. Plana / Irregular con pendiente" /></div>
-        <div><label>Tipo de Terreno (J73)</label><input id="ed_tipo_terreno" placeholder="Medianero / Esquinero" oninput="marcarAmarillos()" /></div>
-      </div>
-      <div class="grid-2">
-        <div><label>Centros Educativos</label><input id="ed_edu" oninput="marcarAmarillos()" /></div>
-        <div><label>Establecimientos de Salud</label><input id="ed_med" oninput="marcarAmarillos()" /></div>
-        <div><label>Centros Comerciales / Bancos / Comercios</label><input id="ed_com" oninput="marcarAmarillos()" /></div>
-        <div><label>Áreas Recreativas / Parques / Playas</label><input id="ed_rec" oninput="marcarAmarillos()" /></div>
-        <div><label>Ventajas del Sector</label><input id="ed_ventajas" /></div>
-        <div><label>Desventajas del Entorno</label><input id="ed_desventajas" /></div>
-        <div><label>Riesgos Físicos / Geotécnicos del Terreno (Particular)</label><textarea id="ed_riesgos_fisicos" rows="2" placeholder="Topografía, relleno, drenaje pluvial, manto freático o colindancias naturales (sin texto legal CNBS)..."></textarea></div>
-        <div><label>Potencial de Desarrollo (Particular)</label><textarea id="ed_potencial_desarrollo" rows="2" placeholder="Vocación del terreno libre, factibilidad de ampliación o uso residencial..."></textarea></div>
-      </div>
-
-      <div class="sec-title">
-        <span>C. Superficie, Homologación de Terreno y Linderos / Estaciones</span>
-        <button type="button" class="sec" style="padding:5px 11px; font-size:0.78rem;" onclick="togglePonderadorTerreno()">Ponderador Plano vs. Barranco</button>
-      </div>
-      <div class="grid-4">
-        <div><label>Área Legal Escritura (m²)</label><input type="number" step="0.01" id="ed_area_esc_m2" oninput="recalcularTotalesVivo()" /></div>
-        <div><label>Área Verificada / A Valuar (m²)</label><input type="number" step="0.01" id="ed_area_m2" oninput="const m=parseFloat(this.value)||0; if(m>0) document.getElementById('ed_area_v2').value=(m*1.434267).toFixed(2); marcarAmarillos(); recalcularTotalesVivo();" /></div>
-        <div><label>Área Total (v² = m² × 1.434267)</label><input type="number" step="0.01" id="ed_area_v2" oninput="marcarAmarillos(); recalcularTotalesVivo();" /></div>
-        <div>
-          <label>Valor Unitario Homologado (Lps / v²)</label>
-          <div style="display:flex; gap:6px;">
-            <input type="number" step="0.01" id="ed_vu_v2" placeholder="Pendiente" oninput="marcarAmarillos(); recalcularTotalesVivo();" style="margin-bottom:0;" />
-            <button class="gold" type="button" onclick="sugerirValorV2()" id="btnSugerirV2" style="white-space:nowrap; padding:8px 10px; font-size:0.78rem;">Sugerir</button>
-          </div>
-          <small id="lblSugerenciaV2" style="color:#1D4ED8; display:block; margin-top:3px; font-size:0.76rem;"></small>
-        </div>
-      </div>
-
-      <!-- PONDERADOR DE TERRENO (PLANO VS BARRANCO / PENDIENTE) -->
-      <div id="boxPonderadorTerreno" class="subpanel hidden">
-        <div style="font-weight:700; font-size:0.84rem; color:var(--navy); margin-bottom:8px;">Ponderación Técnica por Aprovechamiento Topográfico (Terreno Útil vs. Quebrada / Barranco / Servidumbre)</div>
+      <!-- BLOQUE A -->
+      <div class="ficha-block block-a">
+        <div class="sec-title"><span><span class="block-pill">A</span>Información General, Registral y Geodésica (WGS84 + UTM 16N)</span></div>
         <div class="grid-4">
-          <div><label>% Franja Aprovechable / Plana</label><input type="number" id="pond_pct_util" value="50" oninput="document.getElementById('pond_pct_barr').value = Math.max(0, 100 - (parseFloat(this.value)||0)); calcularPonderacionTerreno(false);" /></div>
-          <div><label>Valor Plana Base (Lps / v²)</label><input type="number" id="pond_vu_util" value="800" oninput="calcularPonderacionTerreno(false)" /></div>
-          <div><label>% Franja Barranco / Ladera</label><input type="number" id="pond_pct_barr" value="50" readonly style="background:#1E293B; color:#94A3B8;" /></div>
-          <div><label>Valor Residual Barranco (Lps / v²)</label><input type="number" id="pond_vu_barr" value="150" oninput="calcularPonderacionTerreno(false)" /></div>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <span id="lblResultadoPonderador" style="font-size:0.84rem; font-weight:700; color:#1D4ED8;">Unitario Ponderado: L. 475.00 / v² (Coeficiente: 0.59)</span>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="ok" style="padding:6px 12px; font-size:0.8rem;" onclick="calcularPonderacionTerreno(true)">Aplicar Lps/v² y Justificación Técnica</button>
+          <div><label>Solicitante / Cliente</label><input id="ed_cliente" oninput="marcarAmarillos()" /></div>
+          <div><label>Propietario Registral ★</label><input id="ed_propietario" class="input-key" oninput="marcarAmarillos()" /></div>
+          <div><label>Matrícula Definitiva ★</label><input id="ed_matricula" class="input-key" oninput="marcarAmarillos()" /></div>
+          <div><label>Asiento Dominio Vigente ★</label><input id="ed_asiento" class="input-key" oninput="marcarAmarillos()" /></div>
+          <div><label>Régimen Dominio (PLENO / ÚTIL)</label><input id="ed_dominio" class="input-key" oninput="marcarAmarillos()" /></div>
+          <div><label>Gravámenes Vigentes</label><input id="ed_gravamenes" oninput="marcarAmarillos()" /></div>
+          <div><label>Instrumento y Notario</label><input id="ed_notario" oninput="marcarAmarillos()" /></div>
+          <div><label>Clave Catastral ★</label><input id="ed_catastro" class="input-key" oninput="marcarAmarillos()" /></div>
+          <div><label>Departamento</label><input id="ed_departamento" oninput="marcarAmarillos()" /></div>
+          <div><label>Municipio</label><input id="ed_municipio" oninput="marcarAmarillos()" /></div>
+          <div><label>Aldea (N/A si es Urbana)</label><input id="ed_aldea" placeholder="N/A" oninput="marcarAmarillos()" /></div>
+          <div>
+            <label>Naturaleza del Área (D17)</label>
+            <select id="ed_naturaleza" onchange="marcarAmarillos()">
+              <option value="URBANA">URBANA</option>
+              <option value="RURAL">RURAL</option>
+            </select>
           </div>
         </div>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 6px; flex-wrap:wrap; gap:8px;">
-        <label style="margin:0;">Rumbos Cardinales (BAC / CACEENP)</label>
-        <button type="button" class="sec" style="padding:4px 10px; font-size:0.76rem;" onclick="agregarLinderoCard()">+ Agregar Rumbo</button>
-      </div>
-      <div id="tablaLinderosContainer" style="margin-bottom:12px;"></div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 6px; flex-wrap:wrap; gap:8px;">
-        <label style="margin:0;">Poligonal por Estaciones Topográficas (Opcional — Formato Particular)</label>
-        <button type="button" class="sec" style="padding:4px 10px; font-size:0.76rem;" onclick="agregarEstacionPoligono()">+ Agregar Estación (Ej. Estación A a 2)</button>
-      </div>
-      <div id="tablaEstacionesContainer" style="margin-bottom:12px;"></div>
-
-      <div class="sec-title" style="align-items:center;">
-        <span>D. Características Constructivas y Cuadro Dinámico de Mejoras (Ross-Heidecke Diferenciado)</span>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <select id="selCatalogoMejoras" onchange="insertarDesdeCatalogoDesplegable(this)" style="width:auto; min-width:320px; margin:0; padding:6px 10px; font-size:0.81rem; font-weight:600; background:#F8FAFC; border:1.5px solid #94A3B8; color:var(--navy); border-radius:7px; cursor:pointer;">
-            <option value="">+ Agregar obra o edificación del catálogo...</option>
-          </select>
-          <button type="button" class="gold" style="padding:6px 11px; font-size:0.78rem;" onclick="agregarMuroAutoPerimetro()" title="Suma automáticamente las medidas de los linderos o estaciones en metros lineales">+ Muro (Auto Perímetro)</button>
-          <button type="button" class="ok" style="padding:6px 11px; font-size:0.78rem;" onclick="agregarPresetMejora('', 0, 'M2', 0, 40)">+ Fila Vacía</button>
+        <div class="grid-4">
+          <div style="grid-column: span 2;"><label>Dirección según Escritura (Cláusula 1ª Literal)</label><input id="ed_dir_esc" oninput="marcarAmarillos()" /></div>
+          <div style="grid-column: span 2;"><label>Dirección según Visita / Referencia Campo</label><input id="ed_dir_vis" oninput="marcarAmarillos()" /></div>
+          <div style="grid-column: span 2;"><label>Coordenadas Geográficas (DMS o Decimal) ★</label><input id="ed_coords" class="input-key" oninput="recalcularUTMDesdeInput(); marcarAmarillos();" placeholder="15°50'57.8&quot;N 87°56'48.8&quot;W" /></div>
+          <div><label>UTM Este (X) — Zona 16N</label><input id="ed_utm_x" placeholder="Auto" /></div>
+          <div><label>UTM Norte (Y) — WGS84</label><input id="ed_utm_y" placeholder="Auto" /></div>
         </div>
       </div>
 
-      <div class="grid-4">
+      <!-- BLOQUE B -->
+      <div class="ficha-block block-b">
+        <div class="sec-title"><span><span class="block-pill" style="background:#0284C7;">B</span>Entorno, Vías de Acceso y Equipamiento Cercano</span></div>
+        <div class="grid-4">
+          <div><label>Estado de Calles y Acceso (D19 / F91)</label><input id="ed_estado_calles" placeholder="Ej. Pavimentada con aceras / Terracería" oninput="marcarAmarillos()" /></div>
+          <div><label>Clasificación de Zona (D20)</label><input id="ed_clasif_zona" placeholder="Ej. R2, R3, Rural" /></div>
+          <div><label>Topografía (J72)</label><input id="ed_topografia" placeholder="Ej. Plana / Irregular con pendiente" /></div>
+          <div><label>Tipo de Terreno (J73)</label><input id="ed_tipo_terreno" placeholder="Medianero / Esquinero" oninput="marcarAmarillos()" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Centros Educativos</label><input id="ed_edu" oninput="marcarAmarillos()" /></div>
+          <div><label>Establecimientos de Salud</label><input id="ed_med" oninput="marcarAmarillos()" /></div>
+          <div><label>Centros Comerciales / Bancos / Comercios</label><input id="ed_com" oninput="marcarAmarillos()" /></div>
+          <div><label>Áreas Recreativas / Parques / Playas</label><input id="ed_rec" oninput="marcarAmarillos()" /></div>
+          <div><label>Ventajas del Sector</label><input id="ed_ventajas" /></div>
+          <div><label>Desventajas del Entorno</label><input id="ed_desventajas" /></div>
+          <div><label>Riesgos Físicos / Geotécnicos del Terreno (Particular)</label><textarea id="ed_riesgos_fisicos" rows="2" placeholder="Topografía, relleno, drenaje pluvial, manto freático o colindancias naturales (sin texto legal CNBS)..."></textarea></div>
+          <div><label>Potencial de Desarrollo (Particular)</label><textarea id="ed_potencial_desarrollo" rows="2" placeholder="Vocación del terreno libre, factibilidad de ampliación o uso residencial..."></textarea></div>
+        </div>
+      </div>
+
+      <!-- BLOQUE C -->
+      <div class="ficha-block block-c">
+        <div class="sec-title">
+          <span><span class="block-pill" style="background:#0F766E;">C</span>Superficie, Homologación de Terreno y Linderos / Estaciones</span>
+          <button type="button" class="sec" style="padding:5px 11px; font-size:0.78rem;" onclick="togglePonderadorTerreno()">Ponderador Plano vs. Barranco</button>
+        </div>
+        <div class="grid-4">
+          <div><label>Área Legal Escritura (m²)</label><input type="number" step="0.01" id="ed_area_esc_m2" oninput="recalcularTotalesVivo()" /></div>
+          <div><label>Área Verificada / A Valuar (m²) ★</label><input type="number" step="0.01" id="ed_area_m2" class="input-key" oninput="const m=parseFloat(this.value)||0; if(m>0) document.getElementById('ed_area_v2').value=(m*1.434267).toFixed(2); marcarAmarillos(); recalcularTotalesVivo();" /></div>
+          <div><label>Área Total (v² = m² × 1.434267) ★</label><input type="number" step="0.01" id="ed_area_v2" class="input-key" oninput="marcarAmarillos(); recalcularTotalesVivo();" /></div>
+          <div>
+            <label>Valor Unitario Homologado (Lps / v²) ★</label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" step="0.01" id="ed_vu_v2" class="input-key" placeholder="Pendiente" oninput="marcarAmarillos(); recalcularTotalesVivo();" style="margin-bottom:0;" />
+              <button class="gold" type="button" onclick="sugerirValorV2()" id="btnSugerirV2" style="white-space:nowrap; padding:8px 10px; font-size:0.78rem;">Sugerir</button>
+            </div>
+            <small id="lblSugerenciaV2" style="color:#1D4ED8; display:block; margin-top:3px; font-size:0.76rem;"></small>
+          </div>
+        </div>
+
+        <!-- PONDERADOR DE TERRENO (PLANO VS BARRANCO / PENDIENTE) -->
+        <div id="boxPonderadorTerreno" class="subpanel hidden">
+          <div style="font-weight:700; font-size:0.84rem; color:var(--navy); margin-bottom:8px;">Ponderación Técnica por Aprovechamiento Topográfico (Terreno Útil vs. Quebrada / Barranco / Servidumbre)</div>
+          <div class="grid-4">
+            <div><label>% Franja Aprovechable / Plana</label><input type="number" id="pond_pct_util" value="50" oninput="document.getElementById('pond_pct_barr').value = Math.max(0, 100 - (parseFloat(this.value)||0)); calcularPonderacionTerreno(false);" /></div>
+            <div><label>Valor Plana Base (Lps / v²)</label><input type="number" id="pond_vu_util" value="800" oninput="calcularPonderacionTerreno(false)" /></div>
+            <div><label>% Franja Barranco / Ladera</label><input type="number" id="pond_pct_barr" value="50" readonly style="background:#1E293B; color:#94A3B8;" /></div>
+            <div><label>Valor Residual Barranco (Lps / v²)</label><input type="number" id="pond_vu_barr" value="150" oninput="calcularPonderacionTerreno(false)" /></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span id="lblResultadoPonderador" style="font-size:0.84rem; font-weight:700; color:#1D4ED8;">Unitario Ponderado: L. 475.00 / v² (Coeficiente: 0.59)</span>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="ok" style="padding:6px 12px; font-size:0.8rem;" onclick="calcularPonderacionTerreno(true)">Aplicar Lps/v² y Justificación Técnica</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="linderos-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:8px;">
+            <label style="margin:0; font-size:0.83rem; color:#0A1931;">Rumbos Cardinales y Colindancias ★ (BAC / CACEENP)</label>
+            <button type="button" class="sec" style="padding:4px 10px; font-size:0.76rem; background:#FFFFFF;" onclick="agregarLinderoCard()">+ Agregar Rumbo</button>
+          </div>
+          <div id="tablaLinderosContainer"></div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 6px; flex-wrap:wrap; gap:8px;">
+          <label style="margin:0;">Poligonal por Estaciones Topográficas (Opcional — Formato Particular)</label>
+          <button type="button" class="sec" style="padding:4px 10px; font-size:0.76rem;" onclick="agregarEstacionPoligono()">+ Agregar Estación (Ej. Estación A a 2)</button>
+        </div>
+        <div id="tablaEstacionesContainer" style="margin-bottom:8px;"></div>
+      </div>
+
+      <!-- BLOQUE D -->
+      <div class="ficha-block block-d">
+        <div class="sec-title" style="align-items:center;">
+          <span><span class="block-pill" style="background:#B45309;">D</span>Características Constructivas y Cuadro Dinámico de Mejoras (Ross-Heidecke)</span>
+          <div class="cat-tabs-bar">
+            <button type="button" class="cat-tab-btn" id="btnCatTab0" onclick="abrirBloqueCatalogo(0)">+ Edificaciones (5)</button>
+            <button type="button" class="cat-tab-btn" id="btnCatTab1" onclick="abrirBloqueCatalogo(1)">+ Áreas Exteriores (7)</button>
+            <button type="button" class="cat-tab-btn" id="btnCatTab2" onclick="abrirBloqueCatalogo(2)">+ Muros y Obras (5)</button>
+            <button type="button" class="ok" style="padding:6px 11px; font-size:0.78rem;" onclick="agregarPresetMejora('', 0, 'M2', 0, 40)">+ Fila Vacía</button>
+          </div>
+        </div>
+
+        <!-- PANEL INTERACTIVO POR BLOQUE (SOLO SE ABRE AL HACER CLIC EN UNA CATEGORÍA) -->
+        <div id="catInteractiveDrawer" class="cat-drawer hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+            <b id="catDrawerTitle" style="font-size:0.84rem; color:var(--navy);">Selecciona un elemento para agregarlo a la tabla:</b>
+            <button type="button" class="sec" style="padding:3px 9px; font-size:0.74rem;" onclick="cerrarBloqueCatalogo()">Cerrar ×</button>
+          </div>
+          <div id="catCardsGrid" class="cat-cards-grid"></div>
+        </div>
+
+        <div class="grid-4">
+          <div>
+            <label>Estado General Construcción (D18 — Semáforo)</label>
+            <select id="ed_estado_general" class="est-semaforo est-bueno" onchange="sincronizarEstadoGeneralEnMejoras()">
+              <option value="Muy bueno">Muy bueno (Clase 1.5 — 0.99968)</option>
+              <option value="Bueno">Bueno (Clase 2.0 — 0.97480)</option>
+              <option value="Intermedio">Intermedio / Desgaste leve (Clase 2.5 — 0.91910)</option>
+              <option value="Regular">Regular / Rep. sencillas (Clase 3.0 — 0.81900)</option>
+              <option value="Deficiente">Deficiente / Rep. importantes (Clase 3.5 — 0.67800)</option>
+              <option value="Malo">Malo / Deterioro alto (Clase 4.0 — 0.47400)</option>
+              <option value="Muy malo">Muy malo / Crítico severo (Clase 4.5 — 0.24800)</option>
+              <option value="Demolición">Demolición / Valor nulo (Clase 5.0 — 0.00000)</option>
+            </select>
+          </div>
+          <div><label>Antigüedad Base (años) ★</label><input type="number" id="ed_edad" class="input-edad" oninput="marcarAmarillos(); recalcularTablaMejorasUI();" /></div>
+          <div><label>Vida Útil Principal (VUT)</label><input type="number" id="ed_vut" value="60" oninput="marcarAmarillos(); recalcularTablaMejorasUI();" /></div>
+          <div><label>Niveles Edificación</label><input type="number" id="ed_niveles" value="1" min="0" max="10" /></div>
+        </div>
+
+        <!-- TABLA EDITABLE DE MEJORAS (SOPORTA 4, 6, 8, 12+ ÍTEMS) -->
+        <div style="overflow-x:auto; border:1px solid #CBD5E1; border-radius:8px; margin-bottom:12px; background:#FFFFFF;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th style="min-width:175px;">Descripción Mejora</th>
+                <th style="width:92px;">Área / Cant.</th>
+                <th style="width:82px;">Unidad</th>
+                <th style="width:110px;">VRN Nuevo (Lps)</th>
+                <th style="width:74px;">VUT</th>
+                <th style="width:72px;">Edad</th>
+                <th style="min-width:140px;">Estado Heidecke</th>
+                <th>Deprec. %</th>
+                <th>VNR Unitario</th>
+                <th>Subtotal Deprec.</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tbodyMejorasEditable"></tbody>
+          </table>
+        </div>
+
+        <div class="totales-kpi-grid" id="resumenTotalesVivo">
+          <div class="kpi-card kpi-terreno"><small>Valor Terreno</small><b>L. 0.00</b></div>
+          <div class="kpi-card"><small>VRN Mejoras (Nuevo)</small><b>L. 0.00</b></div>
+          <div class="kpi-card kpi-vnr"><small>VNR Mejoras (Deprec.)</small><b>L. 0.00</b></div>
+          <div class="kpi-card"><small>Área Techada (M2)</small><b>0.00 m²</b></div>
+          <div class="kpi-card kpi-total"><small>VALOR TOTAL AVALÚO</small><b>L. 0.00</b></div>
+        </div>
+
+        <div class="grid-3" style="margin-top:16px;">
+          <div><label>Pisos</label><input id="ed_piso" oninput="marcarAmarillos()" /></div>
+          <div><label>Paredes Externas</label><input id="ed_paredes_ext" oninput="marcarAmarillos()" /></div>
+          <div><label>Paredes Internas</label><input id="ed_paredes_int" oninput="marcarAmarillos()" /></div>
+          <div><label>Cielo Falso</label><input id="ed_cielo" oninput="marcarAmarillos()" /></div>
+          <div><label>Cubierta de Techo</label><input id="ed_techo" oninput="marcarAmarillos()" /></div>
+          <div><label>Puertas / Ventanas</label><input id="ed_puertas" oninput="marcarAmarillos()" /></div>
+          <div><label>Instalaciones Eléctricas (D110)</label><input id="ed_inst_elec" /></div>
+          <div><label>Instalaciones Hidrosanitarias (D111)</label><input id="ed_inst_hidro" /></div>
+          <div><label>Pintura (D108)</label><input id="ed_pintura" /></div>
+        </div>
+
+        <div class="grid-2">
+          <div><label>Distribución Interior de Ambientes (D116)</label><textarea id="ed_ambientes" rows="2" oninput="marcarAmarillos()"></textarea></div>
+          <div><label>Ambientes Exteriores y Obras Complementarias (D117 / D118)</label><textarea id="ed_ambientes_ext" rows="2"></textarea></div>
+        </div>
+        <div><label>Aspecto Cualitativo General del Inmueble (I75)</label><input id="ed_aspecto_cualitativo" /></div>
         <div>
-          <label>Estado General Construcción (D18)</label>
-          <select id="ed_estado_general" onchange="sincronizarEstadoGeneralEnMejoras()">
-            <option value="Muy bueno">Muy bueno (Clase 1.5 — 0.99968)</option>
-            <option value="Bueno">Bueno (Clase 2.0 — 0.97480)</option>
-            <option value="Intermedio">Intermedio / Desgaste leve (Clase 2.5 — 0.91910)</option>
-            <option value="Regular">Regular / Rep. sencillas (Clase 3.0 — 0.81900)</option>
-            <option value="Deficiente">Deficiente / Rep. importantes (Clase 3.5 — 0.67800)</option>
-            <option value="Malo">Malo / Deterioro alto (Clase 4.0 — 0.47400)</option>
-            <option value="Muy malo">Muy malo / Crítico severo (Clase 4.5 — 0.24800)</option>
-            <option value="Demolición">Demolición / Valor nulo (Clase 5.0 — 0.00000)</option>
-          </select>
+          <label>Opinión Técnica del Valuador / Conclusiones y Gravámenes (C207 — Máx. 1,150 caracteres)</label>
+          <textarea id="ed_obs" rows="4" maxlength="1150" oninput="marcarAmarillos()"></textarea>
         </div>
-        <div><label>Antigüedad Base (años)</label><input type="number" id="ed_edad" oninput="marcarAmarillos(); recalcularTablaMejorasUI();" /></div>
-        <div><label>Vida Útil Principal (VUT)</label><input type="number" id="ed_vut" value="60" oninput="marcarAmarillos(); recalcularTablaMejorasUI();" /></div>
-        <div><label>Niveles Edificación</label><input type="number" id="ed_niveles" value="1" min="0" max="10" /></div>
       </div>
 
-      <!-- TABLA EDITABLE DE MEJORAS (SOPORTA 4, 6, 8, 12+ ÍTEMS) -->
-      <div style="overflow-x:auto; border:1px solid #CBD5E1; border-radius:8px; margin-bottom:12px;">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th style="min-width:175px;">Descripción Mejora</th>
-              <th style="width:92px;">Área / Cant.</th>
-              <th style="width:82px;">Unidad</th>
-              <th style="width:110px;">VRN Nuevo (Lps)</th>
-              <th style="width:74px;">VUT</th>
-              <th style="width:72px;">Edad</th>
-              <th style="min-width:135px;">Estado Heidecke</th>
-              <th>Deprec. %</th>
-              <th>VNR Unitario</th>
-              <th>Subtotal Deprec.</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="tbodyMejorasEditable"></tbody>
-        </table>
-      </div>
-
-      <div class="totales-bar" id="resumenTotalesVivo">
-        <span><b>Terreno:</b> L. 0.00</span>
-        <span><b>VRN Mejoras (Nuevo):</b> L. 0.00</span>
-        <span><b>VNR Mejoras (Depreciado):</b> L. 0.00</span>
-        <span><b>Área Techada (M2):</b> 0.00 m²</span>
-        <span style="margin-left:auto; font-size:0.95rem; color:#15803D;"><b>VALOR TOTAL AVALÚO: L. 0.00</b></span>
-      </div>
-
-      <div class="grid-3" style="margin-top:14px;">
-        <div><label>Pisos</label><input id="ed_piso" oninput="marcarAmarillos()" /></div>
-        <div><label>Paredes Externas</label><input id="ed_paredes_ext" oninput="marcarAmarillos()" /></div>
-        <div><label>Paredes Internas</label><input id="ed_paredes_int" oninput="marcarAmarillos()" /></div>
-        <div><label>Cielo Falso</label><input id="ed_cielo" oninput="marcarAmarillos()" /></div>
-        <div><label>Cubierta de Techo</label><input id="ed_techo" oninput="marcarAmarillos()" /></div>
-        <div><label>Puertas / Ventanas</label><input id="ed_puertas" oninput="marcarAmarillos()" /></div>
-        <div><label>Instalaciones Eléctricas (D110)</label><input id="ed_inst_elec" /></div>
-        <div><label>Instalaciones Hidrosanitarias (D111)</label><input id="ed_inst_hidro" /></div>
-        <div><label>Pintura (D108)</label><input id="ed_pintura" /></div>
-      </div>
-
-      <div class="grid-2">
-        <div><label>Distribución Interior de Ambientes (D116)</label><textarea id="ed_ambientes" rows="2" oninput="marcarAmarillos()"></textarea></div>
-        <div><label>Ambientes Exteriores y Obras Complementarias (D117 / D118)</label><textarea id="ed_ambientes_ext" rows="2"></textarea></div>
-      </div>
-      <div><label>Aspecto Cualitativo General del Inmueble (I75)</label><input id="ed_aspecto_cualitativo" /></div>
-      <div>
-        <label>Opinión Técnica del Valuador / Conclusiones y Gravámenes (C207 — Máx. 1,150 caracteres)</label>
-        <textarea id="ed_obs" rows="4" maxlength="1150" oninput="marcarAmarillos()"></textarea>
-      </div>
-
-      <div class="sec-title"><span>E. Estado de Conservación por Componentes</span></div>
-      <div class="grid-3">
-        <div><label>Pisos (Material / Estado)</label><input id="ed_comp_pisos" placeholder="Ej. Cerámica / Bueno" /></div>
-        <div><label>Paredes Ext. (Material / Estado)</label><input id="ed_comp_paredes_ext" placeholder="Ej. Bloque repellado / Bueno" /></div>
-        <div><label>Paredes Int. (Material / Estado)</label><input id="ed_comp_paredes_int" placeholder="Ej. Bloque pulido / Bueno" /></div>
-        <div><label>Cubierta de Techo (Material / Estado)</label><input id="ed_comp_techo" placeholder="Ej. Aluzinc / Bueno" /></div>
-        <div><label>Cielo Falso (Material / Estado)</label><input id="ed_comp_cielo" placeholder="Ej. Tabla yeso / Bueno" /></div>
-        <div><label>Puertas (Material / Estado)</label><input id="ed_comp_puertas" placeholder="Ej. Madera / Bueno" /></div>
-        <div><label>Ventanas (Material / Estado)</label><input id="ed_comp_ventanas" placeholder="Ej. Aluminio y vidrio / Bueno" /></div>
-        <div><label>Sanitarios (Material / Estado)</label><input id="ed_comp_sanitarios" placeholder="Ej. Loza sanitaria / Bueno" /></div>
-        <div><label>Lavatrastos (Material / Estado)</label><input id="ed_comp_lavatrastos" placeholder="Ej. Acero inox. / Bueno" /></div>
-        <div><label>Lavamanos (Material / Estado)</label><input id="ed_comp_lavamanos" placeholder="Ej. Loza / Bueno" /></div>
-        <div><label>Muebles Fijos (Material / Estado)</label><input id="ed_comp_muebles" placeholder="Ej. Madera y concreto o N/A" /></div>
-        <div><label>Balcones / Portones / Aceras</label><input id="ed_comp_exteriores" placeholder="Ej. Hierro / Bueno o N/A" /></div>
+      <!-- BLOQUE E -->
+      <div class="ficha-block block-e">
+        <div class="sec-title"><span><span class="block-pill" style="background:#475569;">E</span>Estado de Conservación por Componentes</span></div>
+        <div class="grid-3">
+          <div><label>Pisos (Material / Estado)</label><input id="ed_comp_pisos" placeholder="Ej. Cerámica / Bueno" /></div>
+          <div><label>Paredes Ext. (Material / Estado)</label><input id="ed_comp_paredes_ext" placeholder="Ej. Bloque repellado / Bueno" /></div>
+          <div><label>Paredes Int. (Material / Estado)</label><input id="ed_comp_paredes_int" placeholder="Ej. Bloque pulido / Bueno" /></div>
+          <div><label>Cubierta de Techo (Material / Estado)</label><input id="ed_comp_techo" placeholder="Ej. Aluzinc / Bueno" /></div>
+          <div><label>Cielo Falso (Material / Estado)</label><input id="ed_comp_cielo" placeholder="Ej. Tabla yeso / Bueno" /></div>
+          <div><label>Puertas (Material / Estado)</label><input id="ed_comp_puertas" placeholder="Ej. Madera / Bueno" /></div>
+          <div><label>Ventanas (Material / Estado)</label><input id="ed_comp_ventanas" placeholder="Ej. Aluminio y vidrio / Bueno" /></div>
+          <div><label>Sanitarios (Material / Estado)</label><input id="ed_comp_sanitarios" placeholder="Ej. Loza sanitaria / Bueno" /></div>
+          <div><label>Lavatrastos (Material / Estado)</label><input id="ed_comp_lavatrastos" placeholder="Ej. Acero inox. / Bueno" /></div>
+          <div><label>Lavamanos (Material / Estado)</label><input id="ed_comp_lavamanos" placeholder="Ej. Loza / Bueno" /></div>
+          <div><label>Muebles Fijos (Material / Estado)</label><input id="ed_comp_muebles" placeholder="Ej. Madera y concreto o N/A" /></div>
+          <div><label>Balcones / Portones / Aceras</label><input id="ed_comp_exteriores" placeholder="Ej. Hierro / Bueno o N/A" /></div>
+        </div>
       </div>
     </div>
 
@@ -594,6 +743,43 @@
           <tbody id="tablaExpedientes"></tbody>
         </table>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GESTIÓN DE ACCESOS Y VALUADORES (CARLOS & EQUIPO) -->
+<div id="modalUsuarios" class="modal-bg hidden">
+  <div class="modal-box" style="max-width:640px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0; color:var(--navy);">Accesos Autorizados al Sistema (Código OTP por Correo)</h3>
+      <button class="sec" type="button" onclick="cerrarModalUsuarios()">Cerrar</button>
+    </div>
+    <p style="font-size:0.83rem; color:#475569; margin:0 0 12px;">
+      Cualquier correo registrado aquí puede entrar a la plataforma con su propio código OTP de 6 dígitos. Con rol <b>superadmin</b> verá y podrá auditar/editar todos los expedientes históricos y nuevos.
+    </p>
+    <div class="subpanel" style="margin-top:0;">
+      <div class="grid-2" style="gap:10px;">
+        <div><label>Correo Electrónico (Gmail / Corporativo)</label><input type="email" id="usr_email" placeholder="cmurilloz86@gmail.com" style="margin-bottom:6px;" /></div>
+        <div><label>Nombre del Valuador</label><input type="text" id="usr_nombre" placeholder="Ing. Carlos Alberto Murillo Zambrano" style="margin-bottom:6px;" /></div>
+        <div>
+          <label>Nivel de Acceso</label>
+          <select id="usr_rol" style="margin-bottom:0;">
+            <option value="superadmin">Superadmin (Ver y editar todos los expedientes)</option>
+            <option value="valuador">Valuador (Ver solo sus propios expedientes)</option>
+          </select>
+        </div>
+        <div><label>Carnet CNBS / Registro</label><input type="text" id="usr_carnet" value="REGRV-VA-66-2025" style="margin-bottom:0;" /></div>
+      </div>
+      <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="statusUsuariosModal" class="loader" style="margin:0;"></span>
+        <button type="button" class="ok" onclick="guardarUsuarioAcceso()" id="btnGuardarUsuario">+ Autorizar / Actualizar Correo</button>
+      </div>
+    </div>
+    <div style="max-height:240px; overflow-y:auto; border:1px solid #CBD5E1; border-radius:8px;">
+      <table>
+        <thead><tr><th>Correo Autorizado</th><th>Nombre</th><th>Rol</th><th>Acción</th></tr></thead>
+        <tbody id="tbodyUsuariosAcceso"></tbody>
+      </table>
     </div>
   </div>
 </div>
@@ -863,6 +1049,14 @@
     document.getElementById('appView').classList.remove('hidden');
     document.getElementById('userBar').classList.remove('hidden');
     document.getElementById('userEmailLabel').innerText = USER_EMAIL;
+    const vSel = document.getElementById('valuadorSelect');
+    if (vSel && USER_EMAIL) {
+      if (USER_EMAIL.toLowerCase().includes('stevens')) {
+        vSel.value = 'Stevens Brocato|ADMIN-VALUAPRO';
+      } else {
+        vSel.value = 'Carlos Alberto Murillo Zambrano|REGRV-VA-66-2025';
+      }
+    }
     actualizarEstiloEntidad();
     cargarExpedientes();
   }
@@ -1415,7 +1609,7 @@
         <td><input type="number" step="0.01" value="${pu}" onchange="actualizarCampoMejora(${idx}, 'pu_lps', this.value)" style="margin:0;"/></td>
         <td><input type="number" value="${vut}" onchange="actualizarCampoMejora(${idx}, 'vut', this.value)" style="margin:0;"/></td>
         <td><input type="number" value="${edad}" onchange="actualizarCampoMejora(${idx}, 'edad', this.value)" style="margin:0;"/></td>
-        <td><select onchange="actualizarCampoMejora(${idx}, 'estado_conservacion', this.value)" style="margin:0;">${estadosOpts}</select></td>
+        <td><select class="est-semaforo ${claseSemaforoEstado(estCanon)}" onchange="actualizarCampoMejora(${idx}, 'estado_conservacion', this.value)" style="margin:0;">${estadosOpts}</select></td>
         <td style="font-weight:700; color:#B45309;">${(depTotal * 100).toFixed(2)}%</td>
         <td>L. ${puDep.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
         <td style="font-weight:700;">L. ${subVnr.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
@@ -1503,36 +1697,93 @@
     ]}
   ];
 
-  function actualizarCatalogoDesplegableUI() {
-    const sel = document.getElementById('selCatalogoMejoras');
+  let BLOQUE_CATALOGO_ACTIVO = -1;
+
+  function claseSemaforoEstado(estRaw) {
+    const c = normalizarEstadoSelectUI(estRaw);
+    const map = {
+      'Muy bueno': 'est-muy-bueno',
+      'Bueno': 'est-bueno',
+      'Intermedio': 'est-intermedio',
+      'Regular': 'est-regular',
+      'Deficiente': 'est-deficiente',
+      'Malo': 'est-malo',
+      'Muy malo': 'est-muy-malo',
+      'Demolición': 'est-demolicion'
+    };
+    return map[c] || 'est-bueno';
+  }
+
+  function aplicarColorSemaforoGeneral() {
+    const sel = document.getElementById('ed_estado_general');
     if (!sel) return;
+    sel.className = 'est-semaforo ' + claseSemaforoEstado(sel.value);
+  }
+
+  function abrirBloqueCatalogo(grupoIdx) {
+    if (BLOQUE_CATALOGO_ACTIVO === grupoIdx) {
+      cerrarBloqueCatalogo();
+      return;
+    }
+    BLOQUE_CATALOGO_ACTIVO = grupoIdx;
+    actualizarCatalogoDesplegableUI();
+  }
+
+  function cerrarBloqueCatalogo() {
+    BLOQUE_CATALOGO_ACTIVO = -1;
+    const dr = document.getElementById('catInteractiveDrawer');
+    if (dr) dr.classList.add('hidden');
+    [0, 1, 2].forEach(i => {
+      const b = document.getElementById('btnCatTab' + i);
+      if (b) b.classList.remove('active');
+    });
+  }
+
+  function actualizarCatalogoDesplegableUI() {
+    aplicarColorSemaforoGeneral();
+    [0, 1, 2].forEach(i => {
+      const b = document.getElementById('btnCatTab' + i);
+      if (b) b.classList.toggle('active', BLOQUE_CATALOGO_ACTIVO === i);
+    });
+    const dr = document.getElementById('catInteractiveDrawer');
+    const grid = document.getElementById('catCardsGrid');
+    const title = document.getElementById('catDrawerTitle');
+    if (!dr || !grid) return;
+    if (BLOQUE_CATALOGO_ACTIVO < 0 || !CATALOGO_MEJORAS_PRESETS[BLOQUE_CATALOGO_ACTIVO]) {
+      dr.classList.add('hidden');
+      return;
+    }
+    dr.classList.remove('hidden');
+    const grp = CATALOGO_MEJORAS_PRESETS[BLOQUE_CATALOGO_ACTIVO];
     const estActual = (document.getElementById('ed_estado_general') || {}).value || 'Bueno';
     const edadActual = parseInt((document.getElementById('ed_edad') || {}).value, 10) || 0;
     const fEst = factorHeideckeUI(estActual);
-
-    let htmlOpts = `<option value="">+ Agregar obra del catálogo (Estado: ${estActual}${edadActual > 0 ? ', ' + edadActual + ' años' : ''})...</option>`;
-    CATALOGO_MEJORAS_PRESETS.forEach(g => {
-      htmlOpts += `<optgroup label="${g.grupo}">`;
-      g.items.forEach(it => {
-        const kEdad = (it.vut > 0 && edadActual > 0) ? (0.5 * ((edadActual / it.vut) + Math.pow(edadActual / it.vut, 2))) : 0;
-        const dep = fEst <= 0 ? 1 : Math.max(0, Math.min(0.95, 1 - ((1 - kEdad) * fEst)));
-        const puNeto = fEst <= 0 ? 0 : Math.round(it.pu * (1 - dep));
-        const fmtN = n => 'L.' + Number(n).toLocaleString('en-US');
-        htmlOpts += `<option value="${it.id}">${it.label} — Nuevo: ${fmtN(it.pu)}/${it.unidad} → Neto hoy: ${fmtN(puNeto)}/${it.unidad} (VUT ${it.vut})</option>`;
-      });
-      htmlOpts += `</optgroup>`;
-    });
-    sel.innerHTML = htmlOpts;
+    if (title) {
+      title.innerText = `${grp.grupo} — Precios ajustados a Estado "${estActual}"${edadActual > 0 ? ' y ' + edadActual + ' años' : ''} (clic para insertar):`;
+    }
+    const fmtN = n => 'L. ' + Number(n).toLocaleString('en-US');
+    grid.innerHTML = grp.items.map(it => {
+      const kEdad = (it.vut > 0 && edadActual > 0) ? (0.5 * ((edadActual / it.vut) + Math.pow(edadActual / it.vut, 2))) : 0;
+      const dep = fEst <= 0 ? 1 : Math.max(0, Math.min(0.95, 1 - ((1 - kEdad) * fEst)));
+      const puNeto = fEst <= 0 ? 0 : Math.round(it.pu * (1 - dep));
+      return `<button type="button" class="cat-item-card" onclick="insertarItemCatalogoCard('${it.id}')">
+        <div class="cat-item-title">
+          <span>+ ${it.label}</span>
+          <span style="font-size:0.71rem; color:#64748B; font-weight:600;">VUT ${it.vut}a</span>
+        </div>
+        <div class="cat-item-sub">
+          <span>Nuevo: ${fmtN(it.pu)}/${it.unidad}</span>
+          <span class="cat-neto-pill">Hoy: ${fmtN(puNeto)}/${it.unidad}</span>
+        </div>
+      </button>`;
+    }).join('');
   }
 
-  function insertarDesdeCatalogoDesplegable(selEl) {
-    const id = selEl.value;
-    if (!id) return;
+  function insertarItemCatalogoCard(id) {
     let hit = null;
     CATALOGO_MEJORAS_PRESETS.forEach(g => {
       g.items.forEach(it => { if (it.id === id) hit = it; });
     });
-    selEl.value = '';
     if (!hit) return;
     if (hit.autoPerimetro) {
       agregarMuroAutoPerimetro();
@@ -1593,11 +1844,11 @@
     const box = document.getElementById('resumenTotalesVivo');
     if (box) {
       box.innerHTML = `
-        <span><b>Terreno:</b> ${fmt(totTerreno)}</span>
-        <span><b>VRN Mejoras (Nuevo):</b> ${fmt(totVrn)}</span>
-        <span><b>VNR Mejoras (Depreciado):</b> ${fmt(totVnr)}</span>
-        <span><b>Área Techada (M2):</b> ${areaTechadaM2.toFixed(2)} m²</span>
-        <span style="margin-left:auto; font-size:0.95rem; color:#15803D;"><b>VALOR TOTAL AVALÚO: ${fmt(granTotal)}</b></span>
+        <div class="kpi-card kpi-terreno"><small>Valor Terreno</small><b>${fmt(totTerreno)}</b></div>
+        <div class="kpi-card"><small>VRN Mejoras (Nuevo)</small><b>${fmt(totVrn)}</b></div>
+        <div class="kpi-card kpi-vnr"><small>VNR Mejoras (Deprec.)</small><b>${fmt(totVnr)}</b></div>
+        <div class="kpi-card"><small>Área Techada (M2)</small><b>${areaTechadaM2.toFixed(2)} m²</b></div>
+        <div class="kpi-card kpi-total"><small>VALOR TOTAL AVALÚO</small><b>${fmt(granTotal)}</b></div>
       `;
     }
   }
@@ -2726,6 +2977,69 @@
     setTimeout(() => { if (polySt.innerText.includes('Vista guardada')) polySt.innerText = ''; }, 3000);
     renderGaleriaFotos();
     guardarCambiosVisuales(true);
+  }
+
+    async function abrirModalUsuarios() {
+    document.getElementById('modalUsuarios').classList.remove('hidden');
+    const st = document.getElementById('statusUsuariosModal');
+    st.innerText = 'Cargando correos autorizados...';
+    try {
+      const res = await apiCall({ action: 'listar_usuarios' });
+      if (res.ok) {
+        renderTablaUsuariosModal(res.usuarios || [], res.puede_editar);
+        st.innerText = '';
+      } else {
+        st.innerText = res.error || 'Actualiza Código.gs a v79.2 para gestionar usuarios aquí.';
+      }
+    } catch (e) {
+      st.innerText = 'Actualiza Código.gs a v79.2 para gestionar usuarios desde este panel.';
+    }
+  }
+
+  function cerrarModalUsuarios() {
+    document.getElementById('modalUsuarios').classList.add('hidden');
+  }
+
+  function renderTablaUsuariosModal(lista, puedeEditar) {
+    const tb = document.getElementById('tbodyUsuariosAcceso');
+    if (!tb) return;
+    tb.innerHTML = lista.map(u => `<tr>
+      <td><b>${u.email}</b></td>
+      <td>${u.nombre || '-'}</td>
+      <td><span class="badge">${u.rol || 'valuador'}</span></td>
+      <td>${(puedeEditar && u.email !== 'stevensbrocato@gmail.com') ? `<button type="button" class="danger" onclick="eliminarUsuarioAcceso('${u.email}')">Quitar</button>` : '<small style="color:#64748B;">Activo</small>'}</td>
+    </tr>`).join('');
+  }
+
+  async function guardarUsuarioAcceso() {
+    const nuevo_email = document.getElementById('usr_email').value.trim();
+    const nombre = document.getElementById('usr_nombre').value.trim();
+    const rol = document.getElementById('usr_rol').value;
+    const carnet = document.getElementById('usr_carnet').value.trim();
+    if (!nuevo_email) return alert('Escribe el correo electrónico a autorizar.');
+    const btn = document.getElementById('btnGuardarUsuario');
+    const st = document.getElementById('statusUsuariosModal');
+    btn.disabled = true;
+    st.innerText = 'Guardando acceso...';
+    try {
+      const res = await apiCall({ action: 'agregar_usuario', nuevo_email, nombre, rol, carnet });
+      if (res.ok) {
+        renderTablaUsuariosModal(res.usuarios || [], res.puede_editar);
+        document.getElementById('usr_email').value = '';
+        document.getElementById('usr_nombre').value = '';
+        st.innerHTML = '<span style="color:#15803D;">Correo autorizado con éxito. Ya puede entrar con OTP.</span>';
+      } else {
+        st.innerHTML = '<span style="color:#B91C1C;">' + (res.error || 'Error') + '</span>';
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function eliminarUsuarioAcceso(targetEmail) {
+    if (!confirm('¿Quitar acceso a ' + targetEmail + '?')) return;
+    const res = await apiCall({ action: 'eliminar_usuario', target_email: targetEmail });
+    if (res.ok) renderTablaUsuariosModal(res.usuarios || [], res.puede_editar);
   }
 
   function abrirModalBaseDatos() { document.getElementById('modalBaseDatos').classList.remove('hidden'); }
