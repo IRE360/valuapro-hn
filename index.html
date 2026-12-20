@@ -181,7 +181,7 @@
       margin-bottom: 6px;
     }
   
-    /* --- v79.2: BLOQUES DIFERENCIADOS A-E, JERARQUÍA VISUAL Y SEMÁFORO SUAVE --- */
+    /* --- v79.5: BLOQUES DIFERENCIADOS A-E, JERARQUÍA VISUAL Y SEMÁFORO SUAVE --- */
     .ficha-block {
       background: #F8FAFC;
       border: 1px solid #DCE3EE;
@@ -663,9 +663,9 @@
           <span><span class="block-pill" style="background:#B45309;">D</span>Características Constructivas y Cuadro Dinámico de Mejoras (Ross-Heidecke)</span>
           <div class="cat-tabs-bar">
             <button type="button" class="gold" style="padding:6px 11px; font-size:0.78rem;" onclick="autoDesglosarYCostearMejorasUI()" title="Asigna precios sugeridos a cualquier fila en 0 y desglosa porche, galera, pérgola, muro o lavandería detectados en Notas/Ambientes">Sugerir Precios / Desglosar</button>
-            <button type="button" class="cat-tab-btn" id="btnCatTab0" onclick="abrirBloqueCatalogo(0)">+ Edificaciones (6)</button>
-            <button type="button" class="cat-tab-btn" id="btnCatTab1" onclick="abrirBloqueCatalogo(1)">+ Exteriores / Pérgola (8)</button>
-            <button type="button" class="cat-tab-btn" id="btnCatTab2" onclick="abrirBloqueCatalogo(2)">+ Muros y Obras (5)</button>
+            <button type="button" class="cat-tab-btn" id="btnCatTab0" onclick="abrirBloqueCatalogo(0)">+ Edificaciones / Obra Gris (7)</button>
+            <button type="button" class="cat-tab-btn" id="btnCatTab1" onclick="abrirBloqueCatalogo(1)">+ Exteriores / Pérgola / Social (9)</button>
+            <button type="button" class="cat-tab-btn" id="btnCatTab2" onclick="abrirBloqueCatalogo(2)">+ Muros, Piscina y Obras (6)</button>
             <button type="button" class="ok" style="padding:6px 11px; font-size:0.78rem;" onclick="agregarPresetMejora('', 0, 'M2', 0, 40)">+ Fila Vacía</button>
           </div>
         </div>
@@ -1034,29 +1034,35 @@
       (DATOS_ACTUALES.materiales || {}).cielo_falso
     ].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
+    const esObraGris = /\b(obra\s*gris|sin\s*acabados|sin\s*enchape|no\s*instalad|en\s*construccion|paralizada)\b/.test(s + ' ' + matStr);
     const esBasica = esRural && /zinc|sin cielo|a la vista|rustic/.test(matStr);
-    const esMediaAlta = /granito|porcelanato|madera de color|teja|losa|media-alta/.test(matStr);
+    const esMediaAlta = /granito|porcelanato|cuarzo|madera de color|losa|media-alta/.test(matStr);
 
-    if (/\b(piscina|alberca)\b/.test(s)) return 12500;
+    if (/\b(piscina|alberca)\b/.test(s)) return 15000;
     if (/\b(cisterna|fosa|pozo)\b/.test(s)) return 45000;
-    if (/\b(pila|asador|barbacoa)\b/.test(s)) return 10000;
-    if (/\b(porton)\b/.test(s) && !/muro/.test(s)) return 18000;
-    if (/\b(muro|tapia)\b/.test(s)) return esBasica ? 2400 : 3200;
-    if (/\b(cerco|cerca|malla|verja)\b/.test(s)) return 1500;
-    if (/\b(acera|huella|pavimento|encementado)\b/.test(s)) return 850;
-    if (/\b(pergola|kiosco|quiosco|gazebo|rancho|area\s*social)\b/.test(s)) return esBasica ? 4200 : 6500;
-    if (/\b(porche|porch|corredor|portal)\b/.test(s)) return esBasica ? 4000 : 8000;
-    if (/\b(terraza|balcon)\b/.test(s)) return 8000;
+    if (/\b(pila|asador|barbacoa)\b/.test(s) && !/area\s*social/.test(s)) return 10000;
+    if (/\b(porton)\b/.test(s) && !/muro|cerco/.test(s)) return 18000;
+    if (/\b(malla|ciclon|alambre|puas|cerco\s*de\s*madera)\b/.test(s)) return 1500;
+    if (/\b(muro|tapia|cerco|cerca|verja)\b/.test(s)) return esBasica ? 2500 : 3500;
+    if (/\b(acera|huella|pavimento|encementado|firme)\b/.test(s)) return 800;
+    if (/\b(terraza\s*abierta|terraza\s*sin\s*techo|balcon\s*abierto)\b/.test(s)) return esObraGris ? 2200 : 2500;
+    if (/\b(area\s*social)\b/.test(s) && /barbacoa|asador|cerrad|cocina|formal/.test(s)) return 14000;
+    if (/\b(pergola|kiosco|quiosco|gazebo|rancho|area\s*social)\b/.test(s)) return esBasica ? 4200 : (esMediaAlta ? 10500 : 6500);
+    if (/\b(porche|porch|corredor|portal)\b/.test(s)) return esObraGris ? 4300 : (esBasica ? 4000 : (esMediaAlta ? 9250 : 8000));
+    if (/\b(terraza|balcon)\b/.test(s)) return esObraGris ? 4300 : (esMediaAlta ? 9500 : 8000);
     if (/\b(galera|cochera|estacionamiento|parqueo)\b/.test(s)) return 2800;
-    if (/\b(garaje)\b/.test(s)) return /formal|cerrado|losa|cielo/.test(s) ? 7000 : 3500;
+    if (/\b(garaje)\b/.test(s)) return esObraGris ? 4300 : (/formal|cerrado|losa|cielo|porche/.test(s) ? (esMediaAlta ? 9250 : 7500) : 3500);
     if (/\b(lavander)\b/.test(s)) return /cerrad|bloque|cuarto/.test(s) ? 13000 : 4500;
-    if (/\b(bodega|anexo)\b/.test(s)) return esBasica ? 4800 : 6500;
+    if (/\b(bano\s*exterior|cuarto\s*de\s*bomba)\b/.test(s)) return esMediaAlta ? 18500 : 12000;
+    if (/\b(bodega|anexo)\b/.test(s)) return esBasica ? 5000 : (esMediaAlta ? 12000 : 6500);
     if (/\b(gradas|escalera)\b/.test(s)) return 6500;
     if (/\b(sotano|semisotano)\b/.test(s)) return 14500;
-    if (/\b(cabana)\b/.test(s)) return 11500;
+    if (esObraGris) return /nivel\s*2|segundo\s*nivel/.test(s) ? 12000 : 12500;
     if (esBasica) return 10000;
     if (/economica/.test(s)) return 13000;
-    if (esMediaAlta || /apartamento|nivel\s*2|segundo\s*nivel|nivel\s*3|tercer\s*nivel/.test(s)) return 16800;
+    if (/apartamento\s*anexo|apartamento\s*independiente|apartamento\s*exterior/.test(s)) return 15500;
+    if (esMediaAlta) return /nivel\s*2|segundo\s*nivel|nivel\s*3|tercer\s*nivel/.test(s) ? 19000 : 18500;
+    if (/apartamento|nivel\s*2|segundo\s*nivel|nivel\s*3|tercer\s*nivel/.test(s)) return 16500;
     return 16000;
   }
 
@@ -1289,6 +1295,12 @@
       if (wPotencial) wPotencial.classList.remove('field-dimmed-hint');
       if (tPart1) tPart1.innerText = '(Activo en Particular ★)';
       if (tPart2) tPart2.innerText = '(Activo en Particular ★)';
+    }
+    const inpCli = document.getElementById('ed_cliente');
+    if (inpCli) {
+      inpCli.placeholder = tipo === 'PARTICULAR'
+        ? 'Ej. Sr. Juan Pérez (o "Financiera X | Sr. Juan Pérez" para agregar PARA: en portada)'
+        : 'Nombre completo del solicitante';
     }
     actualizarLabelsPortada();
   }
@@ -1849,7 +1861,7 @@
     }
     perimetroML = Math.round(perimetroML * 100) / 100;
     if (perimetroML <= 0) perimetroML = 45;
-    agregarPresetMejora('Muro perimetral de bloque', perimetroML, 'ML', 3000, 40);
+    agregarPresetMejora('Cerco perimetral de bloque', perimetroML, 'ML', 3500, 40);
   }
 
   function eliminarFilaMejora(idx) {
@@ -1858,29 +1870,32 @@
   }
 
   const CATALOGO_MEJORAS_PRESETS = [
-    { grupo: '1. Edificaciones Principales (Vivienda / Niveles / Sótano)', items: [
-      { id: 'viv_std', label: 'Vivienda urbana estándar', desc: 'Vivienda principal', area: 100, unidad: 'M2', pu: 16000, vut: 60 },
-      { id: 'viv_alta', label: 'Apartamento / 2do Nivel media-alta', desc: 'Edificación Nivel 2 / Media-alta', area: 65, unidad: 'M2', pu: 17500, vut: 60 },
+    { grupo: '1. Edificaciones Principales (Vivienda / Niveles / Obra Gris / Sótano)', items: [
+      { id: 'viv_std', label: 'Vivienda urbana estándar', desc: 'Casa principal', area: 100, unidad: 'M2', pu: 16000, vut: 60 },
+      { id: 'viv_alta', label: 'Vivienda Media-Alta (porcelanato / 2do Nivel)', desc: 'Casa Media-Alta (porcelanato)', area: 85, unidad: 'M2', pu: 18500, vut: 60 },
+      { id: 'viv_gris', label: 'Vivienda en Obra Gris (sin acabados)', desc: 'Casa en obra gris (sin acabados)', area: 120, unidad: 'M2', pu: 12250, vut: 60 },
+      { id: 'apto_anexo', label: 'Apartamento anexo independiente', desc: 'Apartamento independiente', area: 55, unidad: 'M2', pu: 15500, vut: 60 },
       { id: 'viv_sotano', label: 'Nivel Sótano / Semisótano', desc: 'Nivel Sótano de concreto', area: 50, unidad: 'M2', pu: 14500, vut: 60 },
       { id: 'viv_econ', label: 'Vivienda económica urbana', desc: 'Vivienda económica', area: 70, unidad: 'M2', pu: 13000, vut: 60 },
-      { id: 'viv_rural', label: 'Vivienda rural básica', desc: 'Vivienda rural básica', area: 80, unidad: 'M2', pu: 10000, vut: 50 },
-      { id: 'cab_mad', label: 'Cabaña de madera tratada', desc: 'Cabaña madera tratada', area: 45, unidad: 'M2', pu: 11500, vut: 35 }
+      { id: 'viv_rural', label: 'Vivienda rural básica', desc: 'Vivienda rural básica', area: 80, unidad: 'M2', pu: 10000, vut: 50 }
     ]},
-    { grupo: '2. Áreas Exteriores Techadas (Porche, Pérgola, Galera, Lavandería)', items: [
+    { grupo: '2. Áreas Exteriores (Porche, Pérgola, Área Social, Terraza, Galera, Lavandería)', items: [
       { id: 'porche', label: 'Porche frontal techado', desc: 'Porche frontal', area: 18, unidad: 'M2', pu: 8000, vut: 40 },
-      { id: 'pergola', label: 'Pérgola / Kiosco / Área social', desc: 'Pérgola / Área social techada', area: 20, unidad: 'M2', pu: 6500, vut: 35 },
+      { id: 'pergola', label: 'Pérgola / Kiosco abierto', desc: 'Pérgola techada', area: 20, unidad: 'M2', pu: 6500, vut: 35 },
+      { id: 'area_social', label: 'Área social con barbacoa', desc: 'Área social con barbacoa', area: 21, unidad: 'M2', pu: 14000, vut: 40 },
       { id: 'terraza', label: 'Terraza techada (2do nivel)', desc: 'Terraza techada 2do nivel', area: 20, unidad: 'M2', pu: 8000, vut: 40 },
+      { id: 'terraza_abierta', label: 'Terraza abierta sin techo', desc: 'Terraza abierta sin techo', area: 25, unidad: 'M2', pu: 2500, vut: 40 },
       { id: 'galera', label: 'Galera / Estacionamiento ligero', desc: 'Galera techada', area: 22, unidad: 'M2', pu: 2800, vut: 40 },
-      { id: 'garaje_formal', label: 'Garaje techado formal (columnas/cielo)', desc: 'Garaje techado formal', area: 24, unidad: 'M2', pu: 7000, vut: 40 },
-      { id: 'lav_abierta', label: 'Área de lavandería techada abierta', desc: 'Área de lavandería techada', area: 10, unidad: 'M2', pu: 4500, vut: 40 },
-      { id: 'lav_cerrada', label: 'Área de lavandería cerrada de bloque', desc: 'Área de lavandería cerrada', area: 12, unidad: 'M2', pu: 13000, vut: 40 },
-      { id: 'bodega', label: 'Bodega exterior', desc: 'Bodega', area: 12, unidad: 'M2', pu: 6500, vut: 40 }
+      { id: 'garaje_formal', label: 'Garaje y Porche techado formal', desc: 'Garaje y porche techado formal', area: 35, unidad: 'M2', pu: 8500, vut: 40 },
+      { id: 'lav_abierta', label: 'Área de lavandería techada abierta', desc: 'Área de lavandería techada', area: 12, unidad: 'M2', pu: 4500, vut: 40 },
+      { id: 'bodega', label: 'Bodega exterior', desc: 'Bodega exterior', area: 12, unidad: 'M2', pu: 6500, vut: 40 }
     ]},
-    { grupo: '3. Muros, Cercos y Obras Complementarias', items: [
-      { id: 'muro_auto', label: 'Muro perimetral de bloque (Auto Perímetro ML)', autoPerimetro: true, desc: 'Muro perimetral de bloque', area: 45, unidad: 'ML', pu: 3000, vut: 40 },
-      { id: 'muro_2m', label: 'Muro perimetral h=2.00 m (45 ML base)', desc: 'Muro perimetral h=2.00 m', area: 45, unidad: 'ML', pu: 3500, vut: 40 },
-      { id: 'aceras', label: 'Aceras / Huellas exteriores de concreto', desc: 'Aceras exteriores de concreto', area: 30, unidad: 'M2', pu: 750, vut: 40 },
-      { id: 'fosa', label: 'Fosa séptica / Cisterna', desc: 'Fosa séptica / Cisterna', area: 1, unidad: 'UND', pu: 45000, vut: 40 },
+    { grupo: '3. Muros, Piscina y Obras Complementarias Fijas', items: [
+      { id: 'muro_auto', label: 'Cerco / Muro perimetral de bloque (Auto ML)', autoPerimetro: true, desc: 'Cerco perimetral de bloque', area: 48, unidad: 'ML', pu: 3500, vut: 40 },
+      { id: 'piscina_eq', label: 'Piscina residencial equipada (x M2)', desc: 'Piscina residencial', area: 32, unidad: 'M2', pu: 15000, vut: 40 },
+      { id: 'muro_bajo', label: 'Muro frontal bajo / económico (ML)', desc: 'Muro frontal de bloque', area: 15, unidad: 'ML', pu: 2800, vut: 40 },
+      { id: 'aceras', label: 'Aceras / Firme concreto exterior', desc: 'Aceras exteriores de concreto', area: 28, unidad: 'M2', pu: 800, vut: 40 },
+      { id: 'fosa', label: 'Cisterna / Fosa séptica', desc: 'Fosa séptica / Cisterna', area: 1, unidad: 'UND', pu: 45000, vut: 40 },
       { id: 'pila', label: 'Pila de concreto', desc: 'Pila de concreto', area: 1, unidad: 'UND', pu: 10000, vut: 20 }
     ]}
   ];
@@ -3693,10 +3708,10 @@
         renderTablaUsuariosModal(res.usuarios || [], res.puede_editar);
         st.innerText = '';
       } else {
-        st.innerText = res.error || 'Actualiza Código.gs a v79.2 para gestionar usuarios aquí.';
+        st.innerText = res.error || 'Actualiza Código.gs a v79.5 para gestionar usuarios aquí.';
       }
     } catch (e) {
-      st.innerText = 'Actualiza Código.gs a v79.2 para gestionar usuarios desde este panel.';
+      st.innerText = 'Actualiza Código.gs a v79.5 para gestionar usuarios desde este panel.';
     }
   }
 
