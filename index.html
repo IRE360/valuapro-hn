@@ -303,6 +303,28 @@
     .kpi-card.kpi-total small { color: #166534; }
     .kpi-card.kpi-total b { font-size: 1.04rem; color: #15803D; }
 
+
+    /* --- v79.3: BLOQUES MULTINIVEL Y SÓTANO CON COLORES DIFERENCIADOS --- */
+    .niveles-stack {
+      display: flex; flex-direction: column; gap: 10px; margin: 4px 0 14px;
+    }
+    .nivel-card {
+      border-radius: 9px; padding: 11px 14px; border: 1px solid #CBD5E1; border-left-width: 5px;
+      display: grid; grid-template-columns: 150px 115px 135px 1fr; gap: 10px; align-items: end;
+    }
+    @media(max-width: 860px) { .nivel-card { grid-template-columns: 1fr 1fr; } }
+    .nivel-card input { margin-bottom: 0 !important; background: #FFFFFF !important; }
+    .nivel-card.niv-sotano { background: #EEF2FF; border-color: #C7D2FE; border-left-color: #4F46E5; }
+    .nivel-card.niv-1      { background: #EFF6FF; border-color: #BFDBFE; border-left-color: #2563EB; }
+    .nivel-card.niv-2      { background: #ECFDF5; border-color: #A7F3D0; border-left-color: #0D9488; }
+    .nivel-card.niv-3      { background: #FEF3C7; border-color: #FDE68A; border-left-color: #D97706; }
+    .nivel-card.niv-4      { background: #F3E8FF; border-color: #E9D5FF; border-left-color: #7C3AED; }
+    .nivel-badge {
+      font-size: 0.82rem; font-weight: 800; color: var(--navy);
+      display: flex; flex-direction: column; justify-content: center; padding-bottom: 4px;
+    }
+    .nivel-badge small { font-size: 0.71rem; font-weight: 600; color: #475569; }
+
   </style>
 </head>
 <body>
@@ -507,7 +529,10 @@
 
       <!-- BLOQUE B -->
       <div class="ficha-block block-b">
-        <div class="sec-title"><span><span class="block-pill" style="background:#0284C7;">B</span>Entorno, Vías de Acceso y Equipamiento Cercano</span></div>
+        <div class="sec-title">
+          <span><span class="block-pill" style="background:#0284C7;">B</span>Entorno, Vías de Acceso y Equipamiento Cercano</span>
+          <button type="button" class="gold" id="btnRecalcEntorno" style="padding:5px 12px; font-size:0.77rem;" onclick="recalcularSitiosRelevantesUI()" title="Prioriza supermercados principales, centros comerciales, playas, hospitales y colegios relevantes hasta 3.5 km">Buscar Hitos Relevantes (3.5 km)</button>
+        </div>
         <div class="grid-4">
           <div><label>Estado de Calles y Acceso (D19 / F91)</label><input id="ed_estado_calles" placeholder="Ej. Pavimentada con aceras / Terracería" oninput="marcarAmarillos()" /></div>
           <div><label>Clasificación de Zona (D20)</label><input id="ed_clasif_zona" placeholder="Ej. R2, R3, Rural" /></div>
@@ -583,8 +608,9 @@
         <div class="sec-title" style="align-items:center;">
           <span><span class="block-pill" style="background:#B45309;">D</span>Características Constructivas y Cuadro Dinámico de Mejoras (Ross-Heidecke)</span>
           <div class="cat-tabs-bar">
-            <button type="button" class="cat-tab-btn" id="btnCatTab0" onclick="abrirBloqueCatalogo(0)">+ Edificaciones (5)</button>
-            <button type="button" class="cat-tab-btn" id="btnCatTab1" onclick="abrirBloqueCatalogo(1)">+ Áreas Exteriores (7)</button>
+            <button type="button" class="gold" style="padding:6px 11px; font-size:0.78rem;" onclick="autoDesglosarYCostearMejorasUI()" title="Asigna precios sugeridos a cualquier fila en 0 y desglosa porche, galera, pérgola, muro o lavandería detectados en Notas/Ambientes">Sugerir Precios / Desglosar</button>
+            <button type="button" class="cat-tab-btn" id="btnCatTab0" onclick="abrirBloqueCatalogo(0)">+ Edificaciones (6)</button>
+            <button type="button" class="cat-tab-btn" id="btnCatTab1" onclick="abrirBloqueCatalogo(1)">+ Exteriores / Pérgola (8)</button>
             <button type="button" class="cat-tab-btn" id="btnCatTab2" onclick="abrirBloqueCatalogo(2)">+ Muros y Obras (5)</button>
             <button type="button" class="ok" style="padding:6px 11px; font-size:0.78rem;" onclick="agregarPresetMejora('', 0, 'M2', 0, 40)">+ Fila Vacía</button>
           </div>
@@ -615,7 +641,24 @@
           </div>
           <div><label>Antigüedad Base (años) ★</label><input type="number" id="ed_edad" class="input-edad" oninput="marcarAmarillos(); recalcularTablaMejorasUI();" /></div>
           <div><label>Vida Útil Principal (VUT)</label><input type="number" id="ed_vut" value="60" oninput="marcarAmarillos(); recalcularTablaMejorasUI();" /></div>
-          <div><label>Niveles Edificación</label><input type="number" id="ed_niveles" value="1" min="0" max="10" /></div>
+          <div>
+            <label style="display:flex; justify-content:space-between; align-items:center;">
+              <span>Niveles Edificación</span>
+              <span style="font-weight:700; color:#4F46E5; font-size:0.74rem; cursor:pointer;">
+                <input type="checkbox" id="ed_tiene_sotano" onchange="alCambiarNivelesOSotanoUI()" style="width:auto; margin:0 3px 0 0; vertical-align:middle;" />+ Sótano
+              </span>
+            </label>
+            <input type="number" id="ed_niveles" value="1" min="0" max="6" oninput="alCambiarNivelesOSotanoUI()" />
+          </div>
+        </div>
+
+        <!-- PANEL DINÁMICO DE NIVELES CON COLORES DIFERENCIADOS (SE ABRE CON 2+ NIVELES O SÓTANO) -->
+        <div id="panelNivelesDinamicos" class="hidden" style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:8px;">
+            <label style="margin:0; font-size:0.83rem; color:var(--navy);">Desglose Diferenciado por Niveles y Sótano (Áreas, Precio Sugerido y Ambientes por Planta)</label>
+            <button type="button" class="sec" style="padding:4px 11px; font-size:0.76rem; background:#FFFFFF; border-color:#2563EB; color:#1D4ED8; font-weight:700;" onclick="pasarNivelesATablaMejorasUI()">Pasar Niveles → Tabla de Mejoras</button>
+          </div>
+          <div id="contenedorBloquesNiveles" class="niveles-stack"></div>
         </div>
 
         <!-- TABLA EDITABLE DE MEJORAS (SOPORTA 4, 6, 8, 12+ ÍTEMS) -->
@@ -922,8 +965,57 @@
 
   function vutSugeridaPorNombre(desc, vutPrincipal) {
     const s = String(desc || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    if (/\b(porche|porch|galera|garaje|cochera|estacionamiento|terraza|lavander|bodega|muro|cerco|acera|gradas|fosa|pozo|pila|asador)\b/.test(s)) return 40;
+    if (/\b(pila|asador|barbacoa)\b/.test(s)) return 20;
+    if (/\b(pergola|kiosco|quiosco|gazebo|glorieta|rancho|deck|cabana)\b/.test(s)) return 35;
+    if (/\b(porche|porch|corredor|galera|garaje|cochera|estacionamiento|terraza|balcon|lavander|bodega|muro|cerco|verja|porton|acera|huella|gradas|fosa|pozo|cisterna|piscina)\b/.test(s)) return 40;
     return Number(vutPrincipal || 60);
+  }
+
+  function unidadSugeridaPorNombreUI(desc) {
+    const s = String(desc || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (/\b(muro|cerco|cerca|verja|tapia|malla)\b/.test(s)) return 'ML';
+    if (/\b(pila|fosa|pozo|cisterna|asador|barbacoa|porton)\b/.test(s)) return 'UND';
+    return 'M2';
+  }
+
+  function inferirCostoUnitarioVRNPorObraUI(descripcion) {
+    const s = String(descripcion || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    const estGen = (document.getElementById('ed_estado_general') || {}).value || (DATOS_ACTUALES.estado_conservacion || 'Bueno');
+    if (/demolici|inservible|ruinos/.test(s + ' ' + estGen.toLowerCase())) return 0;
+
+    const esRural = ((document.getElementById('ed_naturaleza') || {}).value || DATOS_ACTUALES.definir_area || '') === 'RURAL';
+    const matStr = [
+      (document.getElementById('ed_piso') || {}).value,
+      (document.getElementById('ed_cielo') || {}).value,
+      (document.getElementById('ed_techo') || {}).value,
+      (DATOS_ACTUALES.materiales || {}).piso,
+      (DATOS_ACTUALES.materiales || {}).cielo_falso
+    ].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    const esBasica = esRural && /zinc|sin cielo|a la vista|rustic/.test(matStr);
+    const esMediaAlta = /granito|porcelanato|madera de color|teja|losa|media-alta/.test(matStr);
+
+    if (/\b(piscina|alberca)\b/.test(s)) return 12500;
+    if (/\b(cisterna|fosa|pozo)\b/.test(s)) return 45000;
+    if (/\b(pila|asador|barbacoa)\b/.test(s)) return 10000;
+    if (/\b(porton)\b/.test(s) && !/muro/.test(s)) return 18000;
+    if (/\b(muro|tapia)\b/.test(s)) return esBasica ? 2400 : 3200;
+    if (/\b(cerco|cerca|malla|verja)\b/.test(s)) return 1500;
+    if (/\b(acera|huella|pavimento|encementado)\b/.test(s)) return 850;
+    if (/\b(pergola|kiosco|quiosco|gazebo|rancho|area\s*social)\b/.test(s)) return esBasica ? 4200 : 6500;
+    if (/\b(porche|porch|corredor|portal)\b/.test(s)) return esBasica ? 4000 : 8000;
+    if (/\b(terraza|balcon)\b/.test(s)) return 8000;
+    if (/\b(galera|cochera|estacionamiento|parqueo)\b/.test(s)) return 2800;
+    if (/\b(garaje)\b/.test(s)) return /formal|cerrado|losa|cielo/.test(s) ? 7000 : 3500;
+    if (/\b(lavander)\b/.test(s)) return /cerrad|bloque|cuarto/.test(s) ? 13000 : 4500;
+    if (/\b(bodega|anexo)\b/.test(s)) return esBasica ? 4800 : 6500;
+    if (/\b(gradas|escalera)\b/.test(s)) return 6500;
+    if (/\b(sotano|semisotano)\b/.test(s)) return 14500;
+    if (/\b(cabana)\b/.test(s)) return 11500;
+    if (esBasica) return 10000;
+    if (/economica/.test(s)) return 13000;
+    if (esMediaAlta || /apartamento|nivel\s*2|segundo\s*nivel|nivel\s*3|tercer\s*nivel/.test(s)) return 16800;
+    return 16000;
   }
 
   function parsearCoordenadasADecimal(coordStr) {
@@ -1424,6 +1516,7 @@
       formato: document.getElementById('formatoSelect').value,
       cliente: document.getElementById('clienteInput').value,
       coords_link: document.getElementById('coordsLinkInput').value,
+      notas_calculos: document.getElementById('notasCalculosInput').value,
       datos_manuales: datosManuales
     });
     if (res.ok) {
@@ -1626,8 +1719,12 @@
       m[campo] = parseFloat(valor) || 0;
     } else {
       m[campo] = valor;
-      if (campo === 'descripcion' && (!m.vut || m.vut === 60)) {
+      if (campo === 'descripcion') {
         m.vut = vutSugeridaPorNombre(valor, parseInt(document.getElementById('ed_vut').value, 10) || 60);
+        m.unidad = unidadSugeridaPorNombreUI(valor);
+        if ((!m.pu_lps || Number(m.pu_lps) <= 0) && valor.trim() !== '') {
+          m.pu_lps = inferirCostoUnitarioVRNPorObraUI(valor);
+        }
       }
       if (campo === 'estado_conservacion') {
         m.factor_estado = factorHeideckeUI(valor);
@@ -1672,20 +1769,22 @@
   }
 
   const CATALOGO_MEJORAS_PRESETS = [
-    { grupo: '1. Edificaciones Principales (Vivienda / Apartamentos)', items: [
+    { grupo: '1. Edificaciones Principales (Vivienda / Niveles / Sótano)', items: [
       { id: 'viv_std', label: 'Vivienda urbana estándar', desc: 'Vivienda principal', area: 100, unidad: 'M2', pu: 16000, vut: 60 },
-      { id: 'viv_alta', label: 'Apartamento / Vivienda media-alta', desc: 'Apartamento / Vivienda media-alta', area: 60, unidad: 'M2', pu: 17500, vut: 60 },
+      { id: 'viv_alta', label: 'Apartamento / 2do Nivel media-alta', desc: 'Edificación Nivel 2 / Media-alta', area: 65, unidad: 'M2', pu: 17500, vut: 60 },
+      { id: 'viv_sotano', label: 'Nivel Sótano / Semisótano', desc: 'Nivel Sótano de concreto', area: 50, unidad: 'M2', pu: 14500, vut: 60 },
       { id: 'viv_econ', label: 'Vivienda económica urbana', desc: 'Vivienda económica', area: 70, unidad: 'M2', pu: 13000, vut: 60 },
       { id: 'viv_rural', label: 'Vivienda rural básica', desc: 'Vivienda rural básica', area: 80, unidad: 'M2', pu: 10000, vut: 50 },
       { id: 'cab_mad', label: 'Cabaña de madera tratada', desc: 'Cabaña madera tratada', area: 45, unidad: 'M2', pu: 11500, vut: 35 }
     ]},
-    { grupo: '2. Áreas Exteriores Techadas (Porche, Garaje, Lavandería, Bodega)', items: [
-      { id: 'porche', label: 'Porche frontal techado', desc: 'Porche frontal', area: 25, unidad: 'M2', pu: 8000, vut: 40 },
+    { grupo: '2. Áreas Exteriores Techadas (Porche, Pérgola, Galera, Lavandería)', items: [
+      { id: 'porche', label: 'Porche frontal techado', desc: 'Porche frontal', area: 18, unidad: 'M2', pu: 8000, vut: 40 },
+      { id: 'pergola', label: 'Pérgola / Kiosco / Área social', desc: 'Pérgola / Área social techada', area: 20, unidad: 'M2', pu: 6500, vut: 35 },
       { id: 'terraza', label: 'Terraza techada (2do nivel)', desc: 'Terraza techada 2do nivel', area: 20, unidad: 'M2', pu: 8000, vut: 40 },
-      { id: 'galera', label: 'Galera / Garaje techado ligero', desc: 'Galera / Garaje techado', area: 22, unidad: 'M2', pu: 2500, vut: 40 },
+      { id: 'galera', label: 'Galera / Estacionamiento ligero', desc: 'Galera techada', area: 22, unidad: 'M2', pu: 2800, vut: 40 },
       { id: 'garaje_formal', label: 'Garaje techado formal (columnas/cielo)', desc: 'Garaje techado formal', area: 24, unidad: 'M2', pu: 7000, vut: 40 },
-      { id: 'lav_abierta', label: 'Área de lavandería techada abierta', desc: 'Área de lavandería techada', area: 12, unidad: 'M2', pu: 4000, vut: 40 },
-      { id: 'lav_cerrada', label: 'Área de lavandería cerrada de bloque', desc: 'Área de lavandería cerrada', area: 12, unidad: 'M2', pu: 13500, vut: 40 },
+      { id: 'lav_abierta', label: 'Área de lavandería techada abierta', desc: 'Área de lavandería techada', area: 10, unidad: 'M2', pu: 4500, vut: 40 },
+      { id: 'lav_cerrada', label: 'Área de lavandería cerrada de bloque', desc: 'Área de lavandería cerrada', area: 12, unidad: 'M2', pu: 13000, vut: 40 },
       { id: 'bodega', label: 'Bodega exterior', desc: 'Bodega', area: 12, unidad: 'M2', pu: 6500, vut: 40 }
     ]},
     { grupo: '3. Muros, Cercos y Obras Complementarias', items: [
@@ -1881,6 +1980,268 @@
     }
   }
 
+
+  // ==========================================================================
+  // v79.3: AUTO-COSTEO INTELIGENTE, DESGLOSE POR NIVELES/SÓTANO Y HITOS 3.5 KM
+  // ==========================================================================
+  function autoRellenarPreciosCeroEnMejoras() {
+    if (!Array.isArray(DATOS_ACTUALES.mejoras_calculo)) return;
+    DATOS_ACTUALES.mejoras_calculo.forEach(m => {
+      if (!m) return;
+      const est = String(m.estado_conservacion || '').toLowerCase();
+      if ((!m.pu_lps || Number(m.pu_lps) <= 0) && !/demolici/.test(est)) {
+        m.pu_lps = inferirCostoUnitarioVRNPorObraUI(m.descripcion || 'Vivienda principal');
+      }
+      if (!m.unidad) m.unidad = unidadSugeridaPorNombreUI(m.descripcion || '');
+      if (!m.vut) m.vut = vutSugeridaPorNombre(m.descripcion || '', parseInt((document.getElementById('ed_vut') || {}).value, 10) || 60);
+    });
+  }
+
+  function autoDesglosarYCostearMejorasUI() {
+    if (!Array.isArray(DATOS_ACTUALES.mejoras_calculo)) DATOS_ACTUALES.mejoras_calculo = [];
+    // 1. Poner precio sugerido a cualquier fila existente que esté en 0
+    autoRellenarPreciosCeroEnMejoras();
+
+    // 2. Leer Notas de Campo + Ambientes Exteriores / Obras para detectar obras aún no agregadas a la tabla
+    const fuenteTxt = [
+      (document.getElementById('notasCalculosInput') || {}).value || '',
+      (document.getElementById('ed_ambientes_ext') || {}).value || '',
+      DATOS_ACTUALES.ambientes_exterior || '',
+      DATOS_ACTUALES.obras_complementarias || ''
+    ].join(' ; ');
+
+    const yaExiste = (regex) => DATOS_ACTUALES.mejoras_calculo.some(m => regex.test(String(m.descripcion || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
+    const extraerAreaNota = (kwRegex, fallbackArea) => {
+      const norm = fuenteTxt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const m1 = norm.match(new RegExp(kwRegex + '[^0-9,;\\n]{0,20}(\\d+(?:\\.\\d+)?)'));
+      if (m1 && parseFloat(m1[1]) > 0) return parseFloat(m1[1]);
+      return fallbackArea;
+    };
+
+    const edadDef = parseInt(document.getElementById('ed_edad').value, 10) || 0;
+    const estDef = document.getElementById('ed_estado_general').value || 'Bueno';
+    const fDef = factorHeideckeUI(estDef);
+
+    const candidatos = [
+      { test: /\b(porche|porch|corredor)\b/i, dup: /porche|porch|corredor/, kw: '(?:porche|porch|corredor)', desc: 'Porche frontal techado', areaDef: 15, unid: 'M2', vut: 40 },
+      { test: /\b(pergola|kiosco|quiosco|gazebo|area social)\b/i, dup: /pergola|kiosco|gazebo|area social/, kw: '(?:pergola|kiosco|gazebo|area social)', desc: 'Pérgola / Área social techada', areaDef: 18, unid: 'M2', vut: 35 },
+      { test: /\b(galera|cochera|estacionamiento techado)\b/i, dup: /galera|garaje|cochera|estacionamiento/, kw: '(?:galera|cochera|estacionamiento)', desc: 'Galera / Estacionamiento techado', areaDef: 22, unid: 'M2', vut: 40 },
+      { test: /\b(garaje)\b/i, dup: /garaje|galera|cochera/, kw: 'garaje', desc: 'Garaje techado', areaDef: 22, unid: 'M2', vut: 40 },
+      { test: /\b(lavander[ií]a)\b/i, dup: /lavander/, kw: 'lavanderia', desc: 'Área de lavandería techada', areaDef: 10, unid: 'M2', vut: 40 },
+      { test: /\b(terraza|balc[oó]n)\b/i, dup: /terraza|balcon/, kw: '(?:terraza|balcon)', desc: 'Terraza techada', areaDef: 16, unid: 'M2', vut: 40 },
+      { test: /\b(bodega)\b/i, dup: /bodega/, kw: 'bodega', desc: 'Bodega exterior', areaDef: 12, unid: 'M2', vut: 40 },
+      { test: /\b(muros?\s+perimetral|cerco\s+perimetral|muro\s+de\s+bloque)\b/i, dup: /muro|cerco/, kw: 'muro(?:s)?(?: perimetral)?', desc: 'Muro perimetral de bloque', areaDef: 0, unid: 'ML', vut: 40 },
+      { test: /\b(aceras?\s+perimetral|aceras?\s+exteriores|huellas\s+de\s+estacionamiento)\b/i, dup: /acera|huella/, kw: '(?:aceras?|huellas)', desc: 'Aceras y huellas de concreto', areaDef: 25, unid: 'M2', vut: 40 },
+      { test: /\b(piscina)\b/i, dup: /piscina/, kw: 'piscina', desc: 'Piscina', areaDef: 24, unid: 'M2', vut: 40 },
+      { test: /\b(cisterna|fosa\s+s[eé]ptica)\b/i, dup: /cisterna|fosa/, kw: '(?:cisterna|fosa)', desc: 'Cisterna / Fosa séptica', areaDef: 1, unid: 'UND', vut: 40 },
+      { test: /\b(pila)\b/i, dup: /\bpila\b/, kw: 'pila', desc: 'Pila de concreto', areaDef: 1, unid: 'UND', vut: 20 }
+    ];
+
+    candidatos.forEach(c => {
+      if (c.test.test(fuenteTxt) && !yaExiste(c.dup)) {
+        let cant = extraerAreaNota(c.kw, c.areaDef);
+        if (c.unid === 'ML' && cant <= 0) {
+          let perim = 0;
+          const srcL = (DATOS_ACTUALES.estaciones_poligono && DATOS_ACTUALES.estaciones_poligono.length) ? DATOS_ACTUALES.estaciones_poligono : (DATOS_ACTUALES.linderos || []);
+          srcL.forEach(x => { perim += (parseFloat(x.medida_m) || 0); });
+          cant = perim > 0 ? Math.round(perim * 100) / 100 : 45;
+        }
+        DATOS_ACTUALES.mejoras_calculo.push({
+          descripcion: c.desc,
+          area: cant,
+          unidad: c.unid,
+          pu_lps: inferirCostoUnitarioVRNPorObraUI(c.desc),
+          vut: c.vut,
+          edad: edadDef,
+          estado_conservacion: estDef,
+          factor_estado: fDef
+        });
+      }
+    });
+
+    renderTablaMejorasUI();
+  }
+
+  function construirEstructuraNivelesDesdeEstado() {
+    const numNiv = Math.max(0, Math.min(6, parseInt((document.getElementById('ed_niveles') || {}).value, 10) || 0));
+    const tieneSot = Boolean((document.getElementById('ed_tiene_sotano') || {}).checked);
+    const prev = Array.isArray(DATOS_ACTUALES.niveles_detalle) ? DATOS_ACTUALES.niveles_detalle : [];
+
+    const buscarPrev = (keyRegex) => prev.find(x => x && keyRegex.test(String(x.nivel || '')));
+    const lista = [];
+
+    if (tieneSot) {
+      const pS = buscarPrev(/s[oó]tano/i);
+      lista.push({
+        key: 'sotano',
+        css: 'niv-sotano',
+        nivel: 'Sótano',
+        subtitulo: 'Nivel Subterráneo / Semisótano',
+        area_m2: pS ? (Number(pS.area_m2) || 0) : 0,
+        pu_lps: pS && Number(pS.pu_lps) > 0 ? Number(pS.pu_lps) : inferirCostoUnitarioVRNPorObraUI('Sótano'),
+        ambientes: pS ? (pS.ambientes || '') : ''
+      });
+    }
+
+    const nombresOrd = ['Primer Nivel', 'Segundo Nivel', 'Tercer Nivel', 'Cuarto Nivel', 'Quinto Nivel', 'Sexto Nivel'];
+    const subOrd = ['Planta Baja (Nivel 1)', 'Planta Alta (Nivel 2)', 'Nivel 3', 'Nivel 4', 'Nivel 5', 'Nivel 6'];
+    for (let i = 0; i < numNiv; i++) {
+      const nNum = i + 1;
+      const rx = new RegExp('nivel\\s*' + nNum + '|' + nombresOrd[i], 'i');
+      const pN = buscarPrev(rx);
+      const cssClass = nNum === 1 ? 'niv-1' : (nNum === 2 ? 'niv-2' : (nNum === 3 ? 'niv-3' : 'niv-4'));
+      let defaultArea = 0;
+      let defaultAmb = '';
+      if (nNum === 1 && !pN) {
+        const m0 = (DATOS_ACTUALES.mejoras_calculo || [])[0];
+        if (m0 && String(m0.unidad || 'M2').toUpperCase() === 'M2') defaultArea = Number(m0.area || 0);
+        defaultAmb = (document.getElementById('ed_ambientes') || {}).value || DATOS_ACTUALES.ambientes || '';
+      }
+      lista.push({
+        key: 'niv_' + nNum,
+        css: cssClass,
+        nivel: nombresOrd[i],
+        subtitulo: subOrd[i],
+        area_m2: pN ? (Number(pN.area_m2) || 0) : defaultArea,
+        pu_lps: (pN && Number(pN.pu_lps) > 0) ? Number(pN.pu_lps) : inferirCostoUnitarioVRNPorObraUI(nNum >= 2 ? 'Apartamento Nivel 2' : 'Vivienda principal'),
+        ambientes: pN ? (pN.ambientes || '') : defaultAmb
+      });
+    }
+    DATOS_ACTUALES.tiene_sotano = tieneSot;
+    DATOS_ACTUALES.niveles_detalle = lista;
+    return lista;
+  }
+
+  function alCambiarNivelesOSotanoUI() {
+    renderBloquesNivelesUI();
+  }
+
+  function renderBloquesNivelesUI() {
+    const panel = document.getElementById('panelNivelesDinamicos');
+    const cont = document.getElementById('contenedorBloquesNiveles');
+    if (!panel || !cont) return;
+    const numNiv = parseInt((document.getElementById('ed_niveles') || {}).value, 10) || 0;
+    const tieneSot = Boolean((document.getElementById('ed_tiene_sotano') || {}).checked);
+
+    // Mostrar bloques diferenciados por color cuando hay 2 o más niveles, o cuando se activa Sótano
+    if (numNiv < 2 && !tieneSot) {
+      panel.classList.add('hidden');
+      DATOS_ACTUALES.tiene_sotano = false;
+      DATOS_ACTUALES.niveles_detalle = [];
+      return;
+    }
+
+    const lista = construirEstructuraNivelesDesdeEstado();
+    panel.classList.remove('hidden');
+    cont.innerHTML = lista.map((item, idx) => `
+      <div class="nivel-card ${item.css}">
+        <div class="nivel-badge">
+          <span>${item.nivel}</span>
+          <small>${item.subtitulo}</small>
+        </div>
+        <div>
+          <label>Área (m²)</label>
+          <input type="number" step="0.01" value="${item.area_m2 || ''}" placeholder="0.00" onchange="actualizarCampoNivelUI(${idx}, 'area_m2', this.value)" />
+        </div>
+        <div>
+          <label>VRN Sugerido (Lps/m²)</label>
+          <input type="number" step="100" value="${item.pu_lps || ''}" onchange="actualizarCampoNivelUI(${idx}, 'pu_lps', this.value)" />
+        </div>
+        <div>
+          <label>Distribución de Ambientes (${item.nivel})</label>
+          <input type="text" value="${(item.ambientes || '').replace(/"/g, '&quot;')}" placeholder="Ej. Sala, comedor, cocina, dormitorios, baños..." onchange="actualizarCampoNivelUI(${idx}, 'ambientes', this.value)" />
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function actualizarCampoNivelUI(idx, campo, valor) {
+    if (!Array.isArray(DATOS_ACTUALES.niveles_detalle) || !DATOS_ACTUALES.niveles_detalle[idx]) return;
+    if (campo === 'area_m2' || campo === 'pu_lps') {
+      DATOS_ACTUALES.niveles_detalle[idx][campo] = parseFloat(valor) || 0;
+    } else {
+      DATOS_ACTUALES.niveles_detalle[idx][campo] = valor;
+    }
+    // Sincronizar resumen consolidado en ed_ambientes para compatibilidad inmediata con BAC D116
+    const partesAmb = DATOS_ACTUALES.niveles_detalle
+      .filter(n => n && String(n.ambientes || '').trim() !== '')
+      .map(n => `${n.nivel}: ${n.ambientes.trim()}`);
+    if (partesAmb.length > 0) {
+      document.getElementById('ed_ambientes').value = partesAmb.join(' | ');
+      marcarAmarillos();
+    }
+  }
+
+  function pasarNivelesATablaMejorasUI() {
+    const lista = Array.isArray(DATOS_ACTUALES.niveles_detalle) ? DATOS_ACTUALES.niveles_detalle : [];
+    if (!lista.length) return;
+    if (!Array.isArray(DATOS_ACTUALES.mejoras_calculo)) DATOS_ACTUALES.mejoras_calculo = [];
+
+    const edadDef = parseInt(document.getElementById('ed_edad').value, 10) || 0;
+    const vutDef = parseInt(document.getElementById('ed_vut').value, 10) || 60;
+    const estDef = document.getElementById('ed_estado_general').value || 'Bueno';
+    const fDef = factorHeideckeUI(estDef);
+
+    // Conservar obras exteriores/complementarias existentes y reemplazar las filas de edificación principal por el desglose exacto de niveles
+    const obrasExteriores = DATOS_ACTUALES.mejoras_calculo.filter(m => {
+      const dLow = String((m && m.descripcion) || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const uUp = String((m && m.unidad) || 'M2').toUpperCase();
+      if (uUp !== 'M2') return true;
+      return /\b(porche|porch|pergola|kiosco|galera|garaje|cochera|lavander|terraza|balcon|bodega|acera|huella|piscina)\b/.test(dLow);
+    });
+
+    const filasNiveles = lista.filter(n => Number(n.area_m2) > 0).map(n => ({
+      descripcion: 'Edificación ' + n.nivel,
+      area: Number(n.area_m2),
+      unidad: 'M2',
+      pu_lps: Number(n.pu_lps) > 0 ? Number(n.pu_lps) : inferirCostoUnitarioVRNPorObraUI(n.nivel),
+      vut: vutDef,
+      edad: edadDef,
+      estado_conservacion: estDef,
+      factor_estado: fDef
+    }));
+
+    if (filasNiveles.length === 0) {
+      return alert('Ingresa primero el área en m² de al menos uno de los niveles para pasarlo a la tabla.');
+    }
+    DATOS_ACTUALES.mejoras_calculo = filasNiveles.concat(obrasExteriores);
+    renderTablaMejorasUI();
+  }
+
+  async function recalcularSitiosRelevantesUI() {
+    const btn = document.getElementById('btnRecalcEntorno');
+    if (!btn) return;
+    const origTxt = btn.innerText;
+    btn.disabled = true;
+    btn.innerText = 'Buscando hitos (3.5 km)...';
+    try {
+      recalcularUTMDesdeInput();
+      const res = await apiCall({
+        action: 'recalcular_entorno',
+        coordenadas: document.getElementById('ed_coords').value,
+        latitud_decimal: DATOS_ACTUALES.latitud_decimal || 0,
+        longitud_decimal: DATOS_ACTUALES.longitud_decimal || 0,
+        municipio: document.getElementById('ed_municipio').value,
+        departamento: document.getElementById('ed_departamento').value,
+        direccion: document.getElementById('ed_dir_vis').value || document.getElementById('ed_dir_esc').value
+      });
+      if (res.ok && res.data) {
+        if (res.data.educativos) document.getElementById('ed_edu').value = res.data.educativos;
+        if (res.data.medicos) document.getElementById('ed_med').value = res.data.medicos;
+        if (res.data.comerciales) document.getElementById('ed_com').value = res.data.comerciales;
+        if (res.data.recreacion) document.getElementById('ed_rec').value = res.data.recreacion;
+        marcarAmarillos();
+      } else {
+        alert(res.error || 'No se encontraron referencias adicionales.');
+      }
+    } catch (e) {
+      alert('Error consultando hitos cercanos: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = origTxt;
+    }
+  }
+
   function llenarEditorVisual(expId, d) {
     document.getElementById('editorVisualCard').classList.remove('hidden');
     document.getElementById('lblExpActual').innerText = expId;
@@ -1933,7 +2294,11 @@
     document.getElementById('ed_edad').value = d.edad_anos !== undefined ? d.edad_anos : '';
     document.getElementById('ed_vut').value = d.vut || 60;
     document.getElementById('ed_niveles').value = d.niveles_edificacion || 1;
-
+    if (document.getElementById('ed_tiene_sotano')) {
+      document.getElementById('ed_tiene_sotano').checked = Boolean(d.tiene_sotano) || (Array.isArray(d.niveles_detalle) && d.niveles_detalle.some(x => /s[oó]tano/i.test((x && x.nivel) || '')));
+    }
+    autoRellenarPreciosCeroEnMejoras();
+    renderBloquesNivelesUI();
     renderTablaMejorasUI();
 
     const mat = d.materiales || {};
@@ -2070,6 +2435,7 @@
     DATOS_ACTUALES.edad_anos = parseInt(document.getElementById('ed_edad').value, 10) || 0;
     DATOS_ACTUALES.vut = parseInt(document.getElementById('ed_vut').value, 10) || 60;
     DATOS_ACTUALES.niveles_edificacion = parseInt(document.getElementById('ed_niveles').value, 10) || 1;
+    DATOS_ACTUALES.tiene_sotano = Boolean((document.getElementById('ed_tiene_sotano') || {}).checked);
     DATOS_ACTUALES.ambientes = document.getElementById('ed_ambientes').value;
 
     const extParts = document.getElementById('ed_ambientes_ext').value.split('|').map(x => x.trim());
