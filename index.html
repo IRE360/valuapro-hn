@@ -325,6 +325,57 @@
     }
     .nivel-badge small { font-size: 0.71rem; font-weight: 600; color: #475569; }
 
+
+    /* --- v79.4: BARRA INTERACTIVA DE PORTADA CON MINIATURAS Y ADAPTACIÓN SUTIL POR ENTIDAD --- */
+    .portada-bar {
+      margin-top: 14px; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 11px;
+      padding: 13px 15px; display: flex; flex-direction: column; gap: 10px;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .portada-bar.ent-bac { border-left: 5px solid #DC2626; background: #FFFDFD; }
+    .portada-bar.ent-caceenp { border-left: 5px solid #15803D; background: #F7FDF9; }
+    .portada-bar.ent-particular { border-left: 5px solid #1D4ED8; background: #F8FBFF; }
+    .portada-slots-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px;
+    }
+    .portada-slot-card {
+      background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 11px;
+      display: flex; align-items: center; gap: 11px; box-shadow: 0 2px 5px rgba(15,23,42,0.04);
+    }
+    .portada-slot-card img.portada-thumb {
+      width: 82px; height: 58px; object-fit: cover; border-radius: 6px; background: #0F172A;
+      border: 1.5px solid #94A3B8; flex-shrink: 0;
+    }
+    .portada-slot-empty {
+      width: 82px; height: 58px; border-radius: 6px; background: #F1F5F9; border: 1.5px dashed #94A3B8;
+      display: flex; align-items: center; justify-content: center; font-size: 0.69rem; color: #64748B;
+      font-weight: 700; text-align: center; flex-shrink: 0; padding: 4px;
+    }
+    .portada-slot-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .portada-slot-info select {
+      margin: 0 !important; padding: 5px 8px !important; font-size: 0.78rem !important;
+      background: #F8FAFC !important; font-weight: 600;
+    }
+    .entity-context-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px;
+      font-size: 0.76rem; font-weight: 700; border: 1px solid transparent;
+    }
+    .entity-context-pill.pill-bac { background: #FEF2F2; color: #991B1B; border-color: #FECACA; }
+    .entity-context-pill.pill-caceenp { background: #F0FDF4; color: #166534; border-color: #BBF7D0; }
+    .entity-context-pill.pill-particular { background: #EFF6FF; color: #1E40AF; border-color: #BFDBFE; }
+    .field-dimmed-hint {
+      opacity: 0.74; transition: opacity 0.18s;
+    }
+    .field-dimmed-hint:focus-within { opacity: 1; }
+    .btn-portada-active-p1 {
+      background: #1D4ED8 !important; color: #FFFFFF !important; border: 1px solid #1E3A8A !important;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.3);
+    }
+    .btn-portada-active-p2 {
+      background: #D97706 !important; color: #FFFFFF !important; border: 1px solid #92400E !important;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.3);
+    }
+
   </style>
 </head>
 <body>
@@ -483,7 +534,10 @@
     <div id="editorVisualCard" class="card card-editor hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #E2E8F0; padding-bottom:12px;">
         <div>
-          <h2 style="margin:0; font-size:1.1rem; color:var(--navy);">Ficha Técnica Editable (<span id="lblExpActual"></span>)</h2>
+          <div style="display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:3px;">
+            <h2 style="margin:0; font-size:1.1rem; color:var(--navy);">Ficha Técnica Editable (<span id="lblExpActual"></span>)</h2>
+            <span id="fichaEntidadBadge" class="entity-context-pill pill-bac">Destino: BAC Credomatic (.xlsx)</span>
+          </div>
           <small style="color:#854D0E; background:#FEF9C3; border:1px solid #FDE047; padding:2px 8px; border-radius:4px;">Las casillas en gris más oscuro son datos clave del avalúo; las amarillas requieren confirmación del valuador.</small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -546,8 +600,8 @@
           <div><label>Áreas Recreativas / Parques / Playas</label><input id="ed_rec" oninput="marcarAmarillos()" /></div>
           <div><label>Ventajas del Sector</label><input id="ed_ventajas" /></div>
           <div><label>Desventajas del Entorno</label><input id="ed_desventajas" /></div>
-          <div><label>Riesgos Físicos / Geotécnicos del Terreno (Particular)</label><textarea id="ed_riesgos_fisicos" rows="2" placeholder="Topografía, relleno, drenaje pluvial, manto freático o colindancias naturales (sin texto legal CNBS)..."></textarea></div>
-          <div><label>Potencial de Desarrollo (Particular)</label><textarea id="ed_potencial_desarrollo" rows="2" placeholder="Vocación del terreno libre, factibilidad de ampliación o uso residencial..."></textarea></div>
+          <div id="wrapParticularRiesgos"><label>Riesgos Físicos / Geotécnicos del Terreno <span id="tagHintParticular1" style="font-weight:600; color:#1D4ED8;">(Particular)</span></label><textarea id="ed_riesgos_fisicos" rows="2" placeholder="Topografía, relleno, drenaje pluvial, manto freático o colindancias naturales (sin texto legal CNBS)..."></textarea></div>
+          <div id="wrapParticularPotencial"><label>Potencial de Desarrollo <span id="tagHintParticular2" style="font-weight:600; color:#1D4ED8;">(Particular)</span></label><textarea id="ed_potencial_desarrollo" rows="2" placeholder="Vocación del terreno libre, factibilidad de ampliación o uso residencial..."></textarea></div>
         </div>
       </div>
 
@@ -710,7 +764,7 @@
         </div>
         <div><label>Aspecto Cualitativo General del Inmueble (I75)</label><input id="ed_aspecto_cualitativo" /></div>
         <div>
-          <label>Opinión Técnica del Valuador / Conclusiones y Gravámenes (C207 — Máx. 1,150 caracteres)</label>
+          <label id="lblOpinionValuadorFormato">Opinión Técnica del Valuador / Conclusiones y Gravámenes (BAC C207 — Máx. 1,150 caracteres)</label>
           <textarea id="ed_obs" rows="4" maxlength="1150" oninput="marcarAmarillos()"></textarea>
         </div>
       </div>
@@ -755,19 +809,7 @@
         </div>
       </div>
 
-      <div id="portadaPickerBar" style="margin-top:14px; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:10px; padding:12px; display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
-        <div style="font-size:0.85rem; font-weight:700; color:var(--navy);">Fotos de Portada (BAC P1/P2 · Particular P1):</div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span class="badge">P1</span>
-          <span id="lblPortada1" style="font-size:0.82rem; color:#334155;">Automática (Frontal / Aérea)</span>
-          <button type="button" class="sec" onclick="limpiarPortada(1)" style="padding:3px 8px; font-size:0.74rem;">Limpiar</button>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span class="badge badge-warn">P2</span>
-          <span id="lblPortada2" style="font-size:0.82rem; color:#334155;">Automática (Lateral / Calle)</span>
-          <button type="button" class="sec" onclick="limpiarPortada(2)" style="padding:3px 8px; font-size:0.74rem;">Limpiar</button>
-        </div>
-      </div>
+      <div id="portadaPickerBar" class="portada-bar ent-bac"></div>
 
       <div id="galeriaFotosContainer" class="grid-fotos"></div>
     </div>
@@ -1176,32 +1218,79 @@
     alCambiarFormatoDestino();
   }
 
+  function obtenerTipoEntidadActual() {
+    const sel = document.getElementById('formatoSelect');
+    const v = String((sel && sel.value) || '').toUpperCase();
+    if (v.includes('BAC')) return 'BAC';
+    if (v.includes('CACEENP')) return 'CACEENP';
+    return 'PARTICULAR';
+  }
+
   function actualizarEstiloEntidad() {
     const sel = document.getElementById('formatoSelect');
     const hdr = document.querySelector('header');
     const bBac = document.getElementById('btnEntBac');
     const bCac = document.getElementById('btnEntCaceenp');
     const bPar = document.getElementById('btnEntParticular');
+    const badgeFicha = document.getElementById('fichaEntidadBadge');
+    const lblObs = document.getElementById('lblOpinionValuadorFormato');
+    const wRiesgos = document.getElementById('wrapParticularRiesgos');
+    const wPotencial = document.getElementById('wrapParticularPotencial');
+    const tPart1 = document.getElementById('tagHintParticular1');
+    const tPart2 = document.getElementById('tagHintParticular2');
+    const btnExport = document.getElementById('btnExportarOficial');
+
     if (!sel) return;
-    const v = String(sel.value || '').toUpperCase();
+    const tipo = obtenerTipoEntidadActual();
     sel.classList.remove('select-bac', 'select-caceenp', 'select-particular');
     if (bBac) bBac.classList.remove('active-bac');
     if (bCac) bCac.classList.remove('active-caceenp');
     if (bPar) bPar.classList.remove('active-particular');
 
-    if (v.includes('BAC')) {
+    if (tipo === 'BAC') {
       sel.classList.add('select-bac');
       if (bBac) bBac.classList.add('active-bac');
       if (hdr) hdr.style.borderBottomColor = '#DC2626';
-    } else if (v.includes('CACEENP')) {
+      if (badgeFicha) {
+        badgeFicha.className = 'entity-context-pill pill-bac';
+        badgeFicha.innerText = 'Formato Activo: BAC Credomatic (Excel .xlsx · 2 Fotos Portada)';
+      }
+      if (lblObs) lblObs.innerText = 'Opinión Técnica del Valuador / Conclusiones y Gravámenes (BAC Celda C207 — Máx. 1,150 caracteres)';
+      if (btnExport) btnExport.innerText = 'Exportar Excel BAC';
+      if (wRiesgos) wRiesgos.classList.add('field-dimmed-hint');
+      if (wPotencial) wPotencial.classList.add('field-dimmed-hint');
+      if (tPart1) tPart1.innerText = '(Solo se imprime en Particular)';
+      if (tPart2) tPart2.innerText = '(Solo se imprime en Particular)';
+    } else if (tipo === 'CACEENP') {
       sel.classList.add('select-caceenp');
       if (bCac) bCac.classList.add('active-caceenp');
       if (hdr) hdr.style.borderBottomColor = '#15803D';
+      if (badgeFicha) {
+        badgeFicha.className = 'entity-context-pill pill-caceenp';
+        badgeFicha.innerText = 'Formato Activo: Cooperativa CACEENP (Word SA-FOR-01 · Portada Textual)';
+      }
+      if (lblObs) lblObs.innerText = 'Observaciones Registrales y Conclusiones Técnicas del Avalúo (CACEENP SA-FOR-01)';
+      if (btnExport) btnExport.innerText = 'Exportar Word CACEENP';
+      if (wRiesgos) wRiesgos.classList.add('field-dimmed-hint');
+      if (wPotencial) wPotencial.classList.add('field-dimmed-hint');
+      if (tPart1) tPart1.innerText = '(Usado en Riesgos / Particular)';
+      if (tPart2) tPart2.innerText = '(Solo se imprime en Particular)';
     } else {
       sel.classList.add('select-particular');
       if (bPar) bPar.classList.add('active-particular');
       if (hdr) hdr.style.borderBottomColor = '#1D4ED8';
+      if (badgeFicha) {
+        badgeFicha.className = 'entity-context-pill pill-particular';
+        badgeFicha.innerText = 'Formato Activo: Avalúo Particular / Privado (Word .docx · 1 Foto Portada)';
+      }
+      if (lblObs) lblObs.innerText = 'Conclusiones y Observaciones Generales del Valuador (Respaldo Interno / Particular)';
+      if (btnExport) btnExport.innerText = 'Exportar Word Particular';
+      if (wRiesgos) wRiesgos.classList.remove('field-dimmed-hint');
+      if (wPotencial) wPotencial.classList.remove('field-dimmed-hint');
+      if (tPart1) tPart1.innerText = '(Activo en Particular ★)';
+      if (tPart2) tPart2.innerText = '(Activo en Particular ★)';
     }
+    actualizarLabelsPortada();
   }
 
   function alCambiarFormatoDestino() {
@@ -2497,6 +2586,8 @@
     }));
     DATOS_ACTUALES.portada_foto_1 = DATOS_ACTUALES.portada_foto_1 || '';
     DATOS_ACTUALES.portada_foto_2 = DATOS_ACTUALES.portada_foto_2 || '';
+    DATOS_ACTUALES.portada_foto_1_file = DATOS_ACTUALES.portada_foto_1_file || '';
+    DATOS_ACTUALES.portada_foto_2_file = DATOS_ACTUALES.portada_foto_2_file || '';
   }
 
   function cambiarValuadorActivo() {
@@ -2699,27 +2790,252 @@
     renderGaleriaFotos();
   }
 
+  function obtenerFotosElegiblesPortada() {
+    return FOTOS_EXPEDIENTE
+      .map((f, idx) => ({ f, idx }))
+      .filter(({ f }) => f && f.mimetype && f.mimetype.startsWith('image/') && !String(f.anexo || '').includes('Solo lectura') && !String(f.anexo || '').includes('10.2') && !String(f.anexo || '').includes('10.3') && !f.es_mapa_base);
+  }
+
+  function resolverFotoPortadaUI(num) {
+    const elegibles = obtenerFotosElegiblesPortada();
+    if (!elegibles.length) return { mode: 'empty', hit: null };
+
+    const fileKey = String((num === 1 ? DATOS_ACTUALES.portada_foto_1_file : DATOS_ACTUALES.portada_foto_2_file) || '').trim();
+    const labelKey = String((num === 1 ? DATOS_ACTUALES.portada_foto_1 : DATOS_ACTUALES.portada_foto_2) || '').trim();
+
+    if (fileKey === '__NONE__' || labelKey === '__NONE__') {
+      return { mode: 'none', hit: null };
+    }
+
+    // 1. Coincidencia exacta por nombre de archivo único (evita que 4 fotos con etiqueta "Vista aérea del inmueble" se bloqueen entre sí)
+    if (fileKey) {
+      const byFile = elegibles.find(x => x.f.filename === fileKey);
+      if (byFile) return { mode: 'manual', hit: byFile };
+    }
+    if (labelKey) {
+      const byFileLegacy = elegibles.find(x => x.f.filename === labelKey);
+      if (byFileLegacy) return { mode: 'manual', hit: byFileLegacy };
+      const byLabelLegacy = elegibles.find(x => (x.f.etiqueta || '') === labelKey);
+      if (byLabelLegacy) return { mode: 'manual', hit: byLabelLegacy };
+    }
+
+    // 2. Selección automática inteligente según formato (BAC prioriza Frontal en P1 y Lateral/Calle en P2; Particular prioriza Aérea/Dron o Frontal en P1)
+    const tipo = obtenerTipoEntidadActual();
+    if (num === 1) {
+      let auto1 = null;
+      if (tipo === 'PARTICULAR') {
+        auto1 = elegibles.find(x => /a[eé]rea|dron|dji/i.test(x.f.etiqueta + ' ' + x.f.filename))
+             || elegibles.find(x => /frontal|fachada/i.test(x.f.etiqueta + ' ' + x.f.filename))
+             || elegibles[0];
+      } else {
+        auto1 = elegibles.find(x => /frontal|fachada/i.test(x.f.etiqueta + ' ' + x.f.filename))
+             || elegibles.find(x => /a[eé]rea|dron|dji/i.test(x.f.etiqueta + ' ' + x.f.filename))
+             || elegibles[0];
+      }
+      return { mode: 'auto', hit: auto1 };
+    } else {
+      const p1Res = resolverFotoPortadaUI(1);
+      const p1File = p1Res.hit ? p1Res.hit.f.filename : '';
+      const auto2 = elegibles.find(x => x.f.filename !== p1File && /lateral|calle|acceso/i.test(x.f.etiqueta + ' ' + x.f.filename))
+                 || elegibles.find(x => x.f.filename !== p1File && /a[eé]rea|dron|dji/i.test(x.f.etiqueta + ' ' + x.f.filename))
+                 || elegibles.find(x => x.f.filename !== p1File)
+                 || elegibles[0];
+      return { mode: 'auto', hit: auto2 };
+    }
+  }
+
+  function persistirSeleccionPortadaSilencioso() {
+    if (EXPEDIENTE_ACTUAL_ID) {
+      guardarCambiosVisuales(true);
+    }
+  }
+
   function asignarPortada(num, idx) {
     const f = FOTOS_EXPEDIENTE[idx];
     if (!f) return;
-    if (num === 1) DATOS_ACTUALES.portada_foto_1 = f.etiqueta || f.filename;
-    else DATOS_ACTUALES.portada_foto_2 = f.etiqueta || f.filename;
+    // Si hace clic sobre la foto que ya estaba fijada manualmente en ese mismo slot, la desmarca a Automática
+    const actualFile = num === 1 ? DATOS_ACTUALES.portada_foto_1_file : DATOS_ACTUALES.portada_foto_2_file;
+    if (actualFile && actualFile === f.filename) {
+      restaurarPortadaAutomatica(num);
+      return;
+    }
+    if (num === 1) {
+      DATOS_ACTUALES.portada_foto_1_file = f.filename;
+      DATOS_ACTUALES.portada_foto_1 = f.filename;
+    } else {
+      DATOS_ACTUALES.portada_foto_2_file = f.filename;
+      DATOS_ACTUALES.portada_foto_2 = f.filename;
+    }
     actualizarLabelsPortada();
     renderGaleriaFotos();
+    persistirSeleccionPortadaSilencioso();
+  }
+
+  function seleccionarPortadaDesdeDropdown(num, val) {
+    if (val === '__AUTO__') {
+      restaurarPortadaAutomatica(num);
+      return;
+    }
+    if (val === '__NONE__') {
+      limpiarPortada(num);
+      return;
+    }
+    const hitIdx = FOTOS_EXPEDIENTE.findIndex(f => f && f.filename === val);
+    if (hitIdx >= 0) {
+      if (num === 1) {
+        DATOS_ACTUALES.portada_foto_1_file = FOTOS_EXPEDIENTE[hitIdx].filename;
+        DATOS_ACTUALES.portada_foto_1 = FOTOS_EXPEDIENTE[hitIdx].filename;
+      } else {
+        DATOS_ACTUALES.portada_foto_2_file = FOTOS_EXPEDIENTE[hitIdx].filename;
+        DATOS_ACTUALES.portada_foto_2 = FOTOS_EXPEDIENTE[hitIdx].filename;
+      }
+      actualizarLabelsPortada();
+      renderGaleriaFotos();
+      persistirSeleccionPortadaSilencioso();
+    }
   }
 
   function limpiarPortada(num) {
-    if (num === 1) DATOS_ACTUALES.portada_foto_1 = '';
-    else DATOS_ACTUALES.portada_foto_2 = '';
+    if (num === 1) {
+      DATOS_ACTUALES.portada_foto_1_file = '__NONE__';
+      DATOS_ACTUALES.portada_foto_1 = '__NONE__';
+    } else {
+      DATOS_ACTUALES.portada_foto_2_file = '__NONE__';
+      DATOS_ACTUALES.portada_foto_2 = '__NONE__';
+    }
     actualizarLabelsPortada();
     renderGaleriaFotos();
+    persistirSeleccionPortadaSilencioso();
+  }
+
+  function restaurarPortadaAutomatica(num) {
+    if (num === 1) {
+      DATOS_ACTUALES.portada_foto_1_file = '';
+      DATOS_ACTUALES.portada_foto_1 = '';
+    } else {
+      DATOS_ACTUALES.portada_foto_2_file = '';
+      DATOS_ACTUALES.portada_foto_2 = '';
+    }
+    actualizarLabelsPortada();
+    renderGaleriaFotos();
+    persistirSeleccionPortadaSilencioso();
+  }
+
+  function renderSlotPortadaHTML(num, tituloSlot, subtituloSlot, badgeClass) {
+    const res = resolverFotoPortadaUI(num);
+    const elegibles = obtenerFotosElegiblesPortada();
+    const imgSrc = (res.hit && res.hit.f)
+      ? (res.hit.f.base64 ? `data:${res.hit.f.mimetype};base64,${res.hit.f.base64}` : (res.hit.f.thumbUrl || res.hit.f.driveUrl || ''))
+      : '';
+
+    const thumbHtml = (res.mode === 'none')
+      ? `<div class="portada-slot-empty">Sin foto<br>(Vacía)</div>`
+      : (imgSrc
+          ? `<img class="portada-thumb" src="${imgSrc}" alt="Portada ${num}" />`
+          : `<div class="portada-slot-empty">Sin fotos<br>cargadas</div>`);
+
+    const currentSelectVal = res.mode === 'none'
+      ? '__NONE__'
+      : (res.mode === 'manual' && res.hit ? res.hit.f.filename : '__AUTO__');
+
+    const autoPreviewTxt = (() => {
+      if (!elegibles.length) return 'Automática (carga fotos primero)';
+      // Calcular cuál caería en auto
+      const tipo = obtenerTipoEntidadActual();
+      let cand = elegibles[0];
+      if (num === 1) {
+        cand = (tipo === 'PARTICULAR'
+          ? (elegibles.find(x => /a[eé]rea|dron|dji/i.test(x.f.etiqueta + ' ' + x.f.filename)) || elegibles.find(x => /frontal|fachada/i.test(x.f.etiqueta + ' ' + x.f.filename)))
+          : (elegibles.find(x => /frontal|fachada/i.test(x.f.etiqueta + ' ' + x.f.filename)) || elegibles.find(x => /a[eé]rea|dron|dji/i.test(x.f.etiqueta + ' ' + x.f.filename)))) || elegibles[0];
+      } else {
+        cand = elegibles[1] || elegibles[0];
+      }
+      return `Automática → ${cand.f.etiqueta || 'Foto'} (${cand.f.filename.slice(0, 18)})`;
+    })();
+
+    const optionsHtml = [
+      `<option value="__AUTO__" ${currentSelectVal === '__AUTO__' ? 'selected' : ''}>${autoPreviewTxt}</option>`,
+      `<option value="__NONE__" ${currentSelectVal === '__NONE__' ? 'selected' : ''}>-- Dejar portada sin foto (Vacía) --</option>`
+    ].concat(elegibles.map(({ f }, i) => {
+      const selAttr = (currentSelectVal === f.filename) ? 'selected' : '';
+      const labelClean = `${i + 1}. ${f.etiqueta || 'Imagen'} — [${f.filename}]`;
+      return `<option value="${f.filename.replace(/"/g, '&quot;')}" ${selAttr}>${labelClean}</option>`;
+    })).join('');
+
+    const estadoTag = res.mode === 'manual'
+      ? '<span style="color:#15803D; font-weight:700; font-size:0.73rem;">● Fijada manual</span>'
+      : (res.mode === 'none'
+          ? '<span style="color:#B91C1C; font-weight:700; font-size:0.73rem;">○ Sin foto</span>'
+          : '<span style="color:#1D4ED8; font-weight:600; font-size:0.73rem;">● Automática</span>');
+
+    return `
+      <div class="portada-slot-card">
+        ${thumbHtml}
+        <div class="portada-slot-info">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <div>
+              <span class="badge ${badgeClass || ''}">${tituloSlot}</span>
+              <b style="font-size:0.79rem; color:var(--navy); margin-left:4px;">${subtituloSlot}</b>
+            </div>
+            ${estadoTag}
+          </div>
+          <select onchange="seleccionarPortadaDesdeDropdown(${num}, this.value)">
+            ${optionsHtml}
+          </select>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="sec" onclick="restaurarPortadaAutomatica(${num})" style="padding:3px 8px; font-size:0.72rem;">Auto</button>
+            <button type="button" class="danger" onclick="limpiarPortada(${num})" style="padding:3px 8px; font-size:0.72rem;">Quitar foto</button>
+            ${res.hit ? `<small style="color:#64748B; font-size:0.71rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Archivo: ${res.hit.f.filename}</small>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   function actualizarLabelsPortada() {
-    const l1 = document.getElementById('lblPortada1');
-    const l2 = document.getElementById('lblPortada2');
-    if (l1) l1.innerText = DATOS_ACTUALES.portada_foto_1 || 'Automática (Frontal / Aérea)';
-    if (l2) l2.innerText = DATOS_ACTUALES.portada_foto_2 || 'Automática (Lateral / Calle)';
+    const bar = document.getElementById('portadaPickerBar');
+    if (!bar) return;
+    const tipo = obtenerTipoEntidadActual();
+    bar.classList.remove('ent-bac', 'ent-caceenp', 'ent-particular');
+
+    if (tipo === 'BAC') {
+      bar.classList.add('ent-bac');
+      bar.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="font-size:0.86rem; font-weight:800; color:#991B1B;">
+            Portada Oficial BAC Credomatic — 2 Fotografías en Portada (Recuadro Izquierdo P1 + Recuadro Derecho P2)
+          </div>
+          <small style="color:#475569; font-size:0.76rem;">Elige desde la lista desplegable o pulsa <b>P1</b> / <b>P2</b> en cualquier tarjeta abajo.</small>
+        </div>
+        <div class="portada-slots-grid">
+          ${renderSlotPortadaHTML(1, 'P1', 'Izquierda (B32:E44 — Frontal / Aérea)', '')}
+          ${renderSlotPortadaHTML(2, 'P2', 'Derecha (F32:K44 — Lateral / Calle)', 'badge-warn')}
+        </div>
+      `;
+    } else if (tipo === 'PARTICULAR') {
+      bar.classList.add('ent-particular');
+      bar.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="font-size:0.86rem; font-weight:800; color:#1E40AF;">
+            Portada Avalúo Particular / Privado — 1 Fotografía Principal Centrada en Portada
+          </div>
+          <small style="color:#475569; font-size:0.76rem;">Elige la foto en el selector o pulsa el botón <b>Portada</b> sobre cualquier foto abajo.</small>
+        </div>
+        <div class="portada-slots-grid" style="grid-template-columns: minmax(290px, 560px);">
+          ${renderSlotPortadaHTML(1, 'PORTADA', 'Fotografía Principal de Portada (.docx)', '')}
+        </div>
+      `;
+    } else {
+      bar.classList.add('ent-caceenp');
+      bar.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="font-size:0.85rem; font-weight:800; color:#166534;">
+            Formato Cooperativa CACEENP (SA-FOR-01) — Portada Formal Textual (Sin foto en carátula)
+          </div>
+          <small style="color:#334155; font-size:0.78rem;">Todas las fotografías seleccionadas abajo se organizan automáticamente en los <b>Anexos Fotográficos 1 al 7</b>.</small>
+        </div>
+      `;
+    }
   }
 
   function obtenerOpcionesAnexoSegunFormato(anexoActual) {
@@ -2752,19 +3068,41 @@
     actualizarLabelsPortada();
     const cont = document.getElementById('galeriaFotosContainer');
     cont.innerHTML = '';
+    const tipo = obtenerTipoEntidadActual();
+    const resP1 = tipo !== 'CACEENP' ? resolverFotoPortadaUI(1) : { hit: null };
+    const resP2 = tipo === 'BAC' ? resolverFotoPortadaUI(2) : { hit: null };
+    const p1Filename = (resP1 && resP1.hit && resP1.hit.f) ? resP1.hit.f.filename : '';
+    const p2Filename = (resP2 && resP2.hit && resP2.hit.f) ? resP2.hit.f.filename : '';
+
     FOTOS_EXPEDIENTE.forEach((f, idx) => {
       if (!f.mimetype || !f.mimetype.startsWith('image/')) return;
-      const esP1 = DATOS_ACTUALES.portada_foto_1 && DATOS_ACTUALES.portada_foto_1 === (f.etiqueta || f.filename);
-      const esP2 = DATOS_ACTUALES.portada_foto_2 && DATOS_ACTUALES.portada_foto_2 === (f.etiqueta || f.filename);
+      const esP1 = Boolean(p1Filename && f.filename === p1Filename);
+      const esP2 = Boolean(tipo === 'BAC' && p2Filename && f.filename === p2Filename);
       const imgSrc = f.base64 ? `data:${f.mimetype};base64,${f.base64}` : (f.thumbUrl || f.driveUrl || '');
+
+      let botonesPortadaCard = '';
+      if (tipo === 'BAC') {
+        botonesPortadaCard = `
+          <button type="button" class="${esP1 ? 'btn-portada-active-p1' : 'sec'}" style="padding:3px 8px; font-size:0.74rem;" onclick="asignarPortada(1, ${idx})" title="Asignar como Foto Portada Izquierda (P1)">${esP1 ? '★ P1' : 'P1'}</button>
+          <button type="button" class="${esP2 ? 'btn-portada-active-p2' : 'sec'}" style="padding:3px 8px; font-size:0.74rem;" onclick="asignarPortada(2, ${idx})" title="Asignar como Foto Portada Derecha (P2)">${esP2 ? '★ P2' : 'P2'}</button>
+        `;
+      } else if (tipo === 'PARTICULAR') {
+        botonesPortadaCard = `
+          <button type="button" class="${esP1 ? 'btn-portada-active-p1' : 'sec'}" style="padding:3px 9px; font-size:0.74rem;" onclick="asignarPortada(1, ${idx})" title="Usar esta fotografía en la portada del Avalúo Particular">${esP1 ? '★ En Portada' : 'Portada'}</button>
+        `;
+      }
+
+      const borderStyle = esP1
+        ? 'border:2.5px solid #1D4ED8; box-shadow:0 4px 12px rgba(29,78,216,0.16);'
+        : (esP2 ? 'border:2.5px solid #D97706; box-shadow:0 4px 12px rgba(217,119,6,0.16);' : '');
+
       cont.innerHTML += `
-        <div class="foto-card" style="${(esP1 || esP2) ? 'border:2px solid ' + (esP1 ? '#1D4ED8' : '#D97706') + ';' : ''}">
+        <div class="foto-card" style="${borderStyle}">
           <img src="${imgSrc}" loading="lazy" />
           <div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
             ${f.requiere_poligono ? '<span class="badge badge-warn">Sugerido: Linderos</span>' : '<span class="badge">Imagen</span>'}
-            <div style="display:flex; gap:4px;">
-              <button type="button" class="${esP1 ? '' : 'sec'}" style="padding:3px 7px; font-size:0.74rem;" onclick="asignarPortada(1, ${idx})" title="Foto Portada 1">P1</button>
-              <button type="button" class="${esP2 ? 'warn' : 'sec'}" style="padding:3px 7px; font-size:0.74rem;" onclick="asignarPortada(2, ${idx})" title="Foto Portada 2">P2</button>
+            <div style="display:flex; gap:4px; align-items:center;">
+              ${botonesPortadaCard}
               <button type="button" class="warn" style="padding:3px 8px; font-size:0.74rem;" onclick="abrirEditorPoligono(${idx})">Linderos</button>
             </div>
           </div>
