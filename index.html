@@ -1499,13 +1499,45 @@
     });
   }
 
-  function optimizeLegalImage(file, maxDim = 1280) {
+  // v79.6 Paso 2: Nitidez sin pérdida para Folios Reales SURE / documentos legales + recorte automático 1:1 (<1568px) para tablas anchas
+  function optimizeLegalImage(file, maxDim = 2560) {
     return new Promise((resolve) => {
       const reader = new FileReader();
       reader.onload = ev => {
+        const rawDataUrl = ev.target.result;
+        const rawB64 = rawDataUrl.split(',')[1] || '';
         const img = new Image();
         img.onload = () => {
-          let w = img.width, h = img.height;
+          const origW = img.width, origH = img.height;
+          let zoomCrop = null;
+
+          // Si es captura ancha de PC (ej. Folio Real SURE 2518x1264), generar recorte izquierdo 1:1 (<=1550px) donde están No. Asiento, Derechos y Gravámenes para evitar que la API reescale dígitos pequeños
+          const esTablaAncha = origW >= 1700 && origW > origH * 1.25;
+          const esNombreLegal = /folio|sure|sinap|catastr/i.test(file.name || '');
+          if (esTablaAncha && esNombreLegal) {
+            const cropW = Math.min(origW, 1550);
+            const cropH = Math.min(origH, 1550);
+            const cropY = origH > 1550 ? Math.max(0, origH - 1550) : 0; // priorizar mitad inferior (Resúmenes, Derechos, Gravámenes)
+            const cz = document.createElement('canvas');
+            cz.width = cropW; cz.height = cropH;
+            const ctxZ = cz.getContext('2d');
+            ctxZ.fillStyle = '#FFFFFF';
+            ctxZ.fillRect(0, 0, cropW, cropH);
+            ctxZ.drawImage(img, 0, cropY, cropW, cropH, 0, 0, cropW, cropH);
+            zoomCrop = {
+              filename: 'SURE_ZOOM_' + file.name.replace(/\.[a-z0-9]+$/i, '') + '.png',
+              base64: cz.toDataURL('image/png').split(',')[1],
+              mimetype: 'image/png'
+            };
+          }
+
+          // Si el archivo original ya es liviano (< 2.2 MB) y <= maxDim, subirlo INTACTO sin pérdida de píxeles
+          if (file.size <= 2200000 && origW <= maxDim && origH <= maxDim && (file.type === 'image/png' || file.type === 'image/jpeg')) {
+            resolve({ base64: rawB64, mimetype: file.type, zoomCrop: zoomCrop });
+            return;
+          }
+
+          let w = origW, h = origH;
           if (w > maxDim || h > maxDim) {
             if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
             else { w = Math.round((w * maxDim) / h); h = maxDim; }
@@ -1513,13 +1545,15 @@
           const c = document.createElement('canvas');
           c.width = w; c.height = h;
           const ctx = c.getContext('2d');
+          ctx.fillStyle = '#FFFFFF'; // Evita fondo negro al convertir PNG transparente a JPEG
+          ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
-          resolve({ base64: c.toDataURL('image/jpeg', 0.78).split(',')[1], mimetype: 'image/jpeg' });
+          resolve({ base64: c.toDataURL('image/jpeg', 0.92).split(',')[1], mimetype: 'image/jpeg', zoomCrop: zoomCrop });
         };
-        img.onerror = () => resolve({ base64: ev.target.result.split(',')[1], mimetype: file.type || 'image/jpeg' });
-        img.src = ev.target.result;
+        img.onerror = () => resolve({ base64: rawB64, mimetype: file.type || 'image/jpeg', zoomCrop: null });
+        img.src = rawDataUrl;
       };
-      reader.onerror = () => resolve({ base64: '', mimetype: file.type || 'image/jpeg' });
+      reader.onerror = () => resolve({ base64: '', mimetype: file.type || 'image/jpeg', zoomCrop: null });
       reader.readAsDataURL(file);
     });
   }
@@ -1534,11 +1568,11 @@
       await Promise.all(slice.map(async (file) => {
         const isImg = file.type.startsWith('image/');
         const msg = esLegal
-          ? `Comprimiendo y subiendo documento legal (${Math.min(done + 1, arr.length)}/${arr.length})...`
+          ? `Subiendo documento legal en alta nitidez (${Math.min(done + 1, arr.length)}/${arr.length})...`
           : `Subiendo archivo (${Math.min(done + 1, arr.length)}/${arr.length})...`;
         statusEl.innerText = msg;
         const prep = isImg
-          ? (esLegal ? await optimizeLegalImage(file, 1280) : await optimizeImage(file, 1800))
+          ? (esLegal ? await optimizeLegalImage(file, 2560) : await optimizeImage(file, 1800))
           : await fileToBase64(file);
         await apiCall({
           action: 'upload_doc',
@@ -1547,6 +1581,15 @@
           mimetype: prep.mimetype,
           base64: prep.base64
         });
+        if (esLegal && prep && prep.zoomCrop && prep.zoomCrop.base64) {
+          await apiCall({
+            action: 'upload_doc',
+            expediente_id: expId,
+            filename: prep.zoomCrop.filename,
+            mimetype: prep.zoomCrop.mimetype,
+            base64: prep.zoomCrop.base64
+          });
+        }
         done++;
       }));
     }
