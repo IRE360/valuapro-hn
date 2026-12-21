@@ -387,9 +387,8 @@
   </div>
   <div id="userBar" class="hidden" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
     <button class="sec" type="button" onclick="nuevoExpedienteLimpio()" style="padding:7px 13px; font-size:0.82rem;">Nuevo</button>
-    <select id="valuadorSelect" onchange="cambiarValuadorActivo()" style="width:auto; margin:0; padding:6px 10px; font-size:0.82rem; background:#F8FAFC; color:var(--navy); border:1px solid #CBD5E1; border-radius:6px; font-weight:600;">
-      <option value="Carlos Alberto Murillo Zambrano|REGRV-VA-66-2025">Valuador: Ing. Carlos A. Murillo (REGRV-VA-66-2025)</option>
-      <option value="Stevens Brocato|ADMIN-VALUAPRO">Valuador: Stevens Brocato (Administrador)</option>
+    <select id="valuadorSelect" onchange="cambiarValuadorActivo()" style="width:auto; margin:0; padding:6px 10px; font-size:0.82rem; background:#F8FAFC; color:var(--navy); border:1px solid #CBD5E1; border-radius:6px; font-weight:600;" title="Perito valuador firmante en los reportes">
+      <option value="Carlos Alberto Murillo Zambrano|REGRV-VA-66-2025">Firmante: Ing. Carlos A. Murillo (REGRV-VA-66-2025)</option>
     </select>
     <span id="userEmailLabel" style="font-size:0.83rem; color:#475569; font-weight:600;"></span>
     <button class="sec" type="button" onclick="abrirModalUsuarios()" style="padding:7px 13px; font-size:0.82rem;">Accesos</button>
@@ -1246,12 +1245,8 @@
     document.getElementById('userBar').classList.remove('hidden');
     document.getElementById('userEmailLabel').innerText = USER_EMAIL;
     const vSel = document.getElementById('valuadorSelect');
-    if (vSel && USER_EMAIL) {
-      if (USER_EMAIL.toLowerCase().includes('stevens')) {
-        vSel.value = 'Stevens Brocato|ADMIN-VALUAPRO';
-      } else {
-        vSel.value = 'Carlos Alberto Murillo Zambrano|REGRV-VA-66-2025';
-      }
+    if (vSel) {
+      vSel.value = 'Carlos Alberto Murillo Zambrano|REGRV-VA-66-2025';
     }
     actualizarEstiloEntidad();
     cargarExpedientes();
@@ -2521,7 +2516,16 @@
     document.getElementById('ed_obs').value = (d.observaciones_finales || d.observaciones_legales || '').slice(0, 1150);
 
     const comp = d.componentes_conservacion || {};
-    const fmtC = (obj, fallback) => obj && (obj.material || obj.estado) ? [obj.material, obj.estado].filter(Boolean).join(' / ') : (fallback || '');
+    const fmtC = (obj, fallback) => {
+      if (obj && (obj.material || obj.estado)) {
+        const m = String(obj.material || '').trim();
+        const e = String(obj.estado || '').trim();
+        if ((/^n$/i.test(m) && /^a$/i.test(e)) || /^n\/?a$/i.test(m)) return 'N/A';
+        if (e && /^n\/?a$/i.test(e) && /^n\/?a$/i.test(m)) return 'N/A';
+        return [m, e].filter(Boolean).join(' / ');
+      }
+      return fallback || '';
+    };
     document.getElementById('ed_comp_pisos').value = fmtC(comp.pisos, mat.piso);
     document.getElementById('ed_comp_paredes_ext').value = fmtC(comp.paredes_ext, mat.paredes_ext);
     document.getElementById('ed_comp_paredes_int').value = fmtC(comp.paredes_int, mat.paredes_int);
@@ -2662,15 +2666,31 @@
       pintura: document.getElementById('ed_pintura').value
     });
 
-    const parseC = (id) => {
-      const parts = (document.getElementById(id).value || '').split('/').map(x => x.trim());
-      return { material: parts[0] || '', estado: parts[1] || '', obs: '' };
-    };
-    const extTriplet = (document.getElementById('ed_comp_exteriores').value || '').split('|').map(x => x.trim());
+    const esEstadoCompUI = (s) => /^(muy\s+buen[oa]?|buen[oa]?|intermedi[oa]?|regular|deficiente|mal[oa]?|muy\s+mal[oa]?|demolici[oó]?n|[oó]?ptim[oa]?|nuev[oa]?|excelente|n\/?a|no\s+aplica|-)$/i.test(String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim());
     const parseRawPair = (raw) => {
-      const p = String(raw || '').split('/').map(x => x.trim());
-      return { material: p[0] || '', estado: p[1] || '', obs: '' };
+      const str = String(raw || '').trim();
+      if (!str) return { material: '', estado: '', obs: '' };
+      if (/^n\/?a$/i.test(str) || /^no\s+aplica$/i.test(str)) return { material: 'N/A', estado: 'N/A', obs: '' };
+      const rawSegs = str.split('/').map(x => x.trim()).filter(Boolean);
+      const segs = [];
+      for (let i = 0; i < rawSegs.length; i++) {
+        if (/^n$/i.test(rawSegs[i]) && i + 1 < rawSegs.length && /^a$/i.test(rawSegs[i + 1])) {
+          segs.push('N/A');
+          i++;
+        } else {
+          segs.push(rawSegs[i]);
+        }
+      }
+      if (segs.length === 1 && /^n\/?a$/i.test(segs[0])) return { material: 'N/A', estado: 'N/A', obs: '' };
+      const estDef = document.getElementById('ed_estado_general').value || 'Bueno';
+      const last = segs[segs.length - 1];
+      if (segs.length >= 2 && esEstadoCompUI(last)) {
+        return { material: segs.slice(0, -1).join(' / '), estado: /^n\/?a$/i.test(last) ? 'N/A' : last, obs: '' };
+      }
+      return { material: segs.join(' / '), estado: estDef, obs: '' };
     };
+    const parseC = (id) => parseRawPair((document.getElementById(id) || {}).value || '');
+    const extTriplet = (document.getElementById('ed_comp_exteriores').value || '').split('|').map(x => x.trim());
     DATOS_ACTUALES.componentes_conservacion = Object.assign({}, DATOS_ACTUALES.componentes_conservacion || {}, {
       pisos: parseC('ed_comp_pisos'),
       paredes_ext: parseC('ed_comp_paredes_ext'),
@@ -2724,6 +2744,13 @@
       const parts = val.split('|').map(x => x.trim());
       document.getElementById('ed_utm_x').value = parts[0] || '';
       document.getElementById('ed_utm_y').value = parts[1] || '';
+    } else if (campo === 'linderos' && Array.isArray(h.linderos_sugeridos) && h.linderos_sugeridos.length > 0) {
+      DATOS_ACTUALES.linderos = JSON.parse(JSON.stringify(h.linderos_sugeridos));
+      renderLinderosUI();
+      dibujarMachote(DATOS_ACTUALES);
+    } else if (campo === 'explicacion_colindancias') {
+      DATOS_ACTUALES.explicacion_colindancias = val;
+      DATOS_ACTUALES.colindancias_iguales_escritura = false;
     } else {
       const mapaInputs = {
         propietario: 'ed_propietario',
@@ -2820,7 +2847,7 @@
         const pillStyle = esRojo
           ? 'background:#FEE2E2; color:#991B1B; border:1px solid #FCA5A5;'
           : 'background:#FEF3C7; color:#92400E; border:1px solid #FDE68A;';
-        const puedeAplicar = Boolean(h.valor_sugerido && h.campo && h.campo !== 'mejoras_calculo' && h.campo !== 'linderos');
+        const puedeAplicar = Boolean((h.valor_sugerido || (Array.isArray(h.linderos_sugeridos) && h.linderos_sugeridos.length)) && h.campo && h.campo !== 'mejoras_calculo');
         return `<tr>
           <td>
             <span class="badge" style="${pillStyle}">${esRojo ? 'CRÍTICO' : 'REVISAR'}</span>
