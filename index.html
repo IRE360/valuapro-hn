@@ -1025,6 +1025,15 @@
   // TABLA OFICIAL ROSS-HEIDECKE + GEODESIA WGS84 -> UTM ZONA 16N
   // ==========================================================================
   // v78: Escala exacta calibrada con los libros 'Valoracion de Edificaciones' del Ing. Carlos Murillo
+  function roundExcelUI(val, dec) {
+    const n = Number(val || 0);
+    if (!isFinite(n) || n === 0) return 0;
+    const sign = n < 0 ? -1 : 1;
+    const snapped = parseFloat(Math.abs(n).toFixed(12));
+    const factor = Math.pow(10, dec || 0);
+    return sign * (Math.floor(snapped * factor + 0.5 + 1e-9) / factor);
+  }
+
   function factorHeideckeUI(estadoRaw) {
     const e = String(estadoRaw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     if (!e) return 0.97480;
@@ -1876,9 +1885,9 @@
       const est = m.estado_conservacion || estDef;
       const fEst = factorHeideckeUI(est);
       const kEdad = (vut > 0 && edad > 0) ? (0.5 * ((edad / vut) + Math.pow(edad / vut, 2))) : 0;
-      const depTotal = fEst <= 0 ? 1 : Math.round(Math.max(0, Math.min(0.95, 1 - ((1 - kEdad) * fEst))) * 1000000) / 1000000;
-      const puDep = fEst <= 0 ? 0 : Math.round(pu * (1 - depTotal) * 100) / 100;
-      const subVnr = Math.round(area * puDep * 100) / 100;
+      const depTotal = fEst <= 0 ? 1 : roundExcelUI(Math.max(0, Math.min(0.95, 1 - ((1 - kEdad) * fEst))), 6);
+      const puDep = fEst <= 0 ? 0 : roundExcelUI(pu * (1 - depTotal), 2);
+      const subVnr = roundExcelUI(area * puDep, 2);
 
       m.unidad = unidad;
       m.vut = vut;
@@ -1920,9 +1929,15 @@
       if (campo === 'descripcion') {
         m.vut = vutSugeridaPorNombre(valor, parseInt(document.getElementById('ed_vut').value, 10) || 60);
         m.unidad = unidadSugeridaPorNombreUI(valor);
+        if (m.unidad === 'UND' && (!m.area || Number(m.area) <= 0)) {
+          m.area = 1;
+        }
         if ((!m.pu_lps || Number(m.pu_lps) <= 0) && valor.trim() !== '') {
           m.pu_lps = inferirCostoUnitarioVRNPorObraUI(valor);
         }
+      }
+      if (campo === 'unidad' && String(valor).toUpperCase() === 'UND' && (!m.area || Number(m.area) <= 0)) {
+        m.area = 1;
       }
       if (campo === 'estado_conservacion') {
         m.factor_estado = factorHeideckeUI(valor);
@@ -1935,7 +1950,7 @@
   function agregarPresetMejora(desc, area, unidad, pu, vut) {
     if (!Array.isArray(DATOS_ACTUALES.mejoras_calculo)) DATOS_ACTUALES.mejoras_calculo = [];
     const edadDef = parseInt(document.getElementById('ed_edad').value, 10) || 0;
-    const estDef = document.getElementById('ed_estado_general').value || 'Regular';
+    const estDef = document.getElementById('ed_estado_general').value || 'Bueno';
     DATOS_ACTUALES.mejoras_calculo.push({
       descripcion: desc,
       area: area,
@@ -2066,7 +2081,7 @@
     const fmtN = n => 'L. ' + Number(n).toLocaleString('en-US');
     grid.innerHTML = grp.items.map(it => {
       const kEdad = (it.vut > 0 && edadActual > 0) ? (0.5 * ((edadActual / it.vut) + Math.pow(edadActual / it.vut, 2))) : 0;
-      const dep = fEst <= 0 ? 1 : Math.round(Math.max(0, Math.min(0.95, 1 - ((1 - kEdad) * fEst))) * 1000000) / 1000000;
+      const dep = fEst <= 0 ? 1 : roundExcelUI(Math.max(0, Math.min(0.95, 1 - ((1 - kEdad) * fEst))), 6);
       const puNeto = fEst <= 0 ? 0 : Math.round(it.pu * (1 - dep));
       return `<button type="button" class="cat-item-card" onclick="insertarItemCatalogoCard('${it.id}')">
         <div class="cat-item-title">
@@ -2124,7 +2139,7 @@
   function recalcularTotalesVivo() {
     const areaV2 = parseFloat(document.getElementById('ed_area_v2').value) || 0;
     const vuV2 = parseFloat(document.getElementById('ed_vu_v2').value) || 0;
-    const totTerreno = Math.round(areaV2 * vuV2 * 100) / 100;
+    const totTerreno = roundExcelUI(areaV2 * vuV2, 2);
 
     let totVrn = 0, totVnr = 0, areaTechadaM2 = 0;
     (DATOS_ACTUALES.mejoras_calculo || []).forEach(m => {
@@ -2132,16 +2147,16 @@
       const pu = Number(m.pu_lps || 0);
       const vut = Number(m.vut || 60);
       const edad = Number(m.edad || 0);
-      const fEst = factorHeideckeUI(m.estado_conservacion || 'Regular');
+      const fEst = factorHeideckeUI(m.estado_conservacion || 'Bueno');
       const kEdad = (vut > 0 && edad > 0) ? (0.5 * ((edad / vut) + Math.pow(edad / vut, 2))) : 0;
-      const dep = fEst <= 0 ? 1 : Math.round(Math.max(0, Math.min(0.95, 1 - ((1 - kEdad) * fEst))) * 1000000) / 1000000;
-      const puDep = fEst <= 0 ? 0 : Math.round(pu * (1 - dep) * 100) / 100;
-      totVrn += Math.round(a * pu * 100) / 100;
-      totVnr += Math.round(a * puDep * 100) / 100;
-      if (esObraTechadaM2UI(m.descripcion, m.unidad)) areaTechadaM2 += a;
+      const dep = fEst <= 0 ? 1 : roundExcelUI(Math.max(0, Math.min(0.95, 1 - ((1 - kEdad) * fEst))), 6);
+      const puDep = fEst <= 0 ? 0 : roundExcelUI(pu * (1 - dep), 2);
+      totVrn = roundExcelUI(totVrn + roundExcelUI(a * pu, 2), 2);
+      totVnr = roundExcelUI(totVnr + roundExcelUI(a * puDep, 2), 2);
+      if (esObraTechadaM2UI(m.descripcion, m.unidad)) areaTechadaM2 = roundExcelUI(areaTechadaM2 + a, 2);
     });
 
-    const granTotal = totTerreno + totVnr;
+    const granTotal = roundExcelUI(totTerreno + totVnr, 2);
     const fmt = n => 'L. ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const box = document.getElementById('resumenTotalesVivo');
     if (box) {
@@ -2234,6 +2249,7 @@
       { test: /\b(terraza|balc[oó]n)\b/i, dup: /terraza|balcon/, kw: '(?:terraza|balcon)', desc: 'Terraza techada', areaDef: 16, unid: 'M2', vut: 40 },
       { test: /\b(bodega)\b/i, dup: /bodega/, kw: 'bodega', desc: 'Bodega exterior', areaDef: 12, unid: 'M2', vut: 40 },
       { test: /\b(muros?\s+perimetral|cerco\s+perimetral|muro\s+de\s+bloque)\b/i, dup: /muro|cerco/, kw: 'muro(?:s)?(?: perimetral)?', desc: 'Muro perimetral de bloque', areaDef: 0, unid: 'ML', vut: 40 },
+      { test: /\b(piso\s+exterior\s+enchapado|patio\s+frontal\s+enchapado|patio\s+enchapado)\b/i, dup: /piso exterior|patio.*enchapado/, kw: '(?:piso exterior|patio(?: frontal)? enchapado)', desc: 'Piso exterior patio frontal enchapado', areaDef: 30, unid: 'M2', vut: 40 },
       { test: /\b(aceras?\s+perimetral|aceras?\s+exteriores|huellas\s+de\s+estacionamiento)\b/i, dup: /acera|huella/, kw: '(?:aceras?|huellas)', desc: 'Aceras y huellas de concreto', areaDef: 25, unid: 'M2', vut: 40 },
       { test: /\b(piscina)\b/i, dup: /piscina/, kw: 'piscina', desc: 'Piscina', areaDef: 24, unid: 'M2', vut: 40 },
       { test: /\b(cisterna|fosa\s+s[eé]ptica)\b/i, dup: /cisterna|fosa/, kw: '(?:cisterna|fosa)', desc: 'Cisterna / Fosa séptica', areaDef: 1, unid: 'UND', vut: 40 },
@@ -4020,10 +4036,10 @@
         renderTablaUsuariosModal(res.usuarios || [], res.puede_editar);
         st.innerText = '';
       } else {
-        st.innerText = res.error || 'Actualiza Código.gs a v79.6 para gestionar usuarios aquí.';
+        st.innerText = res.error || 'Actualiza Código.gs a v79.9 para gestionar usuarios aquí.';
       }
     } catch (e) {
-      st.innerText = 'Actualiza Código.gs a v79.6 para gestionar usuarios desde este panel.';
+      st.innerText = 'Actualiza Código.gs a v79.9 para gestionar usuarios desde este panel.';
     }
   }
 
