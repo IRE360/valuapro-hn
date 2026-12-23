@@ -577,7 +577,7 @@
           <div><label>Aldea (N/A si es Urbana)</label><input id="ed_aldea" placeholder="N/A" oninput="marcarAmarillos()" /></div>
           <div>
             <label>Naturaleza del Área (D17)</label>
-            <select id="ed_naturaleza" onchange="recalcularTotalesVivo()" onchange="marcarAmarillos()">
+            <select id="ed_naturaleza" onchange="recalcularTotalesVivo(); marcarAmarillos();">
               <option value="URBANA">URBANA</option>
               <option value="RURAL">RURAL</option>
             </select>
@@ -2042,7 +2042,7 @@
   function renderEstacionesUI() {
     const ests = DATOS_ACTUALES.estaciones_poligono || [];
     if (!ests.length) {
-      document.getElementById('tablaEstacionesContainer').innerHTML = '<small style="color:#64748B;">Sin estaciones topográficas especiales (se usarán los 4 rumbos cardinales; agrega estaciones aquí si el lote es poligonal irregular de 5, 6, 8+ lados o usa rumbos como N 45° 30' E).</small>';
+      document.getElementById('tablaEstacionesContainer').innerHTML = '<small style="color:#64748B;">Sin estaciones topográficas especiales (se usarán los 4 rumbos cardinales; agrega estaciones aquí si el lote es poligonal irregular de 5, 6, 8+ lados o usa rumbos como N 45° 30′ E).</small>';
       return;
     }
     let html = '<table><thead><tr><th style="width:155px;">Tramo / Estación</th><th style="width:138px;">Rumbo / Azimut</th><th style="width:105px;">Esc. (m)</th><th style="width:105px;">Campo (m)</th><th>Colindancia</th><th style="width:46px;"></th></tr></thead><tbody>';
