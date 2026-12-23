@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ValúaPro HN v80.0 — Gestión Inteligente de Avalúos</title>
+  <title>ValúaPro — Gestión Inteligente de Avalúos</title>
   <style>
     :root {
       --navy: #0A1931;
@@ -382,8 +382,8 @@
 
 <header>
   <div>
-    <h1>ValúaPro HN — Sistema Profesional de Avalúos</h1>
-    <small>Gestión Inteligente de Avalúos · v80.0</small>
+    <h1>ValúaPro — Sistema Profesional de Avalúos</h1>
+    <small>Gestión Inteligente de Avalúos</small>
   </div>
   <div id="userBar" class="hidden" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
     <button class="sec" type="button" onclick="nuevoExpedienteLimpio()" style="padding:7px 13px; font-size:0.82rem;">Nuevo</button>
@@ -577,7 +577,7 @@
           <div><label>Aldea (N/A si es Urbana)</label><input id="ed_aldea" placeholder="N/A" oninput="marcarAmarillos()" /></div>
           <div>
             <label>Naturaleza del Área (D17)</label>
-            <select id="ed_naturaleza" onchange="marcarAmarillos()">
+            <select id="ed_naturaleza" onchange="recalcularTotalesVivo()" onchange="marcarAmarillos()">
               <option value="URBANA">URBANA</option>
               <option value="RURAL">RURAL</option>
             </select>
@@ -636,6 +636,11 @@
           </div>
         </div>
 
+        <!-- INDICADOR EN VIVO: DIFERENCIA ESCRITURA VS CAMPO (TOLERANCIA 4% URBANA / 10% RURAL + PRINCIPIO CONSERVADOR) -->
+        <div id="badgeDiferenciaAreas" style="margin:-2px 0 10px; font-size:0.79rem; padding:7px 11px; border-radius:7px; background:#F8FAFC; border:1px solid #CBD5E1; color:#334155;">
+          Verificando superficie legal vs. campo...
+        </div>
+
         <!-- PONDERADOR DE TERRENO (PLANO VS BARRANCO / PENDIENTE) -->
         <div id="boxPonderadorTerreno" class="subpanel hidden">
           <div style="font-weight:700; font-size:0.84rem; color:var(--navy); margin-bottom:8px;">Ponderación Técnica por Aprovechamiento Topográfico (Terreno Útil vs. Quebrada / Barranco / Servidumbre)</div>
@@ -655,17 +660,48 @@
 
         <div class="linderos-box">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:8px;">
-            <label style="margin:0; font-size:0.83rem; color:#0A1931;">Rumbos Cardinales y Colindancias ★ (BAC / CACEENP)</label>
-            <button type="button" class="sec" style="padding:4px 10px; font-size:0.76rem; background:#FFFFFF;" onclick="agregarLinderoCard()">+ Agregar Rumbo</button>
+            <label style="margin:0; font-size:0.83rem; color:#0A1931;">Rumbos Cardinales y Colindancias según Escritura ★ (BAC / CACEENP / Particular)</label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="sec" id="btnToggleLinderosCampo" style="padding:4px 10px; font-size:0.76rem; background:#FFFBEB; border-color:#F59E0B; color:#92400E;" onclick="toggleLinderosCampoUI()">Medidas Distintas en Campo</button>
+              <button type="button" class="sec" style="padding:4px 10px; font-size:0.76rem; background:#FFFFFF;" onclick="agregarLinderoCard()">+ Agregar Rumbo</button>
+            </div>
           </div>
           <div id="tablaLinderosContainer"></div>
+
+          <!-- LINDEROS VERIFICADOS EN CAMPO (OPCIONAL: SOLO CUANDO DIFIEREN DE ESCRITURA) -->
+          <div id="boxLinderosCampo" class="hidden" style="margin-top:10px; padding:10px; background:#FFFBEB; border:1px solid #FDE68A; border-radius:7px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+              <label style="margin:0; font-size:0.8rem; color:#92400E;">Medidas y Colindancias Verificadas en Campo (Opcional — si difieren de escritura)</label>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="sec" style="padding:3px 9px; font-size:0.74rem; background:#FFFFFF;" onclick="copiarEscrituraACampoLinderos()">Copiar desde Escritura</button>
+                <button type="button" class="sec" style="padding:3px 9px; font-size:0.74rem; background:#FFFFFF;" onclick="agregarLinderoCampoCard()">+ Lado Campo</button>
+                <button type="button" class="sec" style="padding:3px 9px; font-size:0.74rem; background:#FFFFFF; color:#B91C1C;" onclick="limpiarLinderosCampoUI()">Usar Iguales a Escritura</button>
+              </div>
+            </div>
+            <div id="tablaLinderosCampoContainer"></div>
+          </div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 6px; flex-wrap:wrap; gap:8px;">
-          <label style="margin:0;">Poligonal por Estaciones Topográficas (Opcional — Formato Particular)</label>
-          <button type="button" class="sec" style="padding:4px 10px; font-size:0.76rem;" onclick="agregarEstacionPoligono()">+ Agregar Estación (Ej. Estación A a 2)</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 6px; flex-wrap:wrap; gap:8px;">
+          <label style="margin:0; font-size:0.83rem; color:#0A1931;">Poligonal por Estaciones y Rumbos Topográficos (Terrenos Irregulares 3–12+ Lados — BAC / CACEENP / Particular)</label>
+          <button type="button" class="sec" style="padding:4px 10px; font-size:0.76rem;" onclick="agregarEstacionPoligono()">+ Agregar Estación (Ej. Punto A → B)</button>
         </div>
-        <div id="tablaEstacionesContainer" style="margin-bottom:8px;"></div>
+        <div id="tablaEstacionesContainer" style="margin-bottom:10px;"></div>
+
+        <!-- OBSERVACIONES DE MEDIDAS Y COLINDANCIAS (BAC G48 / CACEENP / NOTA PARTICULAR) -->
+        <div style="margin-top:8px; padding:10px 12px; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:8px;">
+            <label for="ed_explicacion_colindancias" style="margin:0; font-size:0.81rem; color:#0A1931;">Observaciones de Medidas y Colindancias (BAC G48 · CACEENP · Nota Particular)</label>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <label style="margin:0; font-size:0.77rem; font-weight:600; color:#334155; cursor:pointer; display:flex; align-items:center; gap:4px;">
+                <input type="checkbox" id="ed_colindancias_iguales" checked onchange="alCambiarCheckColindanciasIguales()" style="width:auto; margin:0;" />
+                Coinciden con escritura (deja G48 vacía en BAC)
+              </label>
+              <button type="button" class="sec" style="padding:3px 9px; font-size:0.74rem; background:#FFFFFF; color:#0F766E; border-color:#0F766E;" onclick="autoRedactarNotaColindanciasUI()">Auto-redactar nota 4%/10%</button>
+            </div>
+          </div>
+          <textarea id="ed_explicacion_colindancias" rows="2" placeholder="Si las medidas o colindancias verificadas en campo difieren de la escritura, explica aquí la variación (se imprime en G48 de BAC, cuadro de observaciones de CACEENP y nota aclaratoria de Particular)..." oninput="DATOS_ACTUALES.explicacion_colindancias=this.value;"></textarea>
+        </div>
       </div>
 
       <!-- BLOQUE D -->
@@ -1929,18 +1965,95 @@
     dibujarMachote(DATOS_ACTUALES);
   }
 
+  function toggleLinderosCampoUI(forzarAbrir) {
+    const box = document.getElementById('boxLinderosCampo');
+    if (!box) return;
+    if (forzarAbrir === true) box.classList.remove('hidden');
+    else if (forzarAbrir === false) box.classList.add('hidden');
+    else box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden')) {
+      if (!Array.isArray(DATOS_ACTUALES.linderos_campo) || DATOS_ACTUALES.linderos_campo.length === 0) {
+        copiarEscrituraACampoLinderos();
+      } else {
+        renderLinderosCampoUI();
+      }
+    }
+  }
+
+  function copiarEscrituraACampoLinderos() {
+    const base = Array.isArray(DATOS_ACTUALES.linderos) && DATOS_ACTUALES.linderos.length
+      ? DATOS_ACTUALES.linderos
+      : [{ rumbo: 'Norte', medida_m: 0, colindante: '' }, { rumbo: 'Sur', medida_m: 0, colindante: '' }, { rumbo: 'Este', medida_m: 0, colindante: '' }, { rumbo: 'Oeste', medida_m: 0, colindante: '' }];
+    DATOS_ACTUALES.linderos_campo = base.map(l => ({
+      rumbo: (l && l.rumbo) || '',
+      medida_m: Number((l && l.medida_m) || 0),
+      colindante: (l && l.colindante) || ''
+    }));
+    renderLinderosCampoUI();
+    recalcularTotalesVivo();
+    dibujarMachote(DATOS_ACTUALES);
+  }
+
+  function limpiarLinderosCampoUI() {
+    DATOS_ACTUALES.linderos_campo = [];
+    renderLinderosCampoUI();
+    const box = document.getElementById('boxLinderosCampo');
+    if (box) box.classList.add('hidden');
+    recalcularTotalesVivo();
+    dibujarMachote(DATOS_ACTUALES);
+  }
+
+  function agregarLinderoCampoCard() {
+    if (!Array.isArray(DATOS_ACTUALES.linderos_campo)) DATOS_ACTUALES.linderos_campo = [];
+    DATOS_ACTUALES.linderos_campo.push({ rumbo: 'Norte', medida_m: 0, colindante: '' });
+    renderLinderosCampoUI();
+  }
+
+  function eliminarLinderoCampoCard(idx) {
+    DATOS_ACTUALES.linderos_campo.splice(idx, 1);
+    renderLinderosCampoUI();
+    recalcularTotalesVivo();
+    dibujarMachote(DATOS_ACTUALES);
+  }
+
+  function renderLinderosCampoUI() {
+    const cont = document.getElementById('tablaLinderosCampoContainer');
+    const box = document.getElementById('boxLinderosCampo');
+    if (!cont) return;
+    const lc = Array.isArray(DATOS_ACTUALES.linderos_campo) ? DATOS_ACTUALES.linderos_campo : [];
+    if (!lc.length) {
+      cont.innerHTML = '<small style="color:#92400E;">Sin diferencias de lados en campo registradas (se usan las medidas de escritura).</small>';
+      return;
+    }
+    if (box) box.classList.remove('hidden');
+    let html = '<table><thead><tr><th style="width:120px;">Rumbo</th><th style="width:130px;">Medida Campo (m)</th><th>Colindante en Campo</th><th style="width:46px;"></th></tr></thead><tbody>';
+    lc.forEach((l, idx) => {
+      html += `<tr>
+        <td><input value="${String(l.rumbo || '').replace(/"/g, '&quot;')}" onchange="DATOS_ACTUALES.linderos_campo[${idx}].rumbo=this.value; recalcularTotalesVivo(); dibujarMachote(DATOS_ACTUALES);" style="margin:0;"/></td>
+        <td><input type="number" step="0.01" value="${l.medida_m !== undefined ? l.medida_m : ''}" onchange="DATOS_ACTUALES.linderos_campo[${idx}].medida_m=parseFloat(this.value)||0; recalcularTotalesVivo(); dibujarMachote(DATOS_ACTUALES);" style="margin:0;"/></td>
+        <td><input value="${String(l.colindante || '').replace(/"/g, '&quot;')}" onchange="DATOS_ACTUALES.linderos_campo[${idx}].colindante=this.value; dibujarMachote(DATOS_ACTUALES);" style="margin:0;"/></td>
+        <td><button type="button" class="danger" onclick="eliminarLinderoCampoCard(${idx})">×</button></td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    cont.innerHTML = html;
+  }
+
   function renderEstacionesUI() {
     const ests = DATOS_ACTUALES.estaciones_poligono || [];
     if (!ests.length) {
-      document.getElementById('tablaEstacionesContainer').innerHTML = '<small style="color:#64748B;">Sin estaciones topográficas especiales (se usarán los rumbos cardinales salvo que agregues estaciones para formato Particular).</small>';
+      document.getElementById('tablaEstacionesContainer').innerHTML = '<small style="color:#64748B;">Sin estaciones topográficas especiales (se usarán los 4 rumbos cardinales; agrega estaciones aquí si el lote es poligonal irregular de 5, 6, 8+ lados o usa rumbos como N 45° 30' E).</small>';
       return;
     }
-    let html = '<table><thead><tr><th style="width:210px;">Tramo / Estación</th><th style="width:120px;">Distancia (m)</th><th>Colindancia / Rumbo</th><th style="width:50px;"></th></tr></thead><tbody>';
+    let html = '<table><thead><tr><th style="width:155px;">Tramo / Estación</th><th style="width:138px;">Rumbo / Azimut</th><th style="width:105px;">Esc. (m)</th><th style="width:105px;">Campo (m)</th><th>Colindancia</th><th style="width:46px;"></th></tr></thead><tbody>';
     ests.forEach((e, idx) => {
+      const mCamVal = (e.medida_campo_m !== undefined && e.medida_campo_m !== null && Number(e.medida_campo_m) > 0) ? e.medida_campo_m : '';
       html += `<tr>
-        <td><input value="${(e.tramo || '').replace(/"/g, '&quot;')}" placeholder="Estación A a la estación 2" onchange="DATOS_ACTUALES.estaciones_poligono[${idx}].tramo=this.value" style="margin:0;"/></td>
-        <td><input type="number" step="0.01" value="${e.medida_m !== undefined ? e.medida_m : ''}" onchange="DATOS_ACTUALES.estaciones_poligono[${idx}].medida_m=parseFloat(this.value)||0" style="margin:0;"/></td>
-        <td><input value="${(e.colindante || '').replace(/"/g, '&quot;')}" placeholder="por una parte calle y por otra propiedad de..." onchange="DATOS_ACTUALES.estaciones_poligono[${idx}].colindante=this.value" style="margin:0;"/></td>
+        <td><input value="${String(e.tramo || '').replace(/"/g, '&quot;')}" placeholder="Estación 1 a 2" onchange="DATOS_ACTUALES.estaciones_poligono[${idx}].tramo=this.value; dibujarMachote(DATOS_ACTUALES);" style="margin:0;"/></td>
+        <td><input value="${String(e.rumbo || '').replace(/"/g, '&quot;')}" placeholder="N 45° 30' E" onchange="DATOS_ACTUALES.estaciones_poligono[${idx}].rumbo=this.value; recalcularGiroCroquisPorRumbosLocal(); dibujarMachote(DATOS_ACTUALES);" style="margin:0;"/></td>
+        <td><input type="number" step="0.01" value="${e.medida_m !== undefined ? e.medida_m : ''}" onchange="DATOS_ACTUALES.estaciones_poligono[${idx}].medida_m=parseFloat(this.value)||0; recalcularTotalesVivo(); dibujarMachote(DATOS_ACTUALES);" style="margin:0;"/></td>
+        <td><input type="number" step="0.01" value="${mCamVal}" placeholder="Igual" onchange="DATOS_ACTUALES.estaciones_poligono[${idx}].medida_campo_m=parseFloat(this.value)||0; recalcularTotalesVivo(); dibujarMachote(DATOS_ACTUALES);" style="margin:0;"/></td>
+        <td><input value="${String(e.colindante || '').replace(/"/g, '&quot;')}" placeholder="Calle pública / Propiedad de..." onchange="DATOS_ACTUALES.estaciones_poligono[${idx}].colindante=this.value; recalcularGiroCroquisPorRumbosLocal(); dibujarMachote(DATOS_ACTUALES);" style="margin:0;"/></td>
         <td><button type="button" class="danger" onclick="eliminarEstacionPoligono(${idx})">×</button></td>
       </tr>`;
     });
@@ -1951,13 +2064,66 @@
   function agregarEstacionPoligono() {
     if (!Array.isArray(DATOS_ACTUALES.estaciones_poligono)) DATOS_ACTUALES.estaciones_poligono = [];
     const n = DATOS_ACTUALES.estaciones_poligono.length + 1;
-    DATOS_ACTUALES.estaciones_poligono.push({ tramo: `Estación ${n} a la estación ${n + 1}`, medida_m: 0, colindante: '' });
+    DATOS_ACTUALES.estaciones_poligono.push({ tramo: `Estación ${n} a ${n + 1}`, rumbo: '', medida_m: 0, medida_campo_m: 0, colindante: '' });
     renderEstacionesUI();
+    recalcularTotalesVivo();
+    dibujarMachote(DATOS_ACTUALES);
   }
 
   function eliminarEstacionPoligono(idx) {
     DATOS_ACTUALES.estaciones_poligono.splice(idx, 1);
     renderEstacionesUI();
+    recalcularTotalesVivo();
+    dibujarMachote(DATOS_ACTUALES);
+  }
+
+  function alCambiarCheckColindanciasIguales() {
+    const chk = document.getElementById('ed_colindancias_iguales');
+    if (!chk) return;
+    DATOS_ACTUALES.colindancias_iguales_escritura = chk.checked;
+    if (!chk.checked) {
+      const ta = document.getElementById('ed_explicacion_colindancias');
+      if (ta && !ta.value.trim()) autoRedactarNotaColindanciasUI();
+    }
+    recalcularTotalesVivo();
+  }
+
+  function autoRedactarNotaColindanciasUI() {
+    const areaEscM2 = parseFloat((document.getElementById('ed_area_esc_m2') || {}).value) || 0;
+    const areaCampoM2 = parseFloat((document.getElementById('ed_area_m2') || {}).value) || areaEscM2;
+    const areaEscV2 = areaEscM2 > 0 ? roundExcelUI(areaEscM2 * 1.434267, 2) : 0;
+    const areaCampoV2 = parseFloat((document.getElementById('ed_area_v2') || {}).value) || roundExcelUI(areaCampoM2 * 1.434267, 2);
+    const matVal = String((document.getElementById('ed_matricula') || {}).value || '').trim();
+    const sinEsc = !matVal || /^(s\/?d|n\/?a|no\s+proporcionado|pendiente|promesa|documento\s+privado|-)$/i.test(matVal);
+    const esRural = /RURAL/i.test(String((document.getElementById('ed_naturaleza') || {}).value || ''));
+    const tolPct = esRural ? 10.0 : 4.0;
+    const areaValM2 = (!sinEsc && areaEscM2 > 0 && areaCampoM2 > 0) ? Math.min(areaEscM2, areaCampoM2) : (areaCampoM2 || areaEscM2);
+    const areaValV2 = (!sinEsc && areaEscV2 > 0 && areaCampoV2 > 0) ? Math.min(areaEscV2, areaCampoV2) : (areaCampoV2 || areaEscV2);
+    const diffM2 = roundExcelUI(areaCampoM2 - areaEscM2, 2);
+    const diffV2 = roundExcelUI(areaCampoV2 - areaEscV2, 2);
+    const diffPct = areaEscM2 > 0 ? roundExcelUI((diffM2 / areaEscM2) * 100, 2) : 0;
+    const sM = diffM2 > 0 ? '+' : '';
+    const sV = diffV2 > 0 ? '+' : '';
+
+    let nota = '';
+    if (sinEsc) {
+      nota = 'Para efectos de este informe, las medidas incluidas se realizaron según inspección y levantamiento físico de campo, al no proporcionarse escritura pública inscrita al momento de la valuación.';
+    } else if (Math.abs(diffM2) >= 0.05) {
+      if (Math.abs(diffPct) <= tolPct) {
+        nota = `Variación en medidas verificadas en campo: ${areaCampoM2.toFixed(2)} m² / ${areaCampoV2.toFixed(2)} v² (${sM}${diffM2.toFixed(2)} m² / ${sV}${diffV2.toFixed(2)} v², ${sM}${diffPct.toFixed(2)} % vs. escritura de ${areaEscM2.toFixed(2)} m² / ${areaEscV2.toFixed(2)} v²). Dentro de tolerancia ${esRural ? 'rural (10 %)' : 'urbana (4 %)'}, no requiere rectificación. Por principio conservador, se valúa sobre ${areaValM2.toFixed(2)} m² (${areaValV2.toFixed(2)} v²).`;
+      } else {
+        nota = `Diferencia de superficie verificada en campo: ${areaCampoM2.toFixed(2)} m² / ${areaCampoV2.toFixed(2)} v² (${sM}${diffM2.toFixed(2)} m² / ${sV}${diffV2.toFixed(2)} v², ${sM}${diffPct.toFixed(2)} % vs. escritura de ${areaEscM2.toFixed(2)} m² / ${areaEscV2.toFixed(2)} v²), superior a la tolerancia ${esRural ? 'rural (10 %)' : 'urbana (4 %)'}. Por principio conservador, se valúa sobre la menor superficie (${areaValM2.toFixed(2)} m² / ${areaValV2.toFixed(2)} v²).`;
+      }
+    } else {
+      nota = `Variación menor en medidas lineales verificadas en campo respecto a escritura, conservándose la superficie dentro de tolerancia ${esRural ? 'rural (10 %)' : 'urbana (4 %)'}. Por principio conservador, se valúa sobre ${areaValM2.toFixed(2)} m² (${areaValV2.toFixed(2)} v²).`;
+    }
+    const ta = document.getElementById('ed_explicacion_colindancias');
+    const chk = document.getElementById('ed_colindancias_iguales');
+    if (ta) ta.value = nota;
+    if (chk && !sinEsc) chk.checked = false;
+    DATOS_ACTUALES.explicacion_colindancias = nota;
+    DATOS_ACTUALES.colindancias_iguales_escritura = false;
+    recalcularTotalesVivo();
   }
 
   function renderTablaMejorasUI() {
@@ -2268,10 +2434,40 @@
     const areaEscV2 = areaEscM2 > 0 ? roundExcelUI(areaEscM2 * 1.434267, 2) : 0;
     const matVal = String((document.getElementById('ed_matricula') || {}).value || '').trim();
     const sinEsc = !matVal || /^(s\/?d|n\/?a|no\s+proporcionado|pendiente|promesa|documento\s+privado|-)$/i.test(matVal);
-    // v80.0: Principio Conservador en vivo — valorar sobre MIN(Escritura, Verificada) cuando existe escritura inscrita
-    const areaValV2 = (!sinEsc && areaEscV2 > 0 && areaV2 > 0) ? Math.min(areaEscV2, areaV2) : areaV2;
+    // Principio Conservador en vivo — valorar sobre MIN(Escritura, Verificada) cuando existe escritura inscrita
+    const areaCampoM2 = parseFloat((document.getElementById('ed_area_m2') || {}).value) || areaEscM2;
+    const areaValM2 = (!sinEsc && areaEscM2 > 0 && areaCampoM2 > 0) ? Math.min(areaEscM2, areaCampoM2) : (areaCampoM2 || areaEscM2);
+    const areaValV2 = (!sinEsc && areaEscV2 > 0 && areaV2 > 0) ? Math.min(areaEscV2, areaV2) : (areaV2 || areaEscV2);
     const vuV2 = parseFloat(document.getElementById('ed_vu_v2').value) || 0;
     const totTerreno = roundExcelUI(areaValV2 * vuV2, 2);
+
+    const badgeDif = document.getElementById('badgeDiferenciaAreas');
+    if (badgeDif) {
+      const esRuralB = /RURAL/i.test(String((document.getElementById('ed_naturaleza') || {}).value || ''));
+      const tolB = esRuralB ? 10.0 : 4.0;
+      const diffM2B = roundExcelUI(areaCampoM2 - areaEscM2, 2);
+      const diffPctB = areaEscM2 > 0 ? roundExcelUI((diffM2B / areaEscM2) * 100, 2) : 0;
+      const estCountB = Array.isArray(DATOS_ACTUALES.estaciones_poligono) ? DATOS_ACTUALES.estaciones_poligono.length : 0;
+      const polyTag = estCountB >= 3 ? ` · <b>Poligonal activa: ${estCountB} estaciones</b>` : '';
+      if (sinEsc) {
+        badgeDif.style.background = '#F8FAFC';
+        badgeDif.style.borderColor = '#CBD5E1';
+        badgeDif.style.color = '#334155';
+        badgeDif.innerHTML = `Sin escritura inscrita: se valúa sobre área verificada en campo <b>${areaValM2.toFixed(2)} m² (${areaValV2.toFixed(2)} v²)</b>.${polyTag}`;
+      } else if (areaEscM2 > 0 && Math.abs(diffM2B) >= 0.50) {
+        const sgn = diffM2B > 0 ? '+' : '';
+        const enTol = Math.abs(diffPctB) <= tolB;
+        badgeDif.style.background = enTol ? '#FFFBEB' : '#FEF2F2';
+        badgeDif.style.borderColor = enTol ? '#F59E0B' : '#DC2626';
+        badgeDif.style.color = enTol ? '#92400E' : '#991B1B';
+        badgeDif.innerHTML = `Diferencia Escritura vs. Campo: <b>${sgn}${diffM2B.toFixed(2)} m² (${sgn}${diffPctB.toFixed(2)} %)</b> · ${enTol ? 'Dentro de' : 'Supera'} tolerancia ${esRuralB ? 'Rural (10 %)' : 'Urbana (4 %)'} · <b>Principio Conservador: se valúa sobre ${areaValM2.toFixed(2)} m² (${areaValV2.toFixed(2)} v²)</b>${polyTag}`;
+      } else {
+        badgeDif.style.background = '#F0FDF4';
+        badgeDif.style.borderColor = '#86EFAC';
+        badgeDif.style.color = '#166534';
+        badgeDif.innerHTML = `Superficie verificada coincide con escritura (${areaValM2.toFixed(2)} m² / ${areaValV2.toFixed(2)} v²) · Tolerancia ${esRuralB ? 'Rural (10 %)' : 'Urbana (4 %)'}.${polyTag}`;
+      }
+    }
 
     let totVrn = 0, totVnr = 0, areaTechadaM2 = 0;
     (DATOS_ACTUALES.mejoras_calculo || []).forEach(m => {
@@ -2638,7 +2834,19 @@
     document.getElementById('ed_vu_v2').value = d.valor_unitario_v2 || '';
 
     renderLinderosUI();
+    renderLinderosCampoUI();
+    const boxLC = document.getElementById('boxLinderosCampo');
+    if (boxLC) boxLC.classList.toggle('hidden', !(Array.isArray(d.linderos_campo) && d.linderos_campo.length > 0));
     renderEstacionesUI();
+    const taExpCol = document.getElementById('ed_explicacion_colindancias');
+    const chkColIg = document.getElementById('ed_colindancias_iguales');
+    if (taExpCol) taExpCol.value = d.explicacion_colindancias || '';
+    if (chkColIg) {
+      const aEscL = Number(d.area_m2 || 0), aCamL = Number(d.area_campo_m2 || aEscL || 0);
+      const difAreaL = aEscL > 0 && aCamL > 0 && Math.abs(aCamL - aEscL) >= 0.50;
+      const tieneDifL = d.colindancias_iguales_escritura === false || difAreaL || (Array.isArray(d.linderos_campo) && d.linderos_campo.length > 0);
+      chkColIg.checked = !tieneDifL;
+    }
 
     const estGen = normalizarEstadoSelectUI(d.estado_conservacion || 'Bueno');
     document.getElementById('ed_estado_general').value = estGen;
@@ -2820,6 +3028,12 @@
     DATOS_ACTUALES.area_v2 = parseFloat(document.getElementById('ed_area_v2').value) || 0;
     DATOS_ACTUALES.area_campo_v2 = DATOS_ACTUALES.area_v2;
     DATOS_ACTUALES.valor_unitario_v2 = parseFloat(document.getElementById('ed_vu_v2').value) || 0;
+    if (document.getElementById('ed_explicacion_colindancias')) {
+      DATOS_ACTUALES.explicacion_colindancias = document.getElementById('ed_explicacion_colindancias').value.trim();
+    }
+    if (document.getElementById('ed_colindancias_iguales')) {
+      DATOS_ACTUALES.colindancias_iguales_escritura = document.getElementById('ed_colindancias_iguales').checked;
+    }
 
     DATOS_ACTUALES.estado_conservacion = document.getElementById('ed_estado_general').value;
     DATOS_ACTUALES.edad_anos = parseInt(document.getElementById('ed_edad').value, 10) || 0;
@@ -2963,6 +3177,8 @@
     } else if (campo === 'explicacion_colindancias') {
       DATOS_ACTUALES.explicacion_colindancias = val;
       DATOS_ACTUALES.colindancias_iguales_escritura = false;
+      if (document.getElementById('ed_explicacion_colindancias')) document.getElementById('ed_explicacion_colindancias').value = val;
+      if (document.getElementById('ed_colindancias_iguales')) document.getElementById('ed_colindancias_iguales').checked = false;
     } else {
       const mapaInputs = {
         propietario: 'ed_propietario',
@@ -3126,7 +3342,7 @@
         st.innerText = 'Reprocesando Fase 2 (Fotografías, Apuntes de Campo y Ross-Heidecke)...';
         await actualizarInspeccionInterno(EXPEDIENTE_ACTUAL_ID, st);
       }
-      st.innerHTML = '<span style="color:#15803D;">Expediente reprocesado limpiamente con las reglas de v80.0 (sin re-subir archivos).</span>';
+      st.innerHTML = '<span style="color:#15803D;">Expediente reprocesado limpiamente con las reglas actualizadas (sin re-subir archivos).</span>';
     } catch (e) {
       st.innerHTML = '<span style="color:#B91C1C;">Error al reprocesar: ' + (e.message || e) + '</span>';
     } finally {
@@ -4234,10 +4450,10 @@
         renderTablaUsuariosModal(res.usuarios || [], res.puede_editar);
         st.innerText = '';
       } else {
-        st.innerText = res.error || 'Actualiza Código.gs a v80.0 para gestionar usuarios aquí.';
+        st.innerText = res.error || 'Actualiza Código.gs para gestionar usuarios aquí.';
       }
     } catch (e) {
-      st.innerText = 'Actualiza Código.gs a v80.0 para gestionar usuarios desde este panel.';
+      st.innerText = 'Actualiza Código.gs para gestionar usuarios desde este panel.';
     }
   }
 
@@ -4322,34 +4538,148 @@
     st.innerText = `Carga completada: ${guardados} nuevos en Base de Datos, ${repetidos} repetidos omitidos${errores ? ', ' + errores + ' con error' : ''}.`;
   }
 
-  function detectarGradosRumboCalleUI(linderos) {
+  function parsearRumboTopograficoUI(rumboRaw) {
+    const raw = String(rumboRaw || '').trim();
+    if (!raw) return { ok: false, azimut_deg: 0, etiqueta_corta: '' };
+    const s = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/grados?/g, '°').replace(/minutos?/g, "'").replace(/segundos?/g, '"').trim();
+
+    const mQuad = s.match(/\b(norte|sur|n|s)\s*[-:]?\s*(\d{1,3}(?:\.\d+)?)\s*[°º]?\s*(?:[-:\s]*(\d{1,2}(?:\.\d+)?)\s*['’′]?\s*(?:[-:\s]*(\d{1,2}(?:\.\d+)?)\s*["”″]?)?)?\s*(este|oeste|oriente|poniente|e|o|w)\b/i);
+    if (mQuad) {
+      const ns = mQuad[1].charAt(0).toLowerCase();
+      const ew = mQuad[5].charAt(0).toLowerCase();
+      const deg = parseFloat(mQuad[2] || 0) + (parseFloat(mQuad[3] || 0) / 60) + (parseFloat(mQuad[4] || 0) / 3600);
+      const esEste = (ew === 'e' || mQuad[5].toLowerCase().indexOf('ori') === 0);
+      let az = 0;
+      if (ns === 'n' && esEste) az = deg;
+      else if (ns === 's' && esEste) az = 180 - deg;
+      else if (ns === 's' && !esEste) az = 180 + deg;
+      else az = 360 - deg;
+      return { ok: true, azimut_deg: ((az % 360) + 360) % 360, etiqueta_corta: raw };
+    }
+
+    const mQuadInv = s.match(/\b(este|oeste|oriente|poniente|e|o|w)\s*[-:]?\s*(\d{1,2}(?:\.\d+)?)\s*[°º]?\s*(?:[-:\s]*(\d{1,2}(?:\.\d+)?)\s*['’′]?)?\s*(norte|sur|n|s)\b/i);
+    if (mQuadInv) {
+      const ew = mQuadInv[1].charAt(0).toLowerCase();
+      const ns = mQuadInv[4].charAt(0).toLowerCase();
+      const deg = parseFloat(mQuadInv[2] || 0) + (parseFloat(mQuadInv[3] || 0) / 60);
+      const esEste = (ew === 'e' || mQuadInv[1].toLowerCase().indexOf('ori') === 0);
+      const az = esEste ? (ns === 'n' ? 90 - deg : 90 + deg) : (ns === 's' ? 270 - deg : 270 + deg);
+      return { ok: true, azimut_deg: ((az % 360) + 360) % 360, etiqueta_corta: raw };
+    }
+
+    const mAz = s.match(/(?:azimut|az\.?)[\s:]*(\d{1,3}(?:\.\d+)?)\s*(?:[°º]\s*(\d{1,2}(?:\.\d+)?)\s*['’′]?)?/i)
+      || s.match(/^(\d{1,3}(?:\.\d+)?)\s*[°º]\s*(?:(\d{1,2}(?:\.\d+)?)\s*['’′]?)?$/);
+    if (mAz) {
+      const az = parseFloat(mAz[1] || 0) + (parseFloat(mAz[2] || 0) / 60);
+      return { ok: true, azimut_deg: ((az % 360) + 360) % 360, etiqueta_corta: raw };
+    }
+
+    if (/\bnoreste\b|\bne\b/.test(s)) return { ok: true, azimut_deg: 45, etiqueta_corta: 'NE' };
+    if (/\bsureste\b|\bse\b/.test(s)) return { ok: true, azimut_deg: 135, etiqueta_corta: 'SE' };
+    if (/\bsuroeste\b|\bso\b|\bsw\b/.test(s)) return { ok: true, azimut_deg: 225, etiqueta_corta: 'SO' };
+    if (/\bnoroeste\b|\bno\b|\bnw\b/.test(s)) return { ok: true, azimut_deg: 315, etiqueta_corta: 'NO' };
+    if (/\beste\b|\boriente\b|^e$/.test(s)) return { ok: true, azimut_deg: 90, etiqueta_corta: 'E' };
+    if (/\bsur\b|^s$/.test(s)) return { ok: true, azimut_deg: 180, etiqueta_corta: 'S' };
+    if (/\boeste\b|\bponiente\b|^[ow]$/.test(s)) return { ok: true, azimut_deg: 270, etiqueta_corta: 'O' };
+    if (/\bnorte\b|^n$/.test(s)) return { ok: true, azimut_deg: 0, etiqueta_corta: 'N' };
+    return { ok: false, azimut_deg: 0, etiqueta_corta: raw };
+  }
+
+  function construirPoligonalTopograficaUI(lados) {
+    const N = lados.length;
+    if (N < 3) return [];
+    const dists = lados.map(l => Math.max(0.5, Number(l.dist) || 10));
+    const perim = dists.reduce((a, b) => a + b, 0) || 1;
+    const rumbos = lados.map(l => parsearRumboTopograficoUI(l.rumbo || ''));
+    const validCnt = rumbos.filter(r => r.ok).length;
+
+    let verts = [];
+    if (validCnt >= Math.ceil(N / 2)) {
+      // Poligonal topográfica real con ajuste de cierre proporcional (regla de Bowditch)
+      const rawPts = [{ x: 0, y: 0 }];
+      const cumDist = [0];
+      let x = 0, y = 0, acc = 0;
+      for (let i = 0; i < N; i++) {
+        const azDeg = rumbos[i].ok ? rumbos[i].azimut_deg : ((i / N) * 360);
+        const rad = azDeg * Math.PI / 180;
+        x += dists[i] * Math.sin(rad);
+        y -= dists[i] * Math.cos(rad);
+        acc += dists[i];
+        rawPts.push({ x, y });
+        cumDist.push(acc);
+      }
+      const ex = rawPts[N].x;
+      const ey = rawPts[N].y;
+      verts = [];
+      for (let i = 0; i < N; i++) {
+        const f = cumDist[i] / perim;
+        verts.push({ x: rawPts[i].x - ex * f, y: rawPts[i].y - ey * f });
+      }
+      // Verificar que no colapsó a una línea degenerada
+      const xs = verts.map(v => v.x), ys = verts.map(v => v.y);
+      const spanX = Math.max(...xs) - Math.min(...xs);
+      const spanY = Math.max(...ys) - Math.min(...ys);
+      if (spanX < 1e-3 || spanY < 1e-3 || Math.min(spanX, spanY) / Math.max(spanX, spanY) < 0.04) {
+        verts = [];
+      }
+    }
+
+    if (verts.length !== N) {
+      // Respaldo: polígono irregular proporcional de N lados mientras se completan rumbos
+      verts = [];
+      let ang = -Math.PI * 0.75;
+      const R = 100;
+      for (let i = 0; i < N; i++) {
+        verts.push({ x: R * Math.cos(ang), y: R * Math.sin(ang) });
+        ang += (2 * Math.PI) * (dists[i] / perim);
+      }
+    }
+    return verts;
+  }
+
+  function extraerCodigoVerticeUI(tramoStr, idx) {
+    const s = String(tramoStr || '').trim();
+    const m = s.match(/(?:estaci[oó]n|est\.?|punto|pto\.?|v[eé]rtice|v\.?)\s*([A-Z0-9]{1,3})/i);
+    if (m && m[1]) return m[1].toUpperCase();
+    return String(idx + 1);
+  }
+
+  function detectarGradosRumboCalleUI(linderos, estaciones) {
     const arr = Array.isArray(linderos) ? linderos : [];
     const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-    const rumboADeg = (rRaw) => {
-      const r = norm(rRaw);
-      if (/\bnoreste\b/.test(r)) return 45;
-      if (/\bsureste\b/.test(r)) return 135;
-      if (/\bsuroeste\b/.test(r)) return 225;
-      if (/\bnoroeste\b/.test(r)) return 315;
-      if (/\beste\b|\boriente\b/.test(r)) return 90;
-      if (/\bsur\b/.test(r)) return 180;
-      if (/\boeste\b|\bponiente\b/.test(r)) return 270;
-      return 0;
-    };
     const cands = [];
     arr.forEach(l => {
       if (!l) return;
       const col = norm(l.colindante);
       if (/\b(calle|avenida|ave\.?|boulevard|blvd\.?|carretera|callejon|pasaje|servidumbre|acceso|via\s+publica)\b/.test(col)) {
+        const rb = parsearRumboTopograficoUI(l.rumbo);
         const esCallePura = !/\b(lote|solar|propiedad|parcela|finca|terreno|predio)\b/.test(col) ? 1 : 0;
         cands.push({
-          deg: rumboADeg(l.rumbo),
+          deg: rb.ok ? rb.azimut_deg : 0,
           medida: parseFloat(l.medida_m) || 9999,
           esPrincipal: /principal|entrada|acceso|frente/.test(col) ? 1 : 0,
           esCallePura: esCallePura
         });
       }
     });
+    if (!cands.length && Array.isArray(estaciones) && estaciones.length >= 3) {
+      estaciones.forEach(est => {
+        if (!est) return;
+        const col = norm(est.colindante);
+        if (/\b(calle|avenida|ave\.?|boulevard|blvd\.?|carretera|callejon|pasaje|servidumbre|acceso|via\s+publica)\b/.test(col)) {
+          const rb = parsearRumboTopograficoUI(est.rumbo || est.tramo || '');
+          const degNormal = rb.ok ? (((Math.round(rb.azimut_deg - 90)) % 360 + 360) % 360) : 0;
+          const esCallePura = !/\b(lote|solar|propiedad|parcela|finca|terreno|predio)\b/.test(col) ? 1 : 0;
+          cands.push({
+            deg: degNormal,
+            medida: parseFloat(est.medida_campo_m || est.medida_m) || 9999,
+            esPrincipal: /principal|entrada|acceso|frente/.test(col) ? 1 : 0,
+            esCallePura: esCallePura
+          });
+        }
+      });
+    }
     if (!cands.length) return 0;
     cands.sort((a, b) => (b.esCallePura - a.esCallePura) || (b.esPrincipal - a.esPrincipal) || (a.medida - b.medida));
     return cands[0].deg;
@@ -4357,7 +4687,7 @@
 
   function recalcularGiroCroquisPorRumbosLocal() {
     if (DATOS_ACTUALES && !DATOS_ACTUALES._giro_fijado_manual && DATOS_ACTUALES.azimut_calle_mapa_real !== undefined && DATOS_ACTUALES.azimut_calle_mapa_real !== '') {
-      const rumboCalleDeg = detectarGradosRumboCalleUI(DATOS_ACTUALES.linderos || []);
+      const rumboCalleDeg = detectarGradosRumboCalleUI(DATOS_ACTUALES.linderos || [], DATOS_ACTUALES.estaciones_poligono || []);
       const azMapa = Number(DATOS_ACTUALES.azimut_calle_mapa_real || 0);
       DATOS_ACTUALES.angulo_rotacion_mapa = ((Math.round(azMapa - rumboCalleDeg) % 360) + 360) % 360;
     }
@@ -4383,6 +4713,7 @@
         base64: b64,
         mimetype: mime,
         linderos: DATOS_ACTUALES.linderos || [],
+        estaciones_poligono: DATOS_ACTUALES.estaciones_poligono || [],
         labels_canvas: Array.isArray(optLabels) ? optLabels : []
       });
       if (res && res.ok) {
@@ -4433,9 +4764,9 @@
 
   function dibujarMachote(data) {
     const svg = document.getElementById('machoteSvg');
-    const linderos = (data && data.linderos) || [];
-    const getL = (r) => linderos.find(x => String(x.rumbo).toLowerCase().includes(r)) || { medida_m: 10, colindante: 'Sin dato' };
-    const n = getL('norte'), s = getL('sur'), e = getL('este'), o = getL('oeste');
+    if (!svg) return;
+    const escSvg = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const normStr = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
     const orientMode = (document.getElementById('croquisOrientacionSelect') || {}).value || 'escritura';
     const angRaw = Number((data && data.angulo_rotacion_mapa) || 0);
@@ -4446,6 +4777,145 @@
       rng.value = Math.round(rotDeg);
       lbl.innerText = Math.round(rotDeg) + '°';
     }
+
+    const aM2 = (data && (data.area_campo_m2 || data.area_m2)) || 0;
+    const aV2 = (data && (data.area_campo_v2 || data.area_v2)) || 0;
+    const cx = 230, cy = 158;
+    const rad = rotDeg * Math.PI / 180;
+    const cosR = Math.cos(rad), sinR = Math.sin(rad);
+    const rotPt = (px, py) => ({
+      x: cx + (px - cx) * cosR - (py - cy) * sinR,
+      y: cy + (px - cx) * sinR + (py - cy) * cosR
+    });
+
+    const estList = Array.isArray(data && data.estaciones_poligono)
+      ? data.estaciones_poligono.filter(e => e && (Number(e.medida_m) > 0 || Number(e.medida_campo_m) > 0 || e.colindante || e.rumbo))
+      : [];
+    const lindEsc = Array.isArray(data && data.linderos) ? data.linderos : [];
+    const lindCam = Array.isArray(data && data.linderos_campo) ? data.linderos_campo : [];
+
+    // MODO POLIGONAL DE N LADOS (3, 4, 5, 6, 8+ lados con estaciones/rumbos topográficos)
+    if (estList.length >= 3 || lindEsc.length > 4) {
+      const lados = estList.length >= 3
+        ? estList.map((e, idx) => {
+            const mEsc = Number(e.medida_m || 0);
+            const mCam = Number(e.medida_campo_m > 0 ? e.medida_campo_m : mEsc);
+            const medTxt = (e.medida_campo_m > 0 && mEsc > 0 && Math.abs(mCam - mEsc) > 0.02)
+              ? `${mCam.toFixed(2)} m (Esc. ${mEsc.toFixed(2)})`
+              : `${(mCam || mEsc).toFixed(2)} m`;
+            return {
+              vertCode: extraerCodigoVerticeUI(e.tramo, idx),
+              rumbo: String(e.rumbo || '').trim(),
+              dist: mCam || mEsc || 10,
+              medTxt: medTxt,
+              col: String(e.colindante || '').trim()
+            };
+          })
+        : lindEsc.map((l, idx) => {
+            const hitC = lindCam.find(lc => lc && normStr(lc.rumbo) === normStr(l.rumbo));
+            const mEsc = Number(l.medida_m || 0);
+            const mCam = (hitC && Number(hitC.medida_m) > 0) ? Number(hitC.medida_m) : mEsc;
+            return {
+              vertCode: String(idx + 1),
+              rumbo: String(l.rumbo || '').trim(),
+              dist: mCam || mEsc || 10,
+              medTxt: `${(mCam || mEsc).toFixed(2)} m`,
+              col: String((hitC && hitC.colindante) || l.colindante || '').trim()
+            };
+          });
+
+      const rawVerts = construirPoligonalTopograficaUI(lados);
+      // Aplicar rotación del usuario antes de ajustar escala al lienzo
+      const r0 = rawVerts.map(v => ({
+        x: v.x * cosR - v.y * sinR,
+        y: v.x * sinR + v.y * cosR
+      }));
+      const minX = Math.min(...r0.map(v => v.x)), maxX = Math.max(...r0.map(v => v.x));
+      const minY = Math.min(...r0.map(v => v.y)), maxY = Math.max(...r0.map(v => v.y));
+      const spanX = Math.max(maxX - minX, 1e-3), spanY = Math.max(maxY - minY, 1e-3);
+      const scale = Math.min(206 / spanX, 154 / spanY);
+      const midRawX = (minX + maxX) / 2, midRawY = (minY + maxY) / 2;
+
+      const pts = r0.map(v => ({
+        x: cx + (v.x - midRawX) * scale,
+        y: cy + (v.y - midRawY) * scale
+      }));
+
+      // Orientación (área con signo en coords pantalla +Y abajo) para garantizar normales hacia el EXTERIOR
+      let signedArea2 = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        signedArea2 += (a.x * b.y - b.x * a.y);
+      }
+      const isScreenCW = signedArea2 > 0;
+
+      const polyStr = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      let edgeLabelsSvg = '';
+      let vertMarkersSvg = '';
+      const N = pts.length;
+      const fontEdge = N >= 7 ? 8.5 : 9.5;
+      const fontCol = N >= 7 ? 8.0 : 8.8;
+
+      for (let i = 0; i < N; i++) {
+        const a = pts[i], b = pts[(i + 1) % N];
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        // Normal exterior unitaria
+        const nx = isScreenCW ? (dy / len) : (-dy / len);
+        const ny = isScreenCW ? (-dx / len) : (dx / len);
+
+        const push = N >= 7 ? 17 : 20;
+        const tx = Math.max(12, Math.min(448, mx + nx * push));
+        const ty = Math.max(18, Math.min(294, my + ny * push));
+        const anchor = Math.abs(nx) < 0.28 ? 'middle' : (nx > 0 ? 'start' : 'end');
+        const maxChars = anchor === 'middle' ? (N >= 7 ? 24 : 30) : (N >= 7 ? 16 : 20);
+        const topLine = lados[i].rumbo ? `${lados[i].medTxt} (${lados[i].rumbo.slice(0, 14)})` : lados[i].medTxt;
+
+        edgeLabelsSvg += `
+          <text x="${tx.toFixed(1)}" y="${(ty - 3).toFixed(1)}" text-anchor="${anchor}" font-size="${fontEdge}" font-weight="bold" fill="#B45309">${escSvg(topLine)}</text>
+          <text x="${tx.toFixed(1)}" y="${(ty + 8).toFixed(1)}" text-anchor="${anchor}" font-size="${fontCol}" font-weight="bold" fill="#0A1931">${escSvg(lados[i].col.slice(0, maxChars))}</text>`;
+
+        // Marcador de estación en cada vértice (ligeramente desplazado hacia afuera)
+        const vx = a.x - cx, vy = a.y - cy;
+        const vLen = Math.hypot(vx, vy) || 1;
+        const bx = a.x + (vx / vLen) * 9;
+        const by = a.y + (vy / vLen) * 9;
+        vertMarkersSvg += `
+          <circle cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="3.2" fill="#DC2626" stroke="#FFFFFF" stroke-width="1" />
+          <text x="${bx.toFixed(1)}" y="${(by + 3).toFixed(1)}" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#1D4ED8">${escSvg(lados[i].vertCode)}</text>`;
+      }
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="460" height="310" fill="#FFFFFF" />
+        <polygon points="${polyStr}" fill="#F0FDF4" stroke="#DC2626" stroke-width="2.4" />
+        ${vertMarkersSvg}
+        ${edgeLabelsSvg}
+        <circle cx="425" cy="35" r="18" fill="#FFF" stroke="#0A1931" stroke-width="1.5" />
+        <polygon points="425,19 419,37 425,33 431,37" fill="#DC2626" />
+        <text x="425" y="50" text-anchor="middle" font-weight="bold" font-size="11" fill="#0A1931">N</text>
+        <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1D4ED8">Área: ${aM2} m²</text>
+        <text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1E293B">(${aV2} v² · ${N} lados)</text>
+      `;
+      return;
+    }
+
+    // MODO CLÁSICO DE 4 RUMBOS CARDINALES (usa medidas de campo si difieren de escritura)
+    const getPar = (r) => {
+      const hE = lindEsc.find(x => x && normStr(x.rumbo).includes(r)) || { medida_m: 10, colindante: 'Sin dato' };
+      const hC = lindCam.find(x => x && normStr(x.rumbo).includes(r)) || null;
+      const mE = parseFloat(hE.medida_m) || 0;
+      const mC = (hC && parseFloat(hC.medida_m) > 0) ? parseFloat(hC.medida_m) : mE;
+      const medLabel = (hC && mE > 0 && Math.abs(mC - mE) > 0.02)
+        ? `${mC.toFixed(2)} m (Esc. ${mE.toFixed(2)})`
+        : `${mC || mE || 10} m`;
+      return {
+        medida_m: mC || mE || 10,
+        medLabel: medLabel,
+        colindante: (hC && hC.colindante) || hE.colindante || 'Sin dato'
+      };
+    };
+    const n = getPar('norte'), s = getPar('sur'), e = getPar('este'), o = getPar('oeste');
 
     const wTop = parseFloat(n.medida_m) || 10;
     const wBot = parseFloat(s.medida_m) || wTop;
@@ -4460,24 +4930,13 @@
     const pxBot = wBot * scale;
     const pxH = ((hLeft + hRight) / 2) * scale;
 
-    const cx = 230, cy = 158;
     const y1 = cy - pxH / 2, y2 = cy + pxH / 2;
     const x1Top = cx - pxTop / 2, x2Top = cx + pxTop / 2;
     const x1Bot = cx - pxBot / 2, x2Bot = cx + pxBot / 2;
-    const aM2 = (data && (data.area_campo_m2 || data.area_m2)) || 0;
-    const aV2 = (data && (data.area_campo_v2 || data.area_v2)) || 0;
 
-    // v80.0: Rotar vértices y anclajes matemáticamente para que todos los textos queden derechos y legibles en cualquier ángulo
-    const rad = rotDeg * Math.PI / 180;
-    const cosR = Math.cos(rad), sinR = Math.sin(rad);
-    const rotPt = (px, py) => ({
-      x: cx + (px - cx) * cosR - (py - cy) * sinR,
-      y: cy + (px - cx) * sinR + (py - cy) * cosR
-    });
     const p1 = rotPt(x1Top, y1), p2 = rotPt(x2Top, y1), p3 = rotPt(x2Bot, y2), p4 = rotPt(x1Bot, y2);
     const polyStr = `${p1.x.toFixed(1)},${p1.y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)} ${p3.x.toFixed(1)},${p3.y.toFixed(1)} ${p4.x.toFixed(1)},${p4.y.toFixed(1)}`;
-    const escSvg = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const makeLbl = (mx, my, nx, ny, med, col) => {
+    const makeLbl = (mx, my, nx, ny, medLabel, col) => {
       const m = rotPt(mx, my);
       const out = rotPt(mx + nx * 24, my + ny * 24);
       const dx = out.x - m.x;
@@ -4486,13 +4945,13 @@
       const ty = Math.max(22, Math.min(290, out.y));
       const maxChars = anchor === 'middle' ? 36 : 22;
       return `
-        <text x="${tx.toFixed(1)}" y="${(ty - 4).toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="bold" fill="#B45309">${escSvg(med)} m</text>
+        <text x="${tx.toFixed(1)}" y="${(ty - 4).toFixed(1)}" text-anchor="${anchor}" font-size="10.8" font-weight="bold" fill="#B45309">${escSvg(medLabel)}</text>
         <text x="${tx.toFixed(1)}" y="${(ty + 9).toFixed(1)}" text-anchor="${anchor}" font-size="9.5" font-weight="bold" fill="#0A1931">${escSvg(String(col || '').slice(0, maxChars))}</text>`;
     };
-    const lblN = makeLbl(cx, y1, 0, -1, n.medida_m, n.colindante);
-    const lblS = makeLbl(cx, y2, 0, 1, s.medida_m, s.colindante);
-    const lblO = makeLbl(Math.min(x1Top, x1Bot), cy, -1, 0, o.medida_m, o.colindante);
-    const lblE = makeLbl(Math.max(x2Top, x2Bot), cy, 1, 0, e.medida_m, e.colindante);
+    const lblN = makeLbl(cx, y1, 0, -1, n.medLabel, n.colindante);
+    const lblS = makeLbl(cx, y2, 0, 1, s.medLabel, s.colindante);
+    const lblO = makeLbl(Math.min(x1Top, x1Bot), cy, -1, 0, o.medLabel, o.colindante);
+    const lblE = makeLbl(Math.max(x2Top, x2Bot), cy, 1, 0, e.medLabel, e.colindante);
 
     svg.innerHTML = `
       <rect x="0" y="0" width="460" height="310" fill="#FFFFFF" />
@@ -4541,6 +5000,20 @@
     const getL = (r) => linderos.find(x => String(x.rumbo).toLowerCase().includes(r)) || { medida_m: 10, colindante: 'Sin dato' };
     const n = getL('norte'), s = getL('sur'), e = getL('este'), o = getL('oeste');
 
+    const estPrint = Array.isArray(data.estaciones_poligono)
+      ? data.estaciones_poligono.filter(x => x && (Number(x.medida_m) > 0 || Number(x.medida_campo_m) > 0 || x.colindante || x.rumbo))
+      : [];
+    const ladosPrint = estPrint.length >= 3
+      ? estPrint.map((x, idx) => ({
+          vertCode: extraerCodigoVerticeUI(x.tramo, idx),
+          tramo: String(x.tramo || ('Est. ' + (idx + 1))),
+          rumbo: String(x.rumbo || '').trim(),
+          dist: Number(x.medida_campo_m > 0 ? x.medida_campo_m : x.medida_m) || 10,
+          col: String(x.colindante || '').trim()
+        }))
+      : [];
+    const rawVertsPrint = ladosPrint.length >= 3 ? construirPoligonalTopograficaUI(ladosPrint) : [];
+
     const payloadHoja = {
       expId: EXPEDIENTE_ACTUAL_ID || 'EXPEDIENTE',
       propietario: data.propietario || '---',
@@ -4550,7 +5023,9 @@
       n: { med: parseFloat(n.medida_m) || 10, col: String(n.colindante || 'Sin dato') },
       s: { med: parseFloat(s.medida_m) || (parseFloat(n.medida_m) || 10), col: String(s.colindante || 'Sin dato') },
       e: { med: parseFloat(e.medida_m) || 10, col: String(e.colindante || 'Sin dato') },
-      o: { med: parseFloat(o.medida_m) || (parseFloat(e.medida_m) || 10), col: String(o.colindante || 'Sin dato') }
+      o: { med: parseFloat(o.medida_m) || (parseFloat(e.medida_m) || 10), col: String(o.colindante || 'Sin dato') },
+      poligonal: ladosPrint,
+      rawVerts: rawVertsPrint
     };
 
     const win = window.open('', '', 'width=940,height=980');
@@ -4642,9 +5117,59 @@
           const rightEdge = Math.max(x2Top, x2Bot);
 
           const bgFill = fondo === 'grid' ? 'url(#grid)' : '#FFFFFF';
-          const pieModo = modo === 'amplio'
-            ? 'Esquema de contorno amplio para dibujo de campo (medidas reales en bordes)'
-            : 'Croquis proporcional ampliado (escala real)';
+          const pieModo = (D.poligonal && D.poligonal.length >= 3)
+            ? ('Poligonal topográfica de ' + D.poligonal.length + ' estaciones (medidas reales en bordes)')
+            : (modo === 'amplio'
+                ? 'Esquema de contorno amplio para dibujo de campo (medidas reales en bordes)'
+                : 'Croquis proporcional ampliado (escala real)');
+
+          if (D.poligonal && D.poligonal.length >= 3 && D.rawVerts && D.rawVerts.length === D.poligonal.length) {
+            const minX = Math.min(...D.rawVerts.map(v => v.x)), maxX = Math.max(...D.rawVerts.map(v => v.x));
+            const minY = Math.min(...D.rawVerts.map(v => v.y)), maxY = Math.max(...D.rawVerts.map(v => v.y));
+            const spX = Math.max(maxX - minX, 1e-3), spY = Math.max(maxY - minY, 1e-3);
+            const scP = Math.min((W - 210) / spX, (H - 210) / spY);
+            const midX = (minX + maxX) / 2, midY = (minY + maxY) / 2;
+            const ptsP = D.rawVerts.map(v => ({ x: cx + (v.x - midX) * scP, y: cy + (v.y - midY) * scP }));
+            let sa2 = 0;
+            for (let i = 0; i < ptsP.length; i++) {
+              const a = ptsP[i], b = ptsP[(i + 1) % ptsP.length];
+              sa2 += (a.x * b.y - b.x * a.y);
+            }
+            const cwP = sa2 > 0;
+            let edgesP = '', vertsP = '';
+            for (let i = 0; i < ptsP.length; i++) {
+              const a = ptsP[i], b = ptsP[(i + 1) % ptsP.length];
+              const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+              const dx = b.x - a.x, dy = b.y - a.y, ln = Math.hypot(dx, dy) || 1;
+              const nx = cwP ? (dy / ln) : (-dy / ln), ny = cwP ? (-dx / ln) : (dx / ln);
+              const tx = Math.max(18, Math.min(W - 18, mx + nx * 24));
+              const ty = Math.max(24, Math.min(H - 26, my + ny * 24));
+              const anc = Math.abs(nx) < 0.28 ? 'middle' : (nx > 0 ? 'start' : 'end');
+              const ld = D.poligonal[i];
+              const l1 = ld.dist.toFixed(2) + ' m' + (ld.rumbo ? (' (' + ld.rumbo + ')') : '');
+              edgesP += '<text x="' + tx.toFixed(1) + '" y="' + (ty - 4).toFixed(1) + '" text-anchor="' + anc + '" font-size="11.5" font-weight="bold" fill="#B45309">' + esc(l1) + '</text>'
+                     + '<text x="' + tx.toFixed(1) + '" y="' + (ty + 10).toFixed(1) + '" text-anchor="' + anc + '" font-size="10.5" font-weight="bold" fill="#0A1931">' + esc(ld.col.slice(0, 32)) + '</text>';
+              const vx = a.x - cx, vy = a.y - cy, vl = Math.hypot(vx, vy) || 1;
+              vertsP += '<circle cx="' + a.x.toFixed(1) + '" cy="' + a.y.toFixed(1) + '" r="4" fill="#DC2626" stroke="#FFF" stroke-width="1.2" />'
+                     + '<text x="' + (a.x + (vx / vl) * 13).toFixed(1) + '" y="' + (a.y + (vy / vl) * 13 + 4).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="bold" fill="#1D4ED8">' + esc(ld.vertCode) + '</text>';
+            }
+            const polyP = ptsP.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+            document.getElementById('svgMount').innerHTML =
+              '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" style="border:1.5px solid #0A1931; background:#FFF; display:block;">' +
+                '<defs>' +
+                  '<pattern id="smallGrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M 16 0 L 0 0 0 16" fill="none" stroke="#E2E8F0" stroke-width="0.8"/></pattern>' +
+                  '<pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="url(#smallGrid)"/><path d="M 80 0 L 0 0 0 80" fill="none" stroke="#CBD5E1" stroke-width="1.3"/></pattern>' +
+                '</defs>' +
+                '<rect width="' + W + '" height="' + H + '" fill="' + bgFill + '" />' +
+                '<circle cx="' + (W - 42) + '" cy="38" r="20" fill="#FFF" stroke="#0A1931" stroke-width="1.6" />' +
+                '<polygon points="' + (W - 42) + ',21 ' + (W - 48) + ',40 ' + (W - 42) + ',36 ' + (W - 36) + ',40" fill="#DC2626" />' +
+                '<text x="' + (W - 42) + '" y="54" text-anchor="middle" font-weight="bold" font-size="11" fill="#0A1931">N</text>' +
+                '<polygon points="' + polyP + '" fill="rgba(255,255,255,0.45)" stroke="#DC2626" stroke-width="3" />' +
+                vertsP + edgesP +
+                '<text x="16" y="' + (H - 12) + '" font-size="10.5" fill="#475569">Matrícula: ' + esc(D.matricula) + ' | Área: ' + D.area_m2 + ' m² (' + D.area_v2 + ' v²) | ' + pieModo + '</text>' +
+              '</svg>';
+            return;
+          }
 
           document.getElementById('svgMount').innerHTML =
             '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" style="border:1.5px solid #0A1931; background:#FFF; display:block;">' +
