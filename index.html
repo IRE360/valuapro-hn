@@ -443,27 +443,27 @@
           </select>
           <label>Solicitante / Cliente</label>
           <input type="text" id="clienteInput" placeholder="Nombre completo del solicitante" />
-          <label>Enlace de Google Maps o Coordenadas Geográficas</label>
-          <input type="text" id="coordsLinkInput" placeholder="Ej. 15°50'57.8&quot;N 87°56'48.8&quot;W o enlace de Google Maps" />
+          <label>Coordenadas o Google Maps</label>
+          <input type="text" id="coordsLinkInput" placeholder="Ej. 15°50'57.8&quot;N 87°56'48.8&quot;W o enlace de Google Maps" oninput="sincronizarCoordsDesdePaso1()" />
 
-          <label>1. Documentación Base (Escritura, Folio Real SURE)</label>
+          <label>1. Documentación Base</label>
           <input type="file" id="filesFase1" multiple accept=".pdf,image/jpeg,image/png,image/webp" onchange="if(validarArchivosNoHeic(this)) validarPesoArchivosPDF(this)" />
           <div id="pdfWarnBox" class="pdf-warn-box hidden"></div>
 
-          <label>2. Fotografías de Inspección y Mapas (las de dron se excluyen automático de IA)</label>
+          <label>2. Inspección y Mapas</label>
           <input type="file" id="filesFotosUnificado" multiple accept="image/jpeg,image/png,image/webp" onchange="validarArchivosNoHeic(this)" />
-          <label>Modo de Etiquetado de Fotos</label>
+          <label>Etiquetado de Fotos</label>
           <select id="modoEtiquetaSelect">
-            <option value="hibrido">Híbrido (Respetar nombre descriptivo + IA)</option>
-            <option value="nombre_archivo">Respetar estrictamente mis nombres de archivo</option>
-            <option value="ia">Clasificar todo con Visión IA</option>
+            <option value="hibrido">Híbrido (Nombre + IA)</option>
+            <option value="nombre_archivo">Solo mis nombres de archivo</option>
+            <option value="ia">Solo Visión IA</option>
           </select>
 
-          <label>3. Croquis, Planos o Hoja de Apuntes de Campo (Foto / Captura — Solo lectura IA)</label>
+          <label>3. Croquis y Planos</label>
           <input type="file" id="filesCroquisUnificado" multiple accept=".pdf,image/jpeg,image/png,image/webp" onchange="validarArchivosNoHeic(this)" />
 
-          <label>Notas de Campo / Parámetros (Opcional — prioridad #1 sobre fotos)</label>
-          <textarea id="notasCalculosInput" rows="2" placeholder="Ej. Antigüedad 10 años, fosa séptica, vivienda 120 m², porch 25 m², galera 18 m², estado Bueno..."></textarea>
+          <label>Notas de Campo</label>
+          <textarea id="notasCalculosInput" rows="2" placeholder="Antigüedad, medidas exactas, fosa séptica, estado..."></textarea>
 
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
             <button class="gold" type="button" onclick="togglePanelDriveBandeja()">Carpeta Drive</button>
@@ -596,7 +596,7 @@
       <div class="ficha-block block-b">
         <div class="sec-title">
           <span><span class="block-pill" style="background:#0284C7;">B</span>Entorno, Vías de Acceso y Equipamiento Cercano</span>
-          <button type="button" class="gold" id="btnRecalcEntorno" style="padding:5px 12px; font-size:0.77rem;" onclick="recalcularSitiosRelevantesUI()" title="Prioriza supermercados principales, centros comerciales, playas, hospitales y colegios relevantes hasta 3.5 km">Buscar Hitos Relevantes (3.5 km)</button>
+          <button type="button" class="gold" id="btnRecalcEntorno" style="padding:5px 12px; font-size:0.77rem;" onclick="recalcularSitiosRelevantesUI()" title="Busca hitos relevantes hasta 3.5 km usando las coordenadas actuales">Buscar Hitos (3.5 km)</button>
         </div>
         <div class="grid-4">
           <div><label>Estado de Calles y Acceso (D19 / F91)</label><input id="ed_estado_calles" placeholder="Ej. Pavimentada con aceras / Terracería" oninput="marcarAmarillos()" /></div>
@@ -857,7 +857,7 @@
         <div>
           <label>Expediente Activo</label>
           <select id="expFase2Select" onchange="cargarExpedienteEnEditor(this.value)"></select>
-          <small style="display:block; color:#475569; margin-bottom:8px;">Las notas de campo y hojas de apuntes se cargan arriba en el <b>Paso 1</b> (Casilla 3 o cuadro de Notas) antes de procesar o reprocesar.</small>
+          <small style="display:block; color:#475569; margin-bottom:8px;">Selecciona un expediente para ver o editar su galería.</small>
           <div id="statusFase2" class="loader"></div>
         </div>
         <div style="background:#F8FAFC; padding:14px; border-radius:8px; border:1px solid #CBD5E1; display:flex; flex-direction:column; justify-content:center;">
@@ -875,10 +875,10 @@
           <div style="flex:1; min-width:260px;">
             <label style="margin:0 0 3px; font-size:0.84rem; color:#166534; display:flex; align-items:center; gap:7px;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
-              Agregar Fotos / Tomas de Dron Directo al Reporte (Sin Inspección IA)
+              Agregar Fotos / Dron al Reporte
             </label>
             <small style="display:block; color:#334155; font-size:0.78rem; line-height:1.35;">
-              Ideal para tomas de dron pesadas o ángulos extra que no necesitas analizar en Fase 2. Se comprimen, se etiquetan con su anexo y se ubican <b>automáticamente en el orden oficial del informe</b> (BAC, CACEENP o Particular) sin tocar tus notas ni cálculos.
+              Se suman directo al informe en su orden oficial sin pasar por inspección IA.
             </small>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; min-width:290px;">
@@ -1212,6 +1212,16 @@
   function parsearCoordenadasADecimal(coordStr) {
     const s = String(coordStr || '').trim();
     if (!s) return null;
+    const gm3d = s.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{2,3}\.\d+)/);
+    if (gm3d) {
+      const lat = parseFloat(gm3d[1]), lon = parseFloat(gm3d[2]);
+      if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon };
+    }
+    const gmAt = s.match(/@(-?\d{1,2}\.\d+),\s*(-?\d{2,3}\.\d+)/);
+    if (gmAt) {
+      const lat = parseFloat(gmAt[1]), lon = parseFloat(gmAt[2]);
+      if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon };
+    }
     const decMatch = s.match(/(-?\d{1,2}\.\d+)\s*[,;\s]+\s*(-?\d{2,3}\.\d+)/);
     if (decMatch) {
       const lat = parseFloat(decMatch[1]);
@@ -1253,6 +1263,17 @@
     const x = k0 * N * (A + (1.0 - T + C) * Math.pow(A, 3) / 6.0 + (5.0 - 18.0 * T + T * T + 72.0 * C - 58.0 * ep2) * Math.pow(A, 5) / 120.0) + 500000.0;
     const y = k0 * (M + N * Math.tan(lat) * (A * A / 2.0 + (5.0 - T + 9.0 * C + 4.0 * C * C) * Math.pow(A, 4) / 24.0 + (61.0 - 58.0 * T + T * T + 600.0 * C - 330.0 * ep2) * Math.pow(A, 6) / 720.0));
     return { x: x.toFixed(2), y: y.toFixed(2) };
+  }
+
+  function sincronizarCoordsDesdePaso1() {
+    const val = (document.getElementById('coordsLinkInput').value || '').trim();
+    if (!EXPEDIENTE_ACTUAL_ID || !val) return;
+    const edC = document.getElementById('ed_coords');
+    if (edC) {
+      edC.value = val;
+      recalcularUTMDesdeInput();
+      marcarAmarillos();
+    }
   }
 
   function recalcularUTMDesdeInput() {
@@ -1844,6 +1865,29 @@
       }
 
       const yaTieneFase1 = Boolean(DATOS_ACTUALES && (DATOS_ACTUALES.matricula || DATOS_ACTUALES.propietario));
+      const coordsPaso1 = (document.getElementById('coordsLinkInput').value || '').trim();
+      const notasPaso1 = (document.getElementById('notasCalculosInput').value || '').trim();
+      const hayArchivosNuevos = (files.length > 0 || fotosUnif.length > 0 || croquisUnif.length > 0);
+
+      // Si el expediente ya existe y SOLO se ingresaron/actualizaron coordenadas (sin archivos nuevos ni notas nuevas), procesar únicamente coordenadas + UTM + hitos sin re-correr Fase 2 sobre las fotos
+      if (yaTieneFase1 && !hayArchivosNuevos && coordsPaso1 && !notasPaso1) {
+        const edC = document.getElementById('ed_coords');
+        if (edC) edC.value = coordsPaso1;
+        recalcularUTMDesdeInput();
+        st.innerText = 'Aplicando coordenadas, UTM Zona 16N y buscando hitos cercanos (sin reprocesar fotos)...';
+        await recalcularSitiosRelevantesUI(true);
+        st.innerHTML = '<span style="color:#15803D;">Coordenadas, UTM y hitos cercanos actualizados sin volver a procesar las fotografías.</span>';
+        return;
+      }
+
+      // Sincronizar coordenadas de Paso 1 hacia Bloque A antes de procesar
+      if (coordsPaso1 && !/^(n\/?a|s\/?d|-)$/i.test(coordsPaso1)) {
+        const edC = document.getElementById('ed_coords');
+        if (edC) edC.value = coordsPaso1;
+        DATOS_ACTUALES.coordenadas = coordsPaso1;
+        recalcularUTMDesdeInput();
+      }
+
       if (files.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st, '');
       if (croquisUnif.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, croquisUnif, st, 'CROQUIS_IA_');
       if (fotosUnif.length) await procesarLoteArchivosFotos(EXPEDIENTE_ACTUAL_ID, fotosUnif, st);
@@ -1852,13 +1896,17 @@
         await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st);
       }
 
-      if (FOTOS_EXPEDIENTE.length > 0 || croquisUnif.length > 0) {
+      const debeCorrerFase2 = (fotosUnif.length > 0 || croquisUnif.length > 0)
+        || (notasPaso1.length > 0 && (FOTOS_EXPEDIENTE.length > 0 || yaTieneFase1))
+        || (!yaTieneFase1 && FOTOS_EXPEDIENTE.length > 0);
+
+      if (debeCorrerFase2) {
         st.innerText = 'Auditando fotografías de inspección, patologías y costos Ross-Heidecke...';
         document.getElementById('expFase2Select').value = EXPEDIENTE_ACTUAL_ID;
         await actualizarInspeccionInterno(EXPEDIENTE_ACTUAL_ID, st);
         st.innerHTML = '<span style="color:#15803D;">Expediente, fotografías, costos y depreciación diferenciada procesados correctamente.</span>';
       } else {
-        st.innerHTML = '<span style="color:#15803D;">Estudio legal y croquis generados. Puedes agregar fotos o revisar la ficha técnica.</span>';
+        st.innerHTML = '<span style="color:#15803D;">Documentación legal y croquis actualizados sin reprocesar fotografías.</span>';
       }
 
       document.getElementById('filesFase1').value = '';
@@ -1908,10 +1956,13 @@
       es_mapa_base: Boolean(f.es_mapa_base),
       requiere_poligono: f.requiere_poligono, incluir: f.incluir, driveUrl: f.driveUrl
     }));
+    const coordsEnv = (document.getElementById('coordsLinkInput').value || '').trim()
+      || (document.getElementById('ed_coords').value || '').trim();
     const res = await apiCall({
       action: 'procesar_fase2',
       expediente_id: expId,
       formato: document.getElementById('formatoSelect').value,
+      coords_link: /^(n\/?a|s\/?d|-)$/i.test(coordsEnv) ? '' : coordsEnv,
       datos_fase1: JSON.stringify(DATOS_ACTUALES || {}),
       notas_calculos: document.getElementById('notasCalculosInput').value,
       fotos_clasificadas: fotosMeta
@@ -2784,17 +2835,27 @@
     renderTablaMejorasUI();
   }
 
-  async function recalcularSitiosRelevantesUI() {
+  async function recalcularSitiosRelevantesUI(silencioso = false) {
     const btn = document.getElementById('btnRecalcEntorno');
-    if (!btn) return;
-    const origTxt = btn.innerText;
-    btn.disabled = true;
-    btn.innerText = 'Buscando hitos (3.5 km)...';
+    const origTxt = btn ? btn.innerText : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerText = 'Buscando hitos...';
+    }
     try {
+      const edCoordsEl = document.getElementById('ed_coords');
+      const p1Coords = (document.getElementById('coordsLinkInput').value || '').trim();
+      let coordUsar = (edCoordsEl ? edCoordsEl.value : '').trim();
+      if ((!coordUsar || /^(n\/?a|s\/?d|-)$/i.test(coordUsar)) && p1Coords && !/^(n\/?a|s\/?d|-)$/i.test(p1Coords)) {
+        coordUsar = p1Coords;
+        if (edCoordsEl) edCoordsEl.value = coordUsar;
+      }
+      if (/^(n\/?a|s\/?d|-)$/i.test(coordUsar)) coordUsar = '';
       recalcularUTMDesdeInput();
       const res = await apiCall({
         action: 'recalcular_entorno',
-        coordenadas: document.getElementById('ed_coords').value,
+        expediente_id: EXPEDIENTE_ACTUAL_ID || '',
+        coordenadas: coordUsar,
         latitud_decimal: DATOS_ACTUALES.latitud_decimal || 0,
         longitud_decimal: DATOS_ACTUALES.longitud_decimal || 0,
         municipio: document.getElementById('ed_municipio').value,
@@ -2802,19 +2863,33 @@
         direccion: document.getElementById('ed_dir_vis').value || document.getElementById('ed_dir_esc').value
       });
       if (res.ok && res.data) {
+        if (res.data.coordenadas && edCoordsEl) edCoordsEl.value = res.data.coordenadas;
+        if (res.data.utm_x) document.getElementById('ed_utm_x').value = res.data.utm_x;
+        if (res.data.utm_y) document.getElementById('ed_utm_y').value = res.data.utm_y;
         if (res.data.educativos) document.getElementById('ed_edu').value = res.data.educativos;
         if (res.data.medicos) document.getElementById('ed_med').value = res.data.medicos;
         if (res.data.comerciales) document.getElementById('ed_com').value = res.data.comerciales;
         if (res.data.recreacion) document.getElementById('ed_rec').value = res.data.recreacion;
+        if (res.data.coordenadas) DATOS_ACTUALES.coordenadas = res.data.coordenadas;
+        if (res.data.utm_x) DATOS_ACTUALES.utm_x = res.data.utm_x;
+        if (res.data.utm_y) DATOS_ACTUALES.utm_y = res.data.utm_y;
+        DATOS_ACTUALES.servicios_cercanos = {
+          educativos: document.getElementById('ed_edu').value,
+          medicos: document.getElementById('ed_med').value,
+          comerciales: document.getElementById('ed_com').value,
+          recreacion: document.getElementById('ed_rec').value
+        };
         marcarAmarillos();
-      } else {
+      } else if (!silencioso) {
         alert(res.error || 'No se encontraron referencias adicionales.');
       }
     } catch (e) {
-      alert('Error consultando hitos cercanos: ' + e.message);
+      if (!silencioso) alert('Error consultando hitos cercanos: ' + e.message);
     } finally {
-      btn.disabled = false;
-      btn.innerText = origTxt;
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = origTxt;
+      }
     }
   }
 
@@ -2837,10 +2912,14 @@
 
     document.getElementById('ed_dir_esc').value = d.direccion_escritura || '';
     document.getElementById('ed_dir_vis').value = d.direccion_visita || '';
-    document.getElementById('ed_coords').value = d.coordenadas || '';
+    const p1C = (document.getElementById('coordsLinkInput').value || '').trim();
+    const dC = String(d.coordenadas || '').trim();
+    const cFinal = (dC && !/^(n\/?a|s\/?d|-)$/i.test(dC)) ? dC : ((p1C && !/^(n\/?a|s\/?d|-)$/i.test(p1C)) ? p1C : '');
+    document.getElementById('ed_coords').value = cFinal;
+    if (cFinal && document.getElementById('coordsLinkInput')) document.getElementById('coordsLinkInput').value = cFinal;
     document.getElementById('ed_utm_x').value = d.utm_x || '';
     document.getElementById('ed_utm_y').value = d.utm_y || '';
-    if (d.coordenadas) recalcularUTMDesdeInput();
+    if (cFinal) recalcularUTMDesdeInput();
 
     document.getElementById('ed_estado_calles').value = d.estado_calles || '';
     document.getElementById('ed_clasif_zona').value = d.clasificacion_zona || 'R2';
@@ -4778,7 +4857,7 @@
 
   function parsearRumboTopograficoUI(rumboRaw) {
     const raw = String(rumboRaw || '').trim();
-    if (!raw) return { ok: false, azimut_deg: 0, etiqueta_corta: '' };
+    if (!raw) return { ok: false, azimut_deg: 0, etiqueta_corta: '', tiene_grados: false };
     const s = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/grados?/g, '°').replace(/minutos?/g, "'").replace(/segundos?/g, '"').trim();
 
@@ -4793,7 +4872,7 @@
       else if (ns === 's' && esEste) az = 180 - deg;
       else if (ns === 's' && !esEste) az = 180 + deg;
       else az = 360 - deg;
-      return { ok: true, azimut_deg: ((az % 360) + 360) % 360, etiqueta_corta: raw };
+      return { ok: true, azimut_deg: ((az % 360) + 360) % 360, etiqueta_corta: raw, tiene_grados: true };
     }
 
     const mQuadInv = s.match(/\b(este|oeste|oriente|poniente|e|o|w)\s*[-:]?\s*(\d{1,2}(?:\.\d+)?)\s*[°º]?\s*(?:[-:\s]*(\d{1,2}(?:\.\d+)?)\s*['’′]?)?\s*(norte|sur|n|s)\b/i);
@@ -4803,25 +4882,25 @@
       const deg = parseFloat(mQuadInv[2] || 0) + (parseFloat(mQuadInv[3] || 0) / 60);
       const esEste = (ew === 'e' || mQuadInv[1].toLowerCase().indexOf('ori') === 0);
       const az = esEste ? (ns === 'n' ? 90 - deg : 90 + deg) : (ns === 's' ? 270 - deg : 270 + deg);
-      return { ok: true, azimut_deg: ((az % 360) + 360) % 360, etiqueta_corta: raw };
+      return { ok: true, azimut_deg: ((az % 360) + 360) % 360, etiqueta_corta: raw, tiene_grados: true };
     }
 
     const mAz = s.match(/(?:azimut|az\.?)[\s:]*(\d{1,3}(?:\.\d+)?)\s*(?:[°º]\s*(\d{1,2}(?:\.\d+)?)\s*['’′]?)?/i)
       || s.match(/^(\d{1,3}(?:\.\d+)?)\s*[°º]\s*(?:(\d{1,2}(?:\.\d+)?)\s*['’′]?)?$/);
     if (mAz) {
       const az = parseFloat(mAz[1] || 0) + (parseFloat(mAz[2] || 0) / 60);
-      return { ok: true, azimut_deg: ((az % 360) + 360) % 360, etiqueta_corta: raw };
+      return { ok: true, azimut_deg: ((az % 360) + 360) % 360, etiqueta_corta: raw, tiene_grados: true };
     }
 
-    if (/\bnoreste\b|\bne\b/.test(s)) return { ok: true, azimut_deg: 45, etiqueta_corta: 'NE' };
-    if (/\bsureste\b|\bse\b/.test(s)) return { ok: true, azimut_deg: 135, etiqueta_corta: 'SE' };
-    if (/\bsuroeste\b|\bso\b|\bsw\b/.test(s)) return { ok: true, azimut_deg: 225, etiqueta_corta: 'SO' };
-    if (/\bnoroeste\b|\bno\b|\bnw\b/.test(s)) return { ok: true, azimut_deg: 315, etiqueta_corta: 'NO' };
-    if (/\beste\b|\boriente\b|^e$/.test(s)) return { ok: true, azimut_deg: 90, etiqueta_corta: 'E' };
-    if (/\bsur\b|^s$/.test(s)) return { ok: true, azimut_deg: 180, etiqueta_corta: 'S' };
-    if (/\boeste\b|\bponiente\b|^[ow]$/.test(s)) return { ok: true, azimut_deg: 270, etiqueta_corta: 'O' };
-    if (/\bnorte\b|^n$/.test(s)) return { ok: true, azimut_deg: 0, etiqueta_corta: 'N' };
-    return { ok: false, azimut_deg: 0, etiqueta_corta: raw };
+    if (/\bnoreste\b|\bne\b/.test(s)) return { ok: true, azimut_deg: 45, etiqueta_corta: 'NE', tiene_grados: false };
+    if (/\bsureste\b|\bse\b/.test(s)) return { ok: true, azimut_deg: 135, etiqueta_corta: 'SE', tiene_grados: false };
+    if (/\bsuroeste\b|\bso\b|\bsw\b/.test(s)) return { ok: true, azimut_deg: 225, etiqueta_corta: 'SO', tiene_grados: false };
+    if (/\bnoroeste\b|\bno\b|\bnw\b/.test(s)) return { ok: true, azimut_deg: 315, etiqueta_corta: 'NO', tiene_grados: false };
+    if (/\beste\b|\boriente\b|^e$/.test(s)) return { ok: true, azimut_deg: 90, etiqueta_corta: 'E', tiene_grados: false };
+    if (/\bsur\b|^s$/.test(s)) return { ok: true, azimut_deg: 180, etiqueta_corta: 'S', tiene_grados: false };
+    if (/\boeste\b|\bponiente\b|^[ow]$/.test(s)) return { ok: true, azimut_deg: 270, etiqueta_corta: 'O', tiene_grados: false };
+    if (/\bnorte\b|^n$/.test(s)) return { ok: true, azimut_deg: 0, etiqueta_corta: 'N', tiene_grados: false };
+    return { ok: false, azimut_deg: 0, etiqueta_corta: raw, tiene_grados: false };
   }
 
   function construirPoligonalTopograficaUI(lados) {
@@ -4831,10 +4910,76 @@
     const perim = dists.reduce((a, b) => a + b, 0) || 1;
     const rumbos = lados.map(l => parsearRumboTopograficoUI(l.rumbo || ''));
     const validCnt = rumbos.filter(r => r.ok).length;
+    const degCnt = rumbos.filter(r => r.ok && r.tiene_grados).length;
+    const esCarasCardinales = (validCnt >= Math.ceil(N / 2)) && (degCnt === 0);
 
     let verts = [];
-    if (validCnt >= Math.ceil(N / 2)) {
-      // Poligonal topográfica real con ajuste de cierre proporcional (regla de Bowditch)
+    if (esCarasCardinales) {
+      // Escrituras con caras cardinales puras (Norte/Sur/Este/Oeste sin grados): cada rumbo es la normal exterior de ese lado
+      let turnSum = 0;
+      for (let i = 0; i < N; i++) {
+        const a1 = rumbos[i].ok ? rumbos[i].azimut_deg : 0;
+        const a2 = rumbos[(i + 1) % N].ok ? rumbos[(i + 1) % N].azimut_deg : 0;
+        const diff = ((a2 - a1 + 540) % 360) - 180;
+        if (Math.abs(diff) > 1 && Math.abs(diff) < 179) turnSum += diff;
+      }
+      const sentido = turnSum >= 0 ? 1 : -1; // +1 horario (N->E->S->O), -1 antihorario (N->O->S->E)
+
+      const vecs = [];
+      for (let i = 0; i < N; i++) {
+        const faceAz = rumbos[i].ok ? rumbos[i].azimut_deg : ((i / N) * 360);
+        const walkAz = (faceAz + 90 * sentido + 360) % 360;
+        const rad = walkAz * Math.PI / 180;
+        vecs.push({ dx: dists[i] * Math.sin(rad), dy: -dists[i] * Math.cos(rad) });
+      }
+
+      // Si hay dos tramos consecutivos con el mismo rumbo cardinal (ej. 11.60 Oeste y 25.10 Oeste) y los lados opuestos difieren (13.00 vs 7.20), absorber el angostamiento en el tramo corto inclinado
+      let ex = vecs.reduce((s, v) => s + v.dx, 0);
+      let ey = vecs.reduce((s, v) => s + v.dy, 0);
+      if (Math.hypot(ex, ey) > 0.25) {
+        let bestIdx = -1, bestLen = 1e18;
+        for (let i = 0; i < N; i++) {
+          const azI = rumbos[i].azimut_deg;
+          const esRepetido = (rumbos[(i - 1 + N) % N].azimut_deg === azI) || (rumbos[(i + 1) % N].azimut_deg === azI);
+          if (!esRepetido) continue;
+          const nRad = azI * Math.PI / 180;
+          const nx = Math.sin(nRad), ny = -Math.cos(nRad);
+          const errPerp = ex * nx + ey * ny;
+          if (Math.abs(errPerp) > 0.25 && Math.abs(errPerp) < dists[i] * 0.96 && dists[i] < bestLen) {
+            bestLen = dists[i];
+            bestIdx = i;
+          }
+        }
+        if (bestIdx >= 0) {
+          const azB = rumbos[bestIdx].azimut_deg;
+          const nRad = azB * Math.PI / 180;
+          const nx = Math.sin(nRad), ny = -Math.cos(nRad);
+          const wRad = ((azB + 90 * sentido + 360) % 360) * Math.PI / 180;
+          const wx = Math.sin(wRad), wy = -Math.cos(wRad);
+          const dPerp = -(ex * nx + ey * ny);
+          const dAlong = Math.sqrt(Math.max(0.01, dists[bestIdx] * dists[bestIdx] - dPerp * dPerp));
+          vecs[bestIdx] = { dx: dAlong * wx + dPerp * nx, dy: dAlong * wy + dPerp * ny };
+        }
+      }
+
+      const rawPts = [{ x: 0, y: 0 }];
+      const cumDist = [0];
+      let x = 0, y = 0, acc = 0;
+      for (let i = 0; i < N; i++) {
+        x += vecs[i].dx;
+        y += vecs[i].dy;
+        acc += dists[i];
+        rawPts.push({ x, y });
+        cumDist.push(acc);
+      }
+      const rx = rawPts[N].x, ry = rawPts[N].y;
+      verts = [];
+      for (let i = 0; i < N; i++) {
+        const f = cumDist[i] / perim;
+        verts.push({ x: rawPts[i].x - rx * f, y: rawPts[i].y - ry * f });
+      }
+    } else if (validCnt >= Math.ceil(N / 2)) {
+      // Poligonal topográfica real con rumbos cuadrantales/azimutales (con grados) + ajuste de cierre Bowditch
       const rawPts = [{ x: 0, y: 0 }];
       const cumDist = [0];
       let x = 0, y = 0, acc = 0;
@@ -4854,7 +4999,9 @@
         const f = cumDist[i] / perim;
         verts.push({ x: rawPts[i].x - ex * f, y: rawPts[i].y - ey * f });
       }
-      // Verificar que no colapsó a una línea degenerada
+    }
+
+    if (verts.length === N) {
       const xs = verts.map(v => v.x), ys = verts.map(v => v.y);
       const spanX = Math.max(...xs) - Math.min(...xs);
       const spanY = Math.max(...ys) - Math.min(...ys);
@@ -4907,7 +5054,7 @@
         const col = norm(est.colindante);
         if (/\b(calle|avenida|ave\.?|boulevard|blvd\.?|carretera|callejon|pasaje|servidumbre|acceso|via\s+publica)\b/.test(col)) {
           const rb = parsearRumboTopograficoUI(est.rumbo || est.tramo || '');
-          const degNormal = rb.ok ? (((Math.round(rb.azimut_deg - 90)) % 360 + 360) % 360) : 0;
+          const degNormal = rb.ok ? (rb.tiene_grados ? (((Math.round(rb.azimut_deg - 90)) % 360 + 360) % 360) : rb.azimut_deg) : 0;
           const esCallePura = !/\b(lote|solar|propiedad|parcela|finca|terreno|predio)\b/.test(col) ? 1 : 0;
           cands.push({
             deg: degNormal,
