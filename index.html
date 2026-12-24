@@ -450,7 +450,7 @@
           <input type="file" id="filesFase1" multiple accept=".pdf,image/jpeg,image/png,image/webp" onchange="if(validarArchivosNoHeic(this)) validarPesoArchivosPDF(this)" />
           <div id="pdfWarnBox" class="pdf-warn-box hidden"></div>
 
-          <label>2. Fotografías de Inspección / Dron / Mapas</label>
+          <label>2. Fotografías de Inspección y Mapas (las de dron se excluyen automático de IA)</label>
           <input type="file" id="filesFotosUnificado" multiple accept="image/jpeg,image/png,image/webp" onchange="validarArchivosNoHeic(this)" />
           <label>Modo de Etiquetado de Fotos</label>
           <select id="modoEtiquetaSelect">
@@ -869,7 +869,32 @@
         </div>
       </div>
 
+      <!-- SUBPANEL: AGREGAR FOTOS O TOMAS DE DRON DIRECTO AL REPORTE (SIN INSPECCIÓN IA) -->
+      <div class="subpanel" style="margin-top:14px; background:#F0FDF4; border:1px solid #86EFAC; border-left:5px solid #15803D;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+          <div style="flex:1; min-width:260px;">
+            <label style="margin:0 0 3px; font-size:0.84rem; color:#166534; display:flex; align-items:center; gap:7px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
+              Agregar Fotos / Tomas de Dron Directo al Reporte (Sin Inspección IA)
+            </label>
+            <small style="display:block; color:#334155; font-size:0.78rem; line-height:1.35;">
+              Ideal para tomas de dron pesadas o ángulos extra que no necesitas analizar en Fase 2. Se comprimen, se etiquetan con su anexo y se ubican <b>automáticamente en el orden oficial del informe</b> (BAC, CACEENP o Particular) sin tocar tus notas ni cálculos.
+            </small>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; min-width:290px;">
+            <input type="file" id="filesSoloReporte" multiple accept="image/jpeg,image/png,image/webp" onchange="validarArchivosNoHeic(this)" style="width:auto; flex:1; min-width:210px; margin:0; background:#FFFFFF;" />
+            <button type="button" class="ok" id="btnSoloReporte" onclick="agregarFotosSoloReporte()" style="white-space:nowrap;">+ Agregar al Reporte</button>
+          </div>
+        </div>
+        <div id="statusSoloReporte" class="loader" style="margin-top:6px;"></div>
+      </div>
+
       <div id="portadaPickerBar" class="portada-bar ent-bac"></div>
+
+      <div id="galeriaResumenBar" class="hidden" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px; padding:8px 12px; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px;">
+        <span id="lblResumenGaleria" style="font-size:0.8rem; color:#334155; font-weight:600;"></span>
+        <button type="button" class="sec" style="padding:5px 11px; font-size:0.76rem;" onclick="ordenarGaleriaSegunFormatoUI(); renderGaleriaFotos();">Reordenar según Reporte</button>
+      </div>
 
       <div id="galeriaFotosContainer" class="grid-fotos"></div>
     </div>
@@ -1469,7 +1494,10 @@
 
   function alCambiarFormatoDestino() {
     actualizarEstiloEntidad();
-    if (FOTOS_EXPEDIENTE.length > 0) renderGaleriaFotos();
+    if (FOTOS_EXPEDIENTE.length > 0) {
+      ordenarGaleriaSegunFormatoUI();
+      renderGaleriaFotos();
+    }
   }
 
   function togglePanelDriveBandeja() {
@@ -1569,10 +1597,10 @@
     return /\b(mapa|mapas|maps|earth|satelit|macro|micro|ubicaci|plano|croquis|poligono|folio|sure)\b/.test(n.replace(/[_-]+/g, ' '));
   }
 
-  function optimizeImage(file, maxDimDefault = 1400) {
+  function optimizeImage(file, maxDimDefault = 1400, qualOverride = 0.80) {
     const esMapaPlano = /\b(mapa|mapas|maps|earth|satelit|macro|micro|ubicaci|plano|croquis|poligono)\b/.test(String(file.name || '').toLowerCase().replace(/[_-]+/g, ' '));
     const maxDim = esMapaPlano ? 1800 : maxDimDefault;
-    const qual = esMapaPlano ? 0.86 : 0.80;
+    const qual = esMapaPlano ? 0.86 : (qualOverride || 0.80);
 
     return new Promise((resolve) => {
       const reader = new FileReader();
@@ -1922,6 +1950,7 @@
     });
     if (res.ok && res.fotos && res.fotos.length > 0) {
       FOTOS_EXPEDIENTE = res.fotos.map((f, i) => Object.assign({ index: i }, f));
+      ordenarGaleriaSegunFormatoUI();
       renderGaleriaFotos();
       st.innerText = `Se recuperaron ${FOTOS_EXPEDIENTE.length} imágenes desde Drive.`;
     } else {
@@ -3140,6 +3169,7 @@
     DATOS_ACTUALES.fotos_clasificadas = FOTOS_EXPEDIENTE.map(f => ({
       filename: f.filename, anexo: f.anexo, etiqueta: f.etiqueta,
       es_mapa_base: Boolean(f.es_mapa_base),
+      solo_reporte: Boolean(f.solo_reporte),
       requiere_poligono: f.requiere_poligono, incluir: f.incluir,
       _desmarcado_manual: Boolean(f._desmarcado_manual),
       driveUrl: f.driveUrl
@@ -3430,7 +3460,146 @@
     }
   }
 
-  async function procesarLoteArchivosFotos(expId, files, st) {
+  function esFotoDronUI(filename, etiqueta) {
+    const raw = (String(filename || '') + ' ' + String(etiqueta || ''))
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/\.[a-z0-9]{2,5}\b/g, ' ')
+      .replace(/[_-]+/g, ' ');
+    if (/\b(satelital|google\s*maps|google\s*earth|croquis|mapa|macro|micro)\b/.test(raw)) return false;
+    return /\b(dji|drone|dron|aerea)\b/.test(raw);
+  }
+
+  function extraerNumVistaUI(etq) {
+    const m = String(etq || '').match(/(?:vista|foto)\s*(\d+)/i);
+    return m ? (parseInt(m[1], 10) || 0) : 0;
+  }
+
+  function prioridadFotoOrdenUI(f, tipo) {
+    const a = String((f && f.anexo) || '');
+    const fn = String((f && f.filename) || '');
+    const etq = String((f && f.etiqueta) || '');
+    if (/Solo lectura IA/i.test(a)) return 900;
+    const t = (etq + ' ' + fn).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const tie = extraerNumVistaUI(etq) * 0.001;
+    const esDron = esFotoDronUI(fn, etq);
+    const esPlano = !esDron && (/10\.2|Anexo\s*7|Anexo\s*5|plano de sitio|plano de forma/i.test(a + ' ' + etq) || /\b(plano|poligono)\b/.test(t));
+    const esMapa = !esDron && !esPlano && (Boolean(f && f.es_mapa_base) || /10\.3|satelital|macro|micro/i.test(a + ' ' + etq));
+
+    if (esMapa) {
+      if (/\bmacro\b/.test(t)) return tipo === 'BAC' ? 450 : 1;
+      if (/\bmicro\b/.test(t)) return tipo === 'BAC' ? 451 : 2;
+      return tipo === 'BAC' ? 452 : 3;
+    }
+    if (esPlano) return 400 + tie;
+
+    if (tipo === 'CACEENP') {
+      if (/Anexo\s*6/i.test(a) || /grieta|fisura|humedad\s+severa|demolici|colaps|dano\s+estructural/.test(t)) return 460 + tie;
+      const esCalle = !esDron && !/puerta|frontal|fachada|lateral|porch|porche|garaje|galera|lavander|patio/.test(t)
+        && (/Anexo\s*3/i.test(a) || /\b(calle|callejon|via de acceso|solar|predio|terreno)\b/.test(t));
+      if (esCalle) {
+        if (/\boeste\b/.test(t)) return 50;
+        if (/\beste\b/.test(t)) return 51;
+        if (/\bnorte\b/.test(t)) return 52;
+        if (/\bsur\b/.test(t)) return 53;
+        return 55 + tie;
+      }
+      if (esDron) {
+        if (/\bnoroeste\b/.test(t)) return 40;
+        if (/\bnorte\b/.test(t)) return 41;
+        if (/\bnoreste\b/.test(t)) return 42;
+        if (/\bsur\b/.test(t)) return 43;
+        if (/\bsureste\b/.test(t)) return 44;
+        if (/\bsuroeste\b/.test(t)) return 45;
+        if (/\beste\b/.test(t)) return 46;
+        if (/\boeste\b/.test(t)) return 47;
+        return 48 + tie;
+      }
+    }
+
+    if (tipo === 'BAC') {
+      if (esDron || a.indexOf('Anexo 1') >= 0) {
+        if (/\bnoroeste\b/.test(t)) return 25.0 + tie;
+        if (/\bnorte\b/.test(t)) return 25.4 + tie;
+        if (/\bnoreste\b/.test(t)) return 25.8 + tie;
+        if (/\bsur\b/.test(t)) return 26.2 + tie;
+        if (/\bsureste\b/.test(t)) return 26.6 + tie;
+        if (/\bsuroeste\b/.test(t)) return 27.0 + tie;
+        if (/\beste\b/.test(t)) return 27.4 + tie;
+        if (/\boeste\b/.test(t)) return 27.8 + tie;
+        return 28.2 + tie;
+      }
+      if (/frontal|fachada principal|frente del inmueble/.test(t) && !/galera|porch|porche|corredor|garaje|cochera|patio|entrada|puerta/.test(t)) return 10 + tie;
+      if (/lateral izquierda|lat\s*izq/.test(t) && !/porch|porche|patio/.test(t)) return 11 + tie;
+      if (/lateral derecha|lat\s*der/.test(t) && !/porch|porche|patio/.test(t)) return 12 + tie;
+      if (/fachada\s*(?:de\s*)?(?:entrada|acceso|la\s+vivienda|la\s+casa|vivienda|casa)|puerta\s+de\s+acceso|entrada\s+(?:principal\s+)?al\s+inmueble|acceso\s+frontal/.test(t)) return 13 + tie;
+      if (/calle|callejon/.test(t) || a.indexOf('Anexo 3') >= 0) return 20 + tie;
+      if (/galera|garaje|cochera|estacionamiento|parqueo|patio frontal|area social techada/.test(t)) return 30 + tie;
+      if (/posterior|trasero/.test(t)) return 32 + tie;
+      if (/lavander/.test(t) && !/interior/.test(t)) return 34 + tie;
+      if (/bodega|anexo/.test(t)) return 36 + tie;
+      if (/parte\s+exterior|\bexterior\b|rotoplas|tanque|cisterna|fosa|pozo|pila|muro|cerco/.test(t)) return 38 + tie;
+      if (/porch|porche|corredor|portal/.test(t)) return 40 + tie;
+      if (/\bsalas?\b/.test(t) && /\bcomedor/.test(t)) return 42 + tie;
+      if (/\bsalas?\b/.test(t)) return 43 + tie;
+      if (/\bcomedor/.test(t)) return 44 + tie;
+      if (/\bcocina|\bdesayunador/.test(t)) return 45 + tie;
+      if (/\bestudio|\boficina|\bpasillo/.test(t)) return 47 + tie;
+      if (/\b(dormitorio|habitacion|cuarto|recamara)/.test(t)) return (/principal/.test(t) ? 54 : 49) + tie;
+      if (/\b(bano|sanitario)/.test(t)) return (/principal/.test(t) ? 55 : 52) + tie;
+      if (/cielo falso|piso|techo|panel|contador|grieta|fisura|humedad|instalaci/.test(t)) return 58 + tie;
+      return 57 + tie;
+    }
+
+    // Orden Particular y Anexo 2/4 de CACEENP
+    if (/frontal de la propiedad|frente de la propiedad/.test(t) || (/vista frontal|frontal del inmueble|fachada principal|frente del inmueble/.test(t) && !/porch|porche|garaje|galera|posterior|entrada|puerta/.test(t))) return 10 + tie;
+    if (/lateral derecha/.test(t) && !/pasillo|interior/.test(t)) return 11 + tie;
+    if (/lateral izquierda/.test(t) && !/pasillo|interior/.test(t)) return 12 + tie;
+    if (/fachada\s*(?:de\s*)?(?:entrada|acceso|la\s+vivienda|la\s+casa|vivienda|casa)|puerta\s+de\s+acceso|entrada\s+(?:principal\s+)?al\s+inmueble|acceso\s+frontal/.test(t)) return 13 + tie;
+    if (/calle|callejon|via de acceso/.test(t)) return 16 + tie;
+    if (esDron) {
+      if (/\bnoroeste\b/.test(t)) return 40;
+      if (/\bnorte\b/.test(t)) return 41;
+      if (/\bnoreste\b/.test(t)) return 42;
+      if (/\bsur\b/.test(t)) return 43;
+      if (/\bsureste\b/.test(t)) return 44;
+      if (/\bsuroeste\b/.test(t)) return 45;
+      if (/\beste\b/.test(t)) return 46;
+      if (/\boeste\b/.test(t)) return 47;
+      return 48 + tie;
+    }
+    if (/posterior/.test(t) && !/porch|porche/.test(t)) return 30 + tie;
+    if (/garaje|galera|cochera|estacionamiento|parqueo|porche frontal|porch frontal/.test(t)) return 31 + tie;
+    if (/lateral izquierda|lateral derecha|pasillo lateral|area verde/.test(t)) return 32 + tie;
+    if (/patio/.test(t)) return 33 + tie;
+    if (/area social|pergola|kiosco|barbacoa/.test(t)) return 34 + tie;
+    if (/piscina|alberca/.test(t)) return 35 + tie;
+    if (/lavander/.test(t)) return 36 + tie;
+    if (/porche|porch|corredor|portal/.test(t)) return 36.5 + tie;
+    if (/bodega|anexo|bano exterior/.test(t)) return 37 + tie;
+    if (/muro|cerco|rotoplas|cisterna|tanque|pila|fosa|pozo/.test(t)) return 38 + tie;
+    if (/Anexo\s*2/i.test(a)) return 39 + tie;
+
+    // Interiores (Anexo 4)
+    if (/\bsalas?\b/.test(t) && /\bcomedor/.test(t)) return 100 + tie;
+    if (/\bsalas?\b/.test(t)) return 101 + tie;
+    if (/\bcomedor/.test(t)) return 102 + tie;
+    if (/\bcocina|\bdesayunador/.test(t)) return 105 + tie;
+    if (/\bestudio|\boficina|\bpasillo/.test(t)) return 110 + tie;
+    if (/\b(dormitorio|habitacion|cuarto|recamara)/.test(t)) return (/principal/.test(t) ? 140 : 120) + tie;
+    if (/\b(bano|sanitario)/.test(t)) return (/principal/.test(t) ? 145 : 130) + tie;
+    if (/cielo falso|piso|techo|panel|contador|grieta|fisura|humedad|instalaci/.test(t)) return 180 + tie;
+    return 160 + tie;
+  }
+
+  function ordenarGaleriaSegunFormatoUI() {
+    if (!Array.isArray(FOTOS_EXPEDIENTE) || FOTOS_EXPEDIENTE.length <= 1) return;
+    const tipo = obtenerTipoEntidadActual();
+    FOTOS_EXPEDIENTE.sort((a, b) => prioridadFotoOrdenUI(a, tipo) - prioridadFotoOrdenUI(b, tipo));
+    FOTOS_EXPEDIENTE.forEach((f, i) => { f.index = i; });
+  }
+
+  async function procesarLoteArchivosFotos(expId, files, st, optSoloReporte = false) {
     const existentesNames = new Set(FOTOS_EXPEDIENTE.map(x => x.filename));
     const nuevas = [];
     let omitidas = 0;
@@ -3447,7 +3616,11 @@
       if (existentesNames.has(files[i].name)) { omitidas++; continue; }
       st.innerText = `Procesando imagen ${nuevas.length + 1} ...`;
       const isImg = files[i].type.startsWith('image/');
-      const prep = isImg ? await optimizeImage(files[i], 1650) : await fileToBase64(files[i]);
+      const esDronArchivo = isImg && esFotoDronUI(files[i].name, '');
+      const esSoloRepItem = Boolean(optSoloReporte || esDronArchivo);
+      const prep = isImg
+        ? await optimizeImage(files[i], esSoloRepItem ? 1550 : 1650, esSoloRepItem ? 0.78 : 0.80)
+        : await fileToBase64(files[i]);
       const exifHint = `Fecha captura: ${new Date(files[i].lastModified).toLocaleString()}`;
       nuevas.push({
         index: FOTOS_EXPEDIENTE.length + nuevas.length,
@@ -3456,8 +3629,9 @@
         mimetype: prep.mimetype,
         exifHint: exifHint,
         anexo: esBAC ? '10.1 Fotografías' : 'Anexo 4: Áreas Interiores y Acabados',
-        etiqueta: 'Fotografía de inspección',
-        requiere_poligono: false,
+        etiqueta: esDronArchivo ? 'Vista aérea del inmueble' : 'Fotografía de inspección',
+        requiere_poligono: esDronArchivo,
+        solo_reporte: esSoloRepItem,
         incluir: isImg,
         driveUrl: ''
       });
@@ -3506,10 +3680,13 @@
       const sliceUp = nuevas.slice(i, i + upBatch);
       st.innerText = `Guardando en Drive fotos ${Math.min(savedCnt + 1, nuevas.length)}–${Math.min(savedCnt + sliceUp.length, nuevas.length)} de ${nuevas.length}...`;
       await Promise.all(sliceUp.map(async (f) => {
-        const esPlano = String(f.anexo || '').includes('10.2') || String(f.anexo || '').includes('Anexo 7');
-        const esMapa = !esPlano && (String(f.anexo || '').includes('10.3') || (esArchivoMapaOPlanoAltaRes(f.filename, f.mimetype) && !/\b(dji|dron|aerea)\b/i.test(f.filename)));
+        const esDronFinal = esFotoDronUI(f.filename, f.etiqueta);
+        const esPlano = !esDronFinal && (String(f.anexo || '').includes('10.2') || String(f.anexo || '').includes('Anexo 7'));
+        const esMapa = !esDronFinal && !esPlano && (String(f.anexo || '').includes('10.3') || esArchivoMapaOPlanoAltaRes(f.filename, f.mimetype));
         f.es_mapa_base = esMapa;
-        const prefijoDrive = esPlano ? 'CROQUIS_' : (esMapa ? '' : 'CAMPO_');
+        const soloLecturaIA = String(f.anexo || '').includes('Solo lectura IA');
+        f.solo_reporte = !esMapa && !esPlano && !soloLecturaIA && Boolean(optSoloReporte || f.solo_reporte || esDronFinal);
+        const prefijoDrive = soloLecturaIA ? 'CROQUIS_IA_' : (esPlano ? 'CROQUIS_' : (esMapa ? '' : (f.solo_reporte ? 'GALERIA_' : 'CAMPO_')));
         const up = await apiCall({
           action: 'upload_doc', expediente_id: expId,
           filename: prefijoDrive + f.filename, mimetype: f.mimetype, base64: f.base64
@@ -3519,6 +3696,7 @@
         savedCnt++;
       }));
     }
+    ordenarGaleriaSegunFormatoUI();
     renderGaleriaFotos();
     const mapasRecienSubidos = nuevas.filter(f => f && f.es_mapa_base && f.base64);
     if (mapasRecienSubidos.length > 0 && !DATOS_ACTUALES._giro_fijado_manual && Array.isArray(DATOS_ACTUALES.linderos) && DATOS_ACTUALES.linderos.length > 0) {
@@ -3527,6 +3705,36 @@
       if (candMapa) {
         recalcularOrientacionCroquisDesdeMapa(candMapa.base64, candMapa.mimetype || 'image/jpeg', []);
       }
+    }
+  }
+
+  async function agregarFotosSoloReporte() {
+    if (!EXPEDIENTE_ACTUAL_ID) {
+      return alert('Primero abre o crea un expediente para agregar fotografías o tomas de dron al reporte.');
+    }
+    const input = document.getElementById('filesSoloReporte');
+    if (!input || !input.files || !input.files.length) {
+      return alert('Selecciona primero una o varias fotos o tomas de dron.');
+    }
+    if (!validarArchivosNoHeic(input)) return;
+
+    const btn = document.getElementById('btnSoloReporte');
+    const st = document.getElementById('statusSoloReporte');
+    btn.disabled = true;
+    try {
+      const prevCount = FOTOS_EXPEDIENTE.length;
+      await procesarLoteArchivosFotos(EXPEDIENTE_ACTUAL_ID, input.files, st, true);
+      const added = Math.max(0, FOTOS_EXPEDIENTE.length - prevCount);
+      input.value = '';
+      if (added > 0) {
+        st.innerHTML = `<span style="color:#15803D;">Se agregaron ${added} imagen(es) directo al reporte (sin inspección IA) y se reordenaron automáticamente. Guardando metadatos...</span>`;
+        await guardarCambiosVisuales(true);
+        st.innerHTML = `<span style="color:#15803D;">Listo: ${added} imagen(es) guardadas en Drive en su orden oficial del reporte (excluidas de Fase 2 IA).</span>`;
+      }
+    } catch (e) {
+      st.innerHTML = '<span style="color:#B91C1C;">Error agregando fotos al reporte: ' + (e.message || e) + '</span>';
+    } finally {
+      btn.disabled = false;
     }
   }
 
@@ -3814,8 +4022,34 @@
     const p1Filename = (resP1 && resP1.hit && resP1.hit.f) ? resP1.hit.f.filename : '';
     const p2Filename = (resP2 && resP2.hit && resP2.hit.f) ? resP2.hit.f.filename : '';
 
+    let cntIA = 0, cntSoloRep = 0, cntSoloLect = 0, cntMapas = 0;
+    let posVisual = 0;
+    FOTOS_EXPEDIENTE.forEach(fx => {
+      if (!fx || !fx.mimetype || !fx.mimetype.startsWith('image/')) return;
+      if (String(fx.anexo || '').includes('Solo lectura IA')) cntSoloLect++;
+      else if (fx.es_mapa_base) cntMapas++;
+      else if (fx.solo_reporte) cntSoloRep++;
+      else cntIA++;
+    });
+    const resBar = document.getElementById('galeriaResumenBar');
+    const lblRes = document.getElementById('lblResumenGaleria');
+    const totalVis = cntIA + cntSoloRep + cntSoloLect + cntMapas;
+    if (resBar && lblRes) {
+      resBar.classList.toggle('hidden', totalVis === 0);
+      lblRes.innerHTML = `Total en galería: <b>${totalVis}</b> · Inspección IA: <b style="color:#1D4ED8;">${cntIA}</b> · Solo reporte / Dron (sin IA): <b style="color:#15803D;">${cntSoloRep}</b> · Mapas: <b>${cntMapas}</b>${cntSoloLect ? ` · Solo lectura IA: <b style="color:#92400E;">${cntSoloLect}</b>` : ''}`;
+    }
+
     FOTOS_EXPEDIENTE.forEach((f, idx) => {
       if (!f.mimetype || !f.mimetype.startsWith('image/')) return;
+      posVisual++;
+      const esSoloLect = String(f.anexo || '').includes('Solo lectura IA');
+      const origenBadge = esSoloLect
+        ? '<span class="badge badge-warn" title="No entra al reporte; solo lectura de IA">Solo lectura IA</span>'
+        : (f.es_mapa_base
+            ? '<span class="badge" style="background:#E0E7FF; color:#3730A3; border-color:#C7D2FE;">Mapa</span>'
+            : (f.solo_reporte
+                ? '<span class="badge" style="background:#DCFCE7; color:#166534; border-color:#86EFAC;" title="Excluida de Fase 2 IA para ahorrar peso; entra ordenada al reporte">Sin IA · Reporte</span>'
+                : '<span class="badge" title="Se analiza en Fase 2 IA y entra ordenada al reporte">IA Fase 2</span>'));
       const esP1 = Boolean(p1Filename && f.filename === p1Filename);
       const esP2 = Boolean(tipo === 'BAC' && p2Filename && f.filename === p2Filename);
       const imgSrc = f.base64 ? `data:${f.mimetype};base64,${f.base64}` : (f.thumbUrl || f.driveUrl || '');
@@ -3840,7 +4074,11 @@
         <div class="foto-card" style="${borderStyle}">
           <img src="${imgSrc}" loading="lazy" />
           <div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
-            ${f.requiere_poligono ? '<span class="badge badge-warn">Sugerido: Linderos</span>' : '<span class="badge">Imagen</span>'}
+            <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+              <span class="badge" style="background:#0A1931; color:#FFFFFF; border-color:#0A1931;">#${posVisual}</span>
+              ${origenBadge}
+              ${f.requiere_poligono ? '<span class="badge badge-warn">Linderos</span>' : ''}
+            </div>
             <div style="display:flex; gap:4px; align-items:center;">
               ${botonesPortadaCard}
               <button type="button" class="warn" style="padding:3px 8px; font-size:0.74rem;" onclick="abrirEditorPoligono(${idx})">Linderos</button>
@@ -4407,7 +4645,7 @@
       const f = FOTOS_EXPEDIENTE[POLY_EDIT_IDX];
       f.base64 = newB64;
       f.mimetype = 'image/jpeg';
-      const pref = f.es_mapa_base ? '' : 'CAMPO_';
+      const pref = f.es_mapa_base ? '' : (f.solo_reporte ? 'GALERIA_' : 'CAMPO_');
       const up = await apiCall({
         action: 'upload_doc', expediente_id: EXPEDIENTE_ACTUAL_ID,
         filename: pref + f.filename, mimetype: 'image/jpeg', base64: newB64
