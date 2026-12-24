@@ -838,7 +838,7 @@
           <div><label>Paredes Ext. (Material / Estado)</label><input id="ed_comp_paredes_ext" placeholder="Ej. Bloque repellado / Bueno" /></div>
           <div><label>Paredes Int. (Material / Estado)</label><input id="ed_comp_paredes_int" placeholder="Ej. Bloque pulido / Bueno" /></div>
           <div><label>Cubierta de Techo (Material / Estado)</label><input id="ed_comp_techo" placeholder="Ej. Aluzinc / Bueno" /></div>
-          <div><label>Cielo Falso (Material / Estado)</label><input id="ed_comp_cielo" placeholder="Ej. Tabla yeso / Bueno" /></div>
+          <div><label>Cielo Falso (Material / Estado / Obs.)</label><input id="ed_comp_cielo" placeholder="Ej. Lámina pintada / Deficiente / Daño parcial" /></div>
           <div><label>Puertas (Material / Estado)</label><input id="ed_comp_puertas" placeholder="Ej. Madera / Bueno" /></div>
           <div><label>Ventanas (Material / Estado)</label><input id="ed_comp_ventanas" placeholder="Ej. Aluminio y vidrio / Bueno" /></div>
           <div><label>Sanitarios (Material / Estado)</label><input id="ed_comp_sanitarios" placeholder="Ej. Loza sanitaria / Bueno" /></div>
@@ -3010,9 +3010,12 @@
       if (obj && (obj.material || obj.estado)) {
         const m = String(obj.material || '').trim();
         const e = String(obj.estado || '').trim();
+        const o = String(obj.obs || '').trim();
         if ((/^n$/i.test(m) && /^a$/i.test(e)) || /^n\/?a$/i.test(m)) return 'N/A';
         if (e && /^n\/?a$/i.test(e) && /^n\/?a$/i.test(m)) return 'N/A';
-        return [m, e].filter(Boolean).join(' / ');
+        const partsF = [m, e];
+        if (o && o !== '-' && !/^n\/?a$/i.test(o)) partsF.push(o);
+        return partsF.filter(Boolean).join(' / ');
       }
       return fallback || '';
     };
@@ -3201,7 +3204,9 @@
     });
 
     const esEstadoCompUI = (s) => /^(muy\s+buen[oa]?|buen[oa]?|intermedi[oa]?|regular|deficiente|mal[oa]?|muy\s+mal[oa]?|demolici[oó]?n|[oó]?ptim[oa]?|nuev[oa]?|excelente|n\/?a|no\s+aplica|-)$/i.test(String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim());
-    const parseRawPair = (raw) => {
+    const prevCompMap = DATOS_ACTUALES.componentes_conservacion || {};
+    const parseRawPair = (raw, prevObj) => {
+      const prevObs = (prevObj && prevObj.obs && prevObj.obs !== '-') ? String(prevObj.obs).trim() : '';
       const str = String(raw || '').trim();
       if (!str) return { material: '', estado: '', obs: '' };
       if (/^n\/?a$/i.test(str) || /^no\s+aplica$/i.test(str)) return { material: 'N/A', estado: 'N/A', obs: '' };
@@ -3217,29 +3222,38 @@
       }
       if (segs.length === 1 && /^n\/?a$/i.test(segs[0])) return { material: 'N/A', estado: 'N/A', obs: '' };
       const estDef = document.getElementById('ed_estado_general').value || 'Bueno';
+      // Soporta 3er segmento opcional: Material / Estado / Observación
+      if (segs.length >= 3 && esEstadoCompUI(segs[segs.length - 2])) {
+        const estMid = segs[segs.length - 2];
+        return {
+          material: segs.slice(0, -2).join(' / '),
+          estado: /^n\/?a$/i.test(estMid) ? 'N/A' : estMid,
+          obs: segs[segs.length - 1]
+        };
+      }
       const last = segs[segs.length - 1];
       if (segs.length >= 2 && esEstadoCompUI(last)) {
-        return { material: segs.slice(0, -1).join(' / '), estado: /^n\/?a$/i.test(last) ? 'N/A' : last, obs: '' };
+        return { material: segs.slice(0, -1).join(' / '), estado: /^n\/?a$/i.test(last) ? 'N/A' : last, obs: prevObs };
       }
-      return { material: segs.join(' / '), estado: estDef, obs: '' };
+      return { material: segs.join(' / '), estado: estDef, obs: prevObs };
     };
-    const parseC = (id) => parseRawPair((document.getElementById(id) || {}).value || '');
+    const parseC = (id, key) => parseRawPair((document.getElementById(id) || {}).value || '', prevCompMap[key]);
     const extTriplet = (document.getElementById('ed_comp_exteriores').value || '').split('|').map(x => x.trim());
-    DATOS_ACTUALES.componentes_conservacion = Object.assign({}, DATOS_ACTUALES.componentes_conservacion || {}, {
-      pisos: parseC('ed_comp_pisos'),
-      paredes_ext: parseC('ed_comp_paredes_ext'),
-      paredes_int: parseC('ed_comp_paredes_int'),
-      techo: parseC('ed_comp_techo'),
-      cielo_falso: parseC('ed_comp_cielo'),
-      puertas: parseC('ed_comp_puertas'),
-      ventanas: parseC('ed_comp_ventanas'),
-      sanitarios: parseC('ed_comp_sanitarios'),
-      lavatrastos: parseC('ed_comp_lavatrastos'),
-      lavamanos: parseC('ed_comp_lavamanos'),
-      muebles_fijos: parseC('ed_comp_muebles'),
-      balcones: extTriplet[0] ? parseRawPair(extTriplet[0]) : ((DATOS_ACTUALES.componentes_conservacion || {}).balcones || { material: '', estado: '', obs: '' }),
-      portones: extTriplet[1] ? parseRawPair(extTriplet[1]) : ((DATOS_ACTUALES.componentes_conservacion || {}).portones || { material: '', estado: '', obs: '' }),
-      aceras: extTriplet[2] ? parseRawPair(extTriplet[2]) : ((DATOS_ACTUALES.componentes_conservacion || {}).aceras || { material: '', estado: '', obs: '' })
+    DATOS_ACTUALES.componentes_conservacion = Object.assign({}, prevCompMap, {
+      pisos: parseC('ed_comp_pisos', 'pisos'),
+      paredes_ext: parseC('ed_comp_paredes_ext', 'paredes_ext'),
+      paredes_int: parseC('ed_comp_paredes_int', 'paredes_int'),
+      techo: parseC('ed_comp_techo', 'techo'),
+      cielo_falso: parseC('ed_comp_cielo', 'cielo_falso'),
+      puertas: parseC('ed_comp_puertas', 'puertas'),
+      ventanas: parseC('ed_comp_ventanas', 'ventanas'),
+      sanitarios: parseC('ed_comp_sanitarios', 'sanitarios'),
+      lavatrastos: parseC('ed_comp_lavatrastos', 'lavatrastos'),
+      lavamanos: parseC('ed_comp_lavamanos', 'lavamanos'),
+      muebles_fijos: parseC('ed_comp_muebles', 'muebles_fijos'),
+      balcones: extTriplet[0] ? parseRawPair(extTriplet[0], prevCompMap.balcones) : (prevCompMap.balcones || { material: '', estado: '', obs: '' }),
+      portones: extTriplet[1] ? parseRawPair(extTriplet[1], prevCompMap.portones) : (prevCompMap.portones || { material: '', estado: '', obs: '' }),
+      aceras: extTriplet[2] ? parseRawPair(extTriplet[2], prevCompMap.aceras) : (prevCompMap.aceras || { material: '', estado: '', obs: '' })
     });
 
     const valParts = (document.getElementById('valuadorSelect').value || 'Carlos Alberto Murillo Zambrano|REGRV-VA-66-2025').split('|');
@@ -3464,11 +3478,16 @@
     const st = document.getElementById('exportStatusBox');
     if (!silencioso && st) st.innerText = 'Guardando cambios y sincronizando Ross-Heidecke...';
     sincronizarObjetoDatos();
-    dibujarMachote(DATOS_ACTUALES);
+    if (!silencioso) dibujarMachote(DATOS_ACTUALES);
     try {
-      const res = await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
+      const res = await apiCall({
+        action: 'guardar_edicion',
+        expediente_id: EXPEDIENTE_ACTUAL_ID,
+        solo_galeria: Boolean(silencioso),
+        data: DATOS_ACTUALES
+      });
       if (res.ok) {
-        if (res.data) {
+        if (res.data && !silencioso) {
           DATOS_ACTUALES = res.data;
           llenarEditorVisual(EXPEDIENTE_ACTUAL_ID, DATOS_ACTUALES);
         }
@@ -5108,7 +5127,6 @@
         const selOri = document.getElementById('croquisOrientacionSelect');
         if (selOri) selOri.value = 'mapa';
         alCambiarVistaCroquis();
-        if (EXPEDIENTE_ACTUAL_ID) guardarCambiosVisuales(true);
       } else if (!optB64 && res && res.error) {
         alert(res.error);
       }
