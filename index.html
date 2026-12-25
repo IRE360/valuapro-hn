@@ -740,8 +740,8 @@
               <option value="Demolición">Demolición / Valor nulo (Clase 5.0 — 0.00000)</option>
             </select>
           </div>
-          <div><label>Antigüedad Base (años) ★</label><input type="number" id="ed_edad" class="input-edad" oninput="marcarAmarillos(); recalcularTablaMejorasUI();" /></div>
-          <div><label>Vida Útil Principal (VUT)</label><input type="number" id="ed_vut" value="60" oninput="marcarAmarillos(); recalcularTablaMejorasUI();" /></div>
+          <div><label>Antigüedad Base (años) ★</label><input type="number" id="ed_edad" class="input-edad" oninput="marcarAmarillos(); alCambiarEdadBaseUI();" /></div>
+          <div><label>Vida Útil Principal (VUT)</label><input type="number" id="ed_vut" value="60" oninput="marcarAmarillos(); alCambiarVutBaseUI();" /></div>
           <div>
             <label style="display:flex; justify-content:space-between; align-items:center;">
               <span>Niveles Edificación</span>
@@ -1093,6 +1093,27 @@
   let DRAG_TIP_IDX = -1;
   let SELECTED_LABEL_IDX = -1;
   let CROQUIS_102_TITULO = '';
+  let SOURCE_MAP_FILENAME_MODAL = '';
+  let GALERIA_SAVE_TIMER = null;
+  let EDAD_BASE_PREVIA_UI = 0;
+
+  function escHtmlUI(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function programarGuardadoGaleriaSilencioso() {
+    if (!EXPEDIENTE_ACTUAL_ID) return;
+    if (GALERIA_SAVE_TIMER) clearTimeout(GALERIA_SAVE_TIMER);
+    GALERIA_SAVE_TIMER = setTimeout(() => {
+      GALERIA_SAVE_TIMER = null;
+      if (EXPEDIENTE_ACTUAL_ID) guardarCambiosVisuales(true);
+    }, 350);
+  }
 
   window.onload = () => { if (USER_EMAIL && SESSION_TOKEN) showApp(); };
 
@@ -1308,37 +1329,51 @@
   async function requestOtp() {
     const email = document.getElementById('loginEmail').value.trim();
     if (!email) return;
-    document.getElementById('btnReqOtp').disabled = true;
-    document.getElementById('loginMsg').innerText = 'Enviando código de verificación...';
-    const res = await apiCall({ action: 'request_otp', email });
-    document.getElementById('btnReqOtp').disabled = false;
-    if (res.ok) {
-      USER_EMAIL = email;
-      document.getElementById('stepEmail').classList.add('hidden');
-      document.getElementById('stepCode').classList.remove('hidden');
-      document.getElementById('loginMsg').innerText = 'Revisa tu correo e ingresa el código de 6 dígitos.';
-    } else {
-      document.getElementById('loginMsg').innerText = res.error;
+    const btn = document.getElementById('btnReqOtp');
+    const msg = document.getElementById('loginMsg');
+    btn.disabled = true;
+    msg.innerText = 'Enviando código de verificación...';
+    try {
+      const res = await apiCall({ action: 'request_otp', email });
+      if (res.ok) {
+        USER_EMAIL = email;
+        document.getElementById('stepEmail').classList.add('hidden');
+        document.getElementById('stepCode').classList.remove('hidden');
+        msg.innerText = 'Revisa tu correo e ingresa el código de 6 dígitos.';
+      } else {
+        msg.innerText = res.error || 'No se pudo enviar el código.';
+      }
+    } catch (e) {
+      msg.innerText = 'Error de conexión: ' + (e.message || e);
+    } finally {
+      btn.disabled = false;
     }
   }
 
   async function verifyOtp() {
     const code = document.getElementById('loginCode').value.trim();
+    const msg = document.getElementById('loginMsg');
     if (code.length !== 6) {
-      document.getElementById('loginMsg').innerText = 'Ingresa los 6 dígitos enviados a tu correo.';
+      msg.innerText = 'Ingresa los 6 dígitos enviados a tu correo.';
       return;
     }
-    document.getElementById('btnVerOtp').disabled = true;
-    document.getElementById('loginMsg').innerText = 'Verificando credenciales...';
-    const res = await apiCall({ action: 'verify_otp', email: USER_EMAIL, code });
-    document.getElementById('btnVerOtp').disabled = false;
-    if (res.ok) {
-      SESSION_TOKEN = res.token;
-      localStorage.setItem('vp_email', USER_EMAIL);
-      localStorage.setItem('vp_token', SESSION_TOKEN);
-      showApp();
-    } else {
-      document.getElementById('loginMsg').innerText = res.error;
+    const btn = document.getElementById('btnVerOtp');
+    btn.disabled = true;
+    msg.innerText = 'Verificando credenciales...';
+    try {
+      const res = await apiCall({ action: 'verify_otp', email: USER_EMAIL, code });
+      if (res.ok) {
+        SESSION_TOKEN = res.token;
+        localStorage.setItem('vp_email', USER_EMAIL);
+        localStorage.setItem('vp_token', SESSION_TOKEN);
+        showApp();
+      } else {
+        msg.innerText = res.error || 'Código inválido.';
+      }
+    } catch (e) {
+      msg.innerText = 'Error de conexión: ' + (e.message || e);
+    } finally {
+      btn.disabled = false;
     }
   }
 
@@ -1362,18 +1397,38 @@
   }
 
   function nuevoExpedienteLimpio() {
+    if (GALERIA_SAVE_TIMER) { clearTimeout(GALERIA_SAVE_TIMER); GALERIA_SAVE_TIMER = null; }
     EXPEDIENTE_ACTUAL_ID = '';
     DATOS_ACTUALES = {};
     FOTOS_EXPEDIENTE = [];
+    MAPA_EDITS = {};
+    CURRENT_MAP_KEY = '';
+    SOURCE_MAP_FILENAME_MODAL = '';
+    EDAD_BASE_PREVIA_UI = 0;
     document.getElementById('expFase2Select').value = '';
     document.getElementById('clienteInput').value = '';
     document.getElementById('coordsLinkInput').value = '';
     document.getElementById('notasCalculosInput').value = '';
+    ['filesFase1', 'filesFotosUnificado', 'filesCroquisUnificado', 'filesSureExtra', 'filesSoloReporte'].forEach(fid => {
+      const el = document.getElementById(fid);
+      if (el) el.value = '';
+    });
+    if (document.getElementById('pdfWarnBox')) {
+      document.getElementById('pdfWarnBox').classList.add('hidden');
+      document.getElementById('pdfWarnBox').innerHTML = '';
+    }
     if (document.getElementById('ed_riesgos_fisicos')) document.getElementById('ed_riesgos_fisicos').value = '';
     if (document.getElementById('ed_potencial_desarrollo')) document.getElementById('ed_potencial_desarrollo').value = '';
     document.getElementById('editorVisualCard').classList.add('hidden');
     document.getElementById('boxPreventana').classList.add('hidden');
+    if (document.getElementById('galeriaResumenBar')) document.getElementById('galeriaResumenBar').classList.add('hidden');
     document.getElementById('galeriaFotosContainer').innerHTML = '';
+    if (document.getElementById('statusFase2')) document.getElementById('statusFase2').innerText = '';
+    if (document.getElementById('statusSoloReporte')) document.getElementById('statusSoloReporte').innerText = '';
+    if (document.getElementById('exportStatusBox')) document.getElementById('exportStatusBox').innerText = '';
+    const svg = document.getElementById('machoteSvg');
+    if (svg) svg.innerHTML = '<text x="230" y="155" text-anchor="middle" fill="#94A3B8" font-size="13">Carga la documentación legal para generar el croquis proporcional</text>';
+    actualizarLabelsPortada();
     document.getElementById('statusFase1').innerText = 'Listo para cargar un nuevo expediente desde cero.';
   }
 
@@ -1480,6 +1535,22 @@
     actualizarVisibilidadBloqueE(card.classList.contains('hidden'));
   }
 
+  function extraerEstadoYObsExistenteBloqueE(inputId, estFallback) {
+    const cur = String((document.getElementById(inputId) || {}).value || '').trim();
+    if (!cur || /^n\/?a$/i.test(cur)) return { est: estFallback, obs: '' };
+    const esEst = (s) => /^(muy\s+buen[oa]?|buen[oa]?|intermedi[oa]?|regular|deficiente|mal[oa]?|muy\s+mal[oa]?|demolici[oó]?n|[oó]?ptim[oa]?|nuev[oa]?|excelente)$/i.test(String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim());
+    const parts = cur.split('/').map(x => x.trim()).filter(Boolean);
+    for (let k = parts.length - 1; k >= 1; k--) {
+      if (esEst(parts[k])) {
+        return {
+          est: parts[k],
+          obs: k < parts.length - 1 ? parts.slice(k + 1).join(' / ') : ''
+        };
+      }
+    }
+    return { est: estFallback, obs: '' };
+  }
+
   function syncBloqueD_a_E(campo) {
     const est = (document.getElementById('ed_estado_general') || {}).value || 'Bueno';
     const mapDE = {
@@ -1491,6 +1562,12 @@
       sanitarios: ['ed_sanitarios_mat', 'ed_comp_sanitarios'],
       muebles: ['ed_muebles_mat', 'ed_comp_muebles']
     };
+    const armarValorE = (matStr, targetId) => {
+      if (!matStr) return '';
+      if (/^n\s*\/\s*a$/i.test(matStr) || /^no\s+aplica$/i.test(matStr)) return 'N/A';
+      const prevE = extraerEstadoYObsExistenteBloqueE(targetId, est);
+      return [matStr, prevE.est || est, prevE.obs].filter(Boolean).join(' / ');
+    };
     if (campo === 'puertas') {
       const raw = String((document.getElementById('ed_puertas') || {}).value || '').trim();
       if (!raw || /^n\s*\/\s*a$/i.test(raw) || /^no\s+aplica$/i.test(raw)) {
@@ -1499,8 +1576,8 @@
         return;
       }
       const segs = raw.replace(/\bN\s*\/\s*A\b/gi, '__VP_NA__').split('/').map(x => x.trim()).filter(Boolean).map(x => x.replace(/__VP_NA__/g, 'N/A'));
-      if (segs[0]) document.getElementById('ed_comp_puertas').value = /^n\/?a$/i.test(segs[0]) ? 'N/A' : (segs[0] + ' / ' + est);
-      if (segs[1]) document.getElementById('ed_comp_ventanas').value = /^n\/?a$/i.test(segs[1]) ? 'N/A' : (segs[1] + ' / ' + est);
+      document.getElementById('ed_comp_puertas').value = segs[0] ? armarValorE(segs[0], 'ed_comp_puertas') : '';
+      document.getElementById('ed_comp_ventanas').value = segs.length >= 2 ? armarValorE(segs.slice(1).join(' / '), 'ed_comp_ventanas') : '';
       return;
     }
     const pair = mapDE[campo];
@@ -1508,9 +1585,7 @@
     const val = String((document.getElementById(pair[0]) || {}).value || '').trim();
     const tgt = document.getElementById(pair[1]);
     if (!tgt) return;
-    if (!val) tgt.value = '';
-    else if (/^n\s*\/\s*a$/i.test(val) || /^no\s+aplica$/i.test(val)) tgt.value = 'N/A';
-    else tgt.value = val + ' / ' + est;
+    tgt.value = armarValorE(val, pair[1]);
   }
 
   function alCambiarFormatoDestino() {
@@ -1598,20 +1673,34 @@
     tbody.innerHTML = '';
     sel.innerHTML = '<option value="">-- Selecciona un expediente --</option>';
     res.rows.forEach(r => {
+      const idSafeJs = String(r.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
       tbody.innerHTML += `<tr>
-        <td><b>${r.id}</b></td><td>${r.formato}</td><td><span class="badge">${r.estado}</span></td>
-        <td>${r.propietario || r.cliente}</td><td>${r.matricula}</td>
+        <td><b>${escHtmlUI(r.id)}</b></td><td>${escHtmlUI(r.formato)}</td><td><span class="badge">${escHtmlUI(r.estado)}</span></td>
+        <td>${escHtmlUI(r.propietario || r.cliente)}</td><td>${escHtmlUI(r.matricula)}</td>
         <td>
-          <button class="sec" type="button" style="padding:4px 9px; font-size:0.78rem;" onclick="cargarExpedienteEnEditor('${r.id}')">Abrir / Editar</button>
-          <a href="${r.folderUrl}" target="_blank" style="margin-left:8px; font-size:0.82rem; color:var(--blue); font-weight:600;">Carpeta Drive</a>
+          <button class="sec" type="button" style="padding:4px 9px; font-size:0.78rem;" onclick="cargarExpedienteEnEditor('${escHtmlUI(idSafeJs)}')">Abrir / Editar</button>
+          <a href="${escHtmlUI(r.folderUrl)}" target="_blank" rel="noopener" style="margin-left:8px; font-size:0.82rem; color:var(--blue); font-weight:600;">Carpeta Drive</a>
         </td>
       </tr>`;
-      sel.innerHTML += `<option value="${r.id}">${r.id} — ${r.propietario || r.cliente} (${r.formato})</option>`;
+      sel.innerHTML += `<option value="${escHtmlUI(r.id)}">${escHtmlUI(r.id)} — ${escHtmlUI(r.propietario || r.cliente)} (${escHtmlUI(r.formato)})</option>`;
     });
     if (prevSelected) sel.value = prevSelected;
   }
 
-  // Protección de Alta Resolución para Mapas, Capturas PNG y Planos
+  // Detección estricta de Mapas Satelitales (jamás confunde fotos PNG, croquis, planos ni capturas SURE con mapas)
+  function esArchivoMapaSatelitalUI(filename, anexo, etiqueta) {
+    const fnClean = String(filename || '').replace(/\.[a-z0-9]{2,5}$/i, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[_-]+/g, ' ');
+    const axClean = String(anexo || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const etClean = String(etiqueta || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (esFotoDronUI(filename, etiqueta)) return false;
+    if (/solo lectura ia|10\.2|anexo\s*7|anexo\s*5/.test(axClean)) return false;
+    if (/\b(folio|sure|sinap|dni|identidad|rtn|escritura|boleta|recibo|nota|apunte)\b/.test(fnClean)) return false;
+    if (/\b(plano|planos|planta|levantamiento|poligono)\b/.test(fnClean + ' ' + etClean) && !/satelit|macro|micro|google\s*maps|google\s*earth/.test(fnClean + ' ' + etClean)) return false;
+    if (/\bcroquis\b/.test(fnClean) && !/macro|micro|ubicaci|localizaci|satelit/.test(fnClean)) return false;
+    if (/10\.3|anexo\s*1/.test(axClean)) return true;
+    return /\b(mapa|mapas|google\s*maps|maps|google\s*earth|earth|satelital|satelite|macro|micro|ubicacion|localizacion)\b/.test(fnClean + ' ' + etClean);
+  }
+
   function esArchivoMapaOPlanoAltaRes(filename, mimetype) {
     const n = String(filename || '').toLowerCase();
     if (String(mimetype || '').toLowerCase() === 'image/png') return true;
@@ -1793,30 +1882,36 @@
   async function detectarMatriculasRapido() {
     const files = document.getElementById('filesFase1').files;
     if (!files.length) return alert('Selecciona primero la escritura pública.');
+    if (!validarArchivosNoHeic(document.getElementById('filesFase1'))) return;
     const btn = document.getElementById('btnMat');
     const st = document.getElementById('statusFase1');
     btn.disabled = true;
 
-    if (!EXPEDIENTE_ACTUAL_ID) {
-      EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900);
-    }
-    await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st);
+    try {
+      if (!EXPEDIENTE_ACTUAL_ID) {
+        EXPEDIENTE_ACTUAL_ID = 'AV-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900);
+      }
+      await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st);
 
-    st.innerText = 'Extrayendo matrícula para consulta en SURE...';
-    const res = await apiCall({ action: 'extraer_matriculas', expediente_id: EXPEDIENTE_ACTUAL_ID });
-    btn.disabled = false;
+      st.innerText = 'Extrayendo matrícula para consulta en SURE...';
+      const res = await apiCall({ action: 'extraer_matriculas', expediente_id: EXPEDIENTE_ACTUAL_ID });
 
-    if (res.ok) {
-      st.innerText = 'Matrícula extraída.';
-      MATRICULA_COPIAR = res.data.matricula_principal || '';
-      document.getElementById('boxPreventana').classList.remove('hidden');
-      document.getElementById('infoMatriculas').innerHTML = `
-        <b>Matrícula Principal:</b> <span style="font-size:1.05rem; color:#1D4ED8; font-weight:700;">${res.data.matricula_principal || 'No detectada'}</span><br>
-        <b>Antecedentes / Matriz:</b> ${(res.data.matriculas_antecedentes || []).join(', ') || 'Ninguna'}<br>
-        <b>Clave Catastral:</b> ${res.data.clave_catastral || 'Pendiente'} | <b>Propietario:</b> ${res.data.propietario_actual || ''}
-      `;
-    } else {
-      throw new Error(res.error || 'Error desconocido en Fase 1');
+      if (res.ok && res.data) {
+        st.innerText = 'Matrícula extraída.';
+        MATRICULA_COPIAR = res.data.matricula_principal || '';
+        document.getElementById('boxPreventana').classList.remove('hidden');
+        document.getElementById('infoMatriculas').innerHTML = `
+          <b>Matrícula Principal:</b> <span style="font-size:1.05rem; color:#1D4ED8; font-weight:700;">${escHtmlUI(res.data.matricula_principal || 'No detectada')}</span><br>
+          <b>Antecedentes / Matriz:</b> ${escHtmlUI((res.data.matriculas_antecedentes || []).join(', ') || 'Ninguna')}<br>
+          <b>Clave Catastral:</b> ${escHtmlUI(res.data.clave_catastral || 'Pendiente')} | <b>Propietario:</b> ${escHtmlUI(res.data.propietario_actual || '')}
+        `;
+      } else {
+        st.innerHTML = '<span style="color:#B91C1C;">Error extrayendo matrícula: ' + escHtmlUI(res.error || 'Respuesta inválida') + '</span>';
+      }
+    } catch (e) {
+      st.innerHTML = '<span style="color:#B91C1C;">Error extrayendo matrícula: ' + escHtmlUI(e.message || e) + '</span>';
+    } finally {
+      btn.disabled = false;
     }
   }
 
@@ -1828,14 +1923,21 @@
 
   async function anexarSureYProcesar() {
     const filesSure = document.getElementById('filesSureExtra').files;
+    if (!validarArchivosNoHeic(document.getElementById('filesSureExtra'))) return;
     const btn = document.getElementById('btnSureExtra');
     const st = document.getElementById('statusFase1');
     btn.disabled = true;
-    if (filesSure.length) {
-      await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, filesSure, st);
+    try {
+      if (filesSure.length) {
+        await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, filesSure, st);
+        document.getElementById('filesSureExtra').value = '';
+      }
+      await procesarInteligente();
+    } catch (e) {
+      st.innerHTML = '<span style="color:#B91C1C;">Error al anexar documentos: ' + escHtmlUI(e.message || e) + '</span>';
+    } finally {
+      btn.disabled = false;
     }
-    await procesarInteligente();
-    btn.disabled = false;
   }
 
   async function procesarInteligente() {
@@ -1868,6 +1970,7 @@
       const coordsPaso1 = (document.getElementById('coordsLinkInput').value || '').trim();
       const notasPaso1 = (document.getElementById('notasCalculosInput').value || '').trim();
       const hayArchivosNuevos = (files.length > 0 || fotosUnif.length > 0 || croquisUnif.length > 0);
+      const tieneBaseLegalOCroquis = (files.length > 0 || croquisUnif.length > 0);
 
       // Si el expediente ya existe y SOLO se ingresaron/actualizaron coordenadas (sin archivos nuevos ni notas nuevas), procesar únicamente coordenadas + UTM + hitos sin re-correr Fase 2 sobre las fotos
       if (yaTieneFase1 && !hayArchivosNuevos && coordsPaso1 && !notasPaso1) {
@@ -1888,11 +1991,21 @@
         recalcularUTMDesdeInput();
       }
 
+      // 1. Subir primero documentación legal y croquis para que Fase 1 extraiga dirección, linderos y poligonal ANTES de clasificar fotos y orientar mapas
       if (files.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, files, st, '');
       if (croquisUnif.length) await subirArchivosAExpediente(EXPEDIENTE_ACTUAL_ID, croquisUnif, st, 'CROQUIS_IA_');
+
+      let fase1Ejecutada = false;
+      if (files.length > 0 || (!yaTieneFase1 && tieneBaseLegalOCroquis)) {
+        await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st);
+        fase1Ejecutada = true;
+      }
+
+      // 2. Clasificar y subir fotos/mapas de inspección ya con contexto legal y linderos disponibles
       if (fotosUnif.length) await procesarLoteArchivosFotos(EXPEDIENTE_ACTUAL_ID, fotosUnif, st);
 
-      if (files.length > 0 || !yaTieneFase1) {
+      // Respaldo: si se creó un expediente subiendo únicamente fotos (0 PDFs y 0 croquis), correr Fase 1 después de subir las fotos
+      if (!yaTieneFase1 && !fase1Ejecutada) {
         await ejecutarProcesamientoUnificado(EXPEDIENTE_ACTUAL_ID, st);
       }
 
@@ -1914,10 +2027,24 @@
       document.getElementById('filesCroquisUnificado').value = '';
     } catch (err) {
       console.error('Error en procesarInteligente:', err);
-      st.innerHTML = '<span style="color:#B91C1C;">Error durante la subida o procesamiento: ' + (err && err.message ? err.message : String(err)) + '</span>';
+      st.innerHTML = '<span style="color:#B91C1C;">Error durante la subida o procesamiento: ' + escHtmlUI(err && err.message ? err.message : String(err)) + '</span>';
     } finally {
       btn.disabled = false;
     }
+  }
+
+  function serializarFotosClasificadasMetaUI() {
+    return FOTOS_EXPEDIENTE.map(f => ({
+      filename: f.filename,
+      anexo: f.anexo,
+      etiqueta: f.etiqueta,
+      es_mapa_base: Boolean(f.es_mapa_base),
+      solo_reporte: Boolean(f.solo_reporte),
+      requiere_poligono: Boolean(f.requiere_poligono),
+      incluir: f.incluir !== false,
+      _desmarcado_manual: Boolean(f._desmarcado_manual),
+      driveUrl: f.driveUrl || ''
+    }));
   }
 
   async function ejecutarProcesamientoUnificado(expId, st, datosManuales = null) {
@@ -1935,12 +2062,8 @@
       EXPEDIENTE_ACTUAL_ID = res.expediente_id || expId;
       DATOS_ACTUALES = res.data;
       if (FOTOS_EXPEDIENTE.length > 0) {
-        DATOS_ACTUALES.fotos_clasificadas = FOTOS_EXPEDIENTE.map(f => ({
-          filename: f.filename, anexo: f.anexo, etiqueta: f.etiqueta,
-          es_mapa_base: Boolean(f.es_mapa_base),
-          requiere_poligono: f.requiere_poligono, incluir: f.incluir, driveUrl: f.driveUrl
-        }));
-        await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
+        DATOS_ACTUALES.fotos_clasificadas = serializarFotosClasificadasMetaUI();
+        await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, solo_galeria: true, data: DATOS_ACTUALES });
       }
       llenarEditorVisual(EXPEDIENTE_ACTUAL_ID, DATOS_ACTUALES);
       dibujarMachote(DATOS_ACTUALES);
@@ -1951,11 +2074,7 @@
   }
 
   async function actualizarInspeccionInterno(expId, st) {
-    const fotosMeta = FOTOS_EXPEDIENTE.map(f => ({
-      filename: f.filename, anexo: f.anexo, etiqueta: f.etiqueta,
-      es_mapa_base: Boolean(f.es_mapa_base),
-      requiere_poligono: f.requiere_poligono, incluir: f.incluir, driveUrl: f.driveUrl
-    }));
+    const fotosMeta = serializarFotosClasificadasMetaUI();
     const coordsEnv = (document.getElementById('coordsLinkInput').value || '').trim()
       || (document.getElementById('ed_coords').value || '').trim();
     const res = await apiCall({
@@ -1971,6 +2090,7 @@
       EXPEDIENTE_ACTUAL_ID = expId;
       DATOS_ACTUALES = res.data;
       llenarEditorVisual(expId, res.data);
+      dibujarMachote(DATOS_ACTUALES);
       await cargarExpedientes();
     } else {
       throw new Error('Error actualizando inspección: ' + (res.error || 'Error desconocido'));
@@ -1981,10 +2101,19 @@
     if (!expId) return;
     const exp = EXPEDIENTES_CACHE.find(x => x.id === expId);
     if (!exp) return;
+    if (GALERIA_SAVE_TIMER) { clearTimeout(GALERIA_SAVE_TIMER); GALERIA_SAVE_TIMER = null; }
     EXPEDIENTE_ACTUAL_ID = exp.id;
+    MAPA_EDITS = {};
+    CURRENT_MAP_KEY = '';
+    SOURCE_MAP_FILENAME_MODAL = '';
     document.getElementById('expFase2Select').value = exp.id;
     if (exp.formato) { document.getElementById('formatoSelect').value = exp.formato; actualizarEstiloEntidad(); }
     DATOS_ACTUALES = JSON.parse(exp.json || '{}');
+    // Limpiar insumos transitorios de Paso 1 para jamás contaminar este expediente con coordenadas o notas de un cliente anterior
+    document.getElementById('notasCalculosInput').value = '';
+    document.getElementById('clienteInput').value = DATOS_ACTUALES.cliente || '';
+    const cGuardada = String(DATOS_ACTUALES.coordenadas || '').trim();
+    document.getElementById('coordsLinkInput').value = (cGuardada && !/^(n\/?a|s\/?d|-)$/i.test(cGuardada)) ? cGuardada : '';
     llenarEditorVisual(exp.id, DATOS_ACTUALES);
     dibujarMachote(DATOS_ACTUALES);
     await recuperarFotosDrive();
@@ -2270,6 +2399,10 @@
       if (campo === 'vut') {
         m._vut_manual = true;
         m._es_fila_nueva = false;
+      } else if (campo === 'edad') {
+        m._edad_manual = true;
+      } else if (campo === 'pu_lps') {
+        m._pu_manual = true;
       }
     } else {
       const eraFilaNueva = Boolean(m._es_fila_nueva);
@@ -2325,14 +2458,24 @@
     renderTablaMejorasUI();
   }
 
-  function agregarMuroAutoPerimetro() {
+  function calcularPerimetroRealCampoUI() {
     let perimetroML = 0;
     if (Array.isArray(DATOS_ACTUALES.estaciones_poligono) && DATOS_ACTUALES.estaciones_poligono.length > 0) {
-      DATOS_ACTUALES.estaciones_poligono.forEach(e => { perimetroML += (parseFloat(e.medida_m) || 0); });
+      DATOS_ACTUALES.estaciones_poligono.forEach(e => {
+        if (!e) return;
+        const mCam = parseFloat(e.medida_campo_m);
+        perimetroML += (mCam > 0 ? mCam : (parseFloat(e.medida_m) || 0));
+      });
+    } else if (Array.isArray(DATOS_ACTUALES.linderos_campo) && DATOS_ACTUALES.linderos_campo.length > 0) {
+      DATOS_ACTUALES.linderos_campo.forEach(lc => { perimetroML += (parseFloat(lc && lc.medida_m) || 0); });
     } else if (Array.isArray(DATOS_ACTUALES.linderos) && DATOS_ACTUALES.linderos.length > 0) {
-      DATOS_ACTUALES.linderos.forEach(l => { perimetroML += (parseFloat(l.medida_m) || 0); });
+      DATOS_ACTUALES.linderos.forEach(l => { perimetroML += (parseFloat(l && l.medida_m) || 0); });
     }
-    perimetroML = Math.round(perimetroML * 100) / 100;
+    return Math.round(perimetroML * 100) / 100;
+  }
+
+  function agregarMuroAutoPerimetro() {
+    let perimetroML = calcularPerimetroRealCampoUI();
     if (perimetroML <= 0) perimetroML = 45;
     agregarPresetMejora('Cerco perimetral de bloque', perimetroML, 'ML', 3500, 40);
   }
@@ -2495,17 +2638,33 @@
     renderTablaMejorasUI();
   }
 
-  function recalcularTablaMejorasUI() {
+  function alCambiarEdadBaseUI() {
     const nuevaEdad = parseInt(document.getElementById('ed_edad').value, 10) || 0;
-    const nuevaVut = parseInt(document.getElementById('ed_vut').value, 10) || 60;
     if (Array.isArray(DATOS_ACTUALES.mejoras_calculo)) {
-      DATOS_ACTUALES.mejoras_calculo.forEach((m, idx) => {
-        m.edad = nuevaEdad;
-        if (idx === 0) m.vut = nuevaVut;
+      DATOS_ACTUALES.mejoras_calculo.forEach(m => {
+        if (!m) return;
+        if (!m._edad_manual || Number(m.edad || 0) === EDAD_BASE_PREVIA_UI) {
+          m.edad = nuevaEdad;
+        }
       });
+    }
+    EDAD_BASE_PREVIA_UI = nuevaEdad;
+    actualizarCatalogoDesplegableUI();
+    renderTablaMejorasUI();
+  }
+
+  function alCambiarVutBaseUI() {
+    const nuevaVut = parseInt(document.getElementById('ed_vut').value, 10) || 60;
+    if (Array.isArray(DATOS_ACTUALES.mejoras_calculo) && DATOS_ACTUALES.mejoras_calculo[0] && !DATOS_ACTUALES.mejoras_calculo[0]._vut_manual) {
+      DATOS_ACTUALES.mejoras_calculo[0].vut = nuevaVut;
     }
     actualizarCatalogoDesplegableUI();
     renderTablaMejorasUI();
+  }
+
+  function recalcularTablaMejorasUI() {
+    alCambiarEdadBaseUI();
+    alCambiarVutBaseUI();
   }
 
   function recalcularTotalesVivo() {
@@ -2615,7 +2774,7 @@
     DATOS_ACTUALES.mejoras_calculo.forEach(m => {
       if (!m) return;
       const est = String(m.estado_conservacion || '').toLowerCase();
-      if ((!m.pu_lps || Number(m.pu_lps) <= 0) && !/demolici/.test(est)) {
+      if ((!m.pu_lps || Number(m.pu_lps) <= 0) && !m._pu_manual && !/demolici/.test(est)) {
         m.pu_lps = inferirCostoUnitarioVRNPorObraUI(m.descripcion || 'Vivienda principal');
       }
       if (!m.unidad) m.unidad = unidadSugeridaPorNombreUI(m.descripcion || '');
@@ -2668,10 +2827,8 @@
       if (c.test.test(fuenteTxt) && !yaExiste(c.dup)) {
         let cant = extraerAreaNota(c.kw, c.areaDef);
         if (c.unid === 'ML' && cant <= 0) {
-          let perim = 0;
-          const srcL = (DATOS_ACTUALES.estaciones_poligono && DATOS_ACTUALES.estaciones_poligono.length) ? DATOS_ACTUALES.estaciones_poligono : (DATOS_ACTUALES.linderos || []);
-          srcL.forEach(x => { perim += (parseFloat(x.medida_m) || 0); });
-          cant = perim > 0 ? Math.round(perim * 100) / 100 : 45;
+          const perim = calcularPerimetroRealCampoUI();
+          cant = perim > 0 ? perim : 45;
         }
         DATOS_ACTUALES.mejoras_calculo.push({
           descripcion: c.desc,
@@ -2959,6 +3116,7 @@
     const estGen = normalizarEstadoSelectUI(d.estado_conservacion || 'Bueno');
     document.getElementById('ed_estado_general').value = estGen;
     document.getElementById('ed_edad').value = d.edad_anos !== undefined ? d.edad_anos : '';
+    EDAD_BASE_PREVIA_UI = parseInt(d.edad_anos, 10) || 0;
     document.getElementById('ed_vut').value = d.vut || 60;
     document.getElementById('ed_niveles').value = d.niveles_edificacion || 1;
     if (document.getElementById('ed_tiene_sotano')) {
@@ -3059,31 +3217,36 @@
     const lbl = document.getElementById('lblSugerenciaV2');
     btn.disabled = true;
     lbl.innerText = 'Consultando comparables de la misma naturaleza...';
-    const res = await apiCall({
-      action: 'sugerir_valor_v2',
-      expediente_id: EXPEDIENTE_ACTUAL_ID,
-      formato: document.getElementById('formatoSelect').value,
-      municipio: document.getElementById('ed_municipio').value,
-      aldea: document.getElementById('ed_aldea').value,
-      definir_area: document.getElementById('ed_naturaleza').value,
-      ubicacion: document.getElementById('ed_dir_vis').value || document.getElementById('ed_dir_esc').value,
-      dominio: document.getElementById('ed_dominio').value,
-      coordenadas: document.getElementById('ed_coords').value,
-      clasificacion_zona: document.getElementById('ed_clasif_zona').value,
-      tipo_acceso: document.getElementById('ed_estado_calles').value,
-      topografia: document.getElementById('ed_topografia').value,
-      desventajas: document.getElementById('ed_desventajas').value
-    });
-    btn.disabled = false;
-    if (res.ok && res.data) {
-      if (res.data.valor_sugerido_v2 > 0) {
-        document.getElementById('ed_vu_v2').value = res.data.valor_sugerido_v2;
-        marcarAmarillos();
-        recalcularTotalesVivo();
+    try {
+      const res = await apiCall({
+        action: 'sugerir_valor_v2',
+        expediente_id: EXPEDIENTE_ACTUAL_ID,
+        formato: document.getElementById('formatoSelect').value,
+        municipio: document.getElementById('ed_municipio').value,
+        aldea: document.getElementById('ed_aldea').value,
+        definir_area: document.getElementById('ed_naturaleza').value,
+        ubicacion: document.getElementById('ed_dir_vis').value || document.getElementById('ed_dir_esc').value,
+        dominio: document.getElementById('ed_dominio').value,
+        coordenadas: document.getElementById('ed_coords').value,
+        clasificacion_zona: document.getElementById('ed_clasif_zona').value,
+        tipo_acceso: document.getElementById('ed_estado_calles').value,
+        topografia: document.getElementById('ed_topografia').value,
+        desventajas: document.getElementById('ed_desventajas').value
+      });
+      if (res.ok && res.data) {
+        if (res.data.valor_sugerido_v2 > 0) {
+          document.getElementById('ed_vu_v2').value = res.data.valor_sugerido_v2;
+          marcarAmarillos();
+          recalcularTotalesVivo();
+        }
+        lbl.innerText = (res.data.valor_sugerido_v2 > 0 ? `Rango: L.${res.data.rango_min}–L.${res.data.rango_max}/v². ` : '') + (res.data.justificacion || '');
+      } else {
+        lbl.innerText = res.error || 'No se pudo estimar rango.';
       }
-      lbl.innerText = (res.data.valor_sugerido_v2 > 0 ? `Rango: L.${res.data.rango_min}–L.${res.data.rango_max}/v². ` : '') + (res.data.justificacion || '');
-    } else {
-      lbl.innerText = 'No se pudo estimar rango.';
+    } catch (e) {
+      lbl.innerText = 'Error consultando comparables: ' + (e.message || e);
+    } finally {
+      btn.disabled = false;
     }
   }
 
@@ -3098,9 +3261,10 @@
     const notVal = document.getElementById('ed_notario').value.trim();
     const mInst = notVal.match(/^Inst\.?\s*([0-9A-Za-z-]+)\s*-\s*(.+)$/i);
     if (mInst) {
-      DATOS_ACTUALES.instrumento = mInst[1];
-      DATOS_ACTUALES.notario = mInst[2];
-    } else if (notVal) {
+      DATOS_ACTUALES.instrumento = mInst[1].trim();
+      DATOS_ACTUALES.notario = mInst[2].trim();
+    } else {
+      DATOS_ACTUALES.instrumento = '';
       DATOS_ACTUALES.notario = notVal;
     }
     DATOS_ACTUALES.clave_catastral = document.getElementById('ed_catastro').value;
@@ -3153,37 +3317,55 @@
     DATOS_ACTUALES.tiene_sotano = Boolean((document.getElementById('ed_tiene_sotano') || {}).checked);
     DATOS_ACTUALES.ambientes = document.getElementById('ed_ambientes').value;
 
-    const extParts = document.getElementById('ed_ambientes_ext').value.split('|').map(x => x.trim());
-    if (extParts[0] !== undefined) DATOS_ACTUALES.ambientes_exterior = extParts[0];
-    if (extParts[1]) DATOS_ACTUALES.obras_complementarias = extParts[1].replace(/^Obras:\s*/i, '');
+    const extRawVal = document.getElementById('ed_ambientes_ext').value;
+    const extParts = extRawVal.split('|').map(x => x.trim());
+    if (extParts.length >= 2) {
+      DATOS_ACTUALES.ambientes_exterior = extParts[0] || '';
+      DATOS_ACTUALES.obras_complementarias = extParts.slice(1).join(' | ').replace(/^Obras:\s*/i, '').trim() || 'N/A';
+    } else if (/^Obras:\s*/i.test(extParts[0] || '')) {
+      DATOS_ACTUALES.ambientes_exterior = '';
+      DATOS_ACTUALES.obras_complementarias = extParts[0].replace(/^Obras:\s*/i, '').trim() || 'N/A';
+    } else {
+      DATOS_ACTUALES.ambientes_exterior = extParts[0] || '';
+      DATOS_ACTUALES.obras_complementarias = '';
+    }
+
+    const tieneMejorasActivas = Array.isArray(DATOS_ACTUALES.mejoras_calculo) && DATOS_ACTUALES.mejoras_calculo.some(m => m && (Number(m.area || 0) > 0 || Number(m.pu_lps || 0) > 0));
+    if (tieneMejorasActivas) {
+      DATOS_ACTUALES.es_terreno_baldio = false;
+    }
 
     DATOS_ACTUALES.aspecto_cualitativo = document.getElementById('ed_aspecto_cualitativo').value;
     DATOS_ACTUALES.observaciones_finales = document.getElementById('ed_obs').value.slice(0, 1150);
 
     const pvRaw = String(document.getElementById('ed_puertas').value || '').trim();
-    let pvPuertas = '', pvVentanas = (DATOS_ACTUALES.materiales && DATOS_ACTUALES.materiales.ventanas) || '';
+    let pvPuertas = '', pvVentanas = '';
     if (/^n\s*\/\s*a$/i.test(pvRaw) || /^no\s+aplica$/i.test(pvRaw)) {
       pvPuertas = 'N/A';
       pvVentanas = 'N/A';
     } else if (pvRaw) {
       const pvSegs = pvRaw.replace(/\bN\s*\/\s*A\b/gi, '__VP_NA__').split('/').map(x => x.trim()).filter(Boolean).map(x => x.replace(/__VP_NA__/g, 'N/A'));
       pvPuertas = pvSegs[0] || '';
-      if (pvSegs.length >= 2) pvVentanas = pvSegs.slice(1).join(' / ');
+      pvVentanas = pvSegs.length >= 2 ? pvSegs.slice(1).join(' / ') : '';
     }
     if (document.getElementById('ed_entrepiso')) DATOS_ACTUALES.entrepiso = document.getElementById('ed_entrepiso').value;
     if (document.getElementById('ed_tipo_construccion')) {
       const tcVal = document.getElementById('ed_tipo_construccion').value;
       DATOS_ACTUALES.tipo_construccion = tcVal;
-      if (tcVal) DATOS_ACTUALES.clase_construccion = tcVal;
+      DATOS_ACTUALES.clase_construccion = tcVal;
     }
     if (document.getElementById('ed_uso_actual')) {
       DATOS_ACTUALES.uso_actual_provechoso = String(document.getElementById('ed_uso_actual').value || '').replace(/^Uso actual y m[aá]s provechoso:\s*/i, '').trim();
     }
     if (document.getElementById('ed_alcantarillado')) {
       const alcVal = String(document.getElementById('ed_alcantarillado').value || '').replace(/\s*\/\s*N\/?A\b/gi, '').trim();
+      const esFosa = /fosa\s*s[eé]ptica|pozo\s*s[eé]ptico|letrina/i.test(alcVal);
+      const esRedPub = !esFosa && /red\s*p[uú]blica|alcantarillado|aguas\s*de\s*|municipal|colector|red\s*sanitaria/i.test(alcVal);
+      DATOS_ACTUALES.tiene_fosa_septica = esFosa ? true : (alcVal ? false : Boolean(DATOS_ACTUALES.tiene_fosa_septica));
+      DATOS_ACTUALES.aguas_negras_red = esRedPub;
       DATOS_ACTUALES.servicios_publicos = Object.assign({}, DATOS_ACTUALES.servicios_publicos || {}, {
         aguas_negras_prov: alcVal,
-        aguas_negras_si: /red\s*p[uú]blica|alcantarillado\s*sanitario|aguas\s*de\s*puerto/i.test(alcVal) && !/fosa\s*s[eé]ptica/i.test(alcVal)
+        aguas_negras_si: esRedPub
       });
     }
     DATOS_ACTUALES.materiales = Object.assign({}, DATOS_ACTUALES.materiales || {}, {
@@ -3222,18 +3404,17 @@
       }
       if (segs.length === 1 && /^n\/?a$/i.test(segs[0])) return { material: 'N/A', estado: 'N/A', obs: '' };
       const estDef = document.getElementById('ed_estado_general').value || 'Bueno';
-      // Soporta 3er segmento opcional: Material / Estado / Observación
-      if (segs.length >= 3 && esEstadoCompUI(segs[segs.length - 2])) {
-        const estMid = segs[segs.length - 2];
-        return {
-          material: segs.slice(0, -2).join(' / '),
-          estado: /^n\/?a$/i.test(estMid) ? 'N/A' : estMid,
-          obs: segs[segs.length - 1]
-        };
-      }
-      const last = segs[segs.length - 1];
-      if (segs.length >= 2 && esEstadoCompUI(last)) {
-        return { material: segs.slice(0, -1).join(' / '), estado: /^n\/?a$/i.test(last) ? 'N/A' : last, obs: prevObs };
+      // Localizar dinámicamente de derecha a izquierda el segmento de Estado (soporta plecas "/" tanto en Material como en Observación)
+      for (let k = segs.length - 1; k >= 1; k--) {
+        if (esEstadoCompUI(segs[k])) {
+          const estTok = /^n\/?a$/i.test(segs[k]) ? 'N/A' : segs[k];
+          const obsTok = (k < segs.length - 1) ? segs.slice(k + 1).join(' / ') : prevObs;
+          return {
+            material: segs.slice(0, k).join(' / '),
+            estado: estTok,
+            obs: estTok === 'N/A' ? '' : obsTok
+          };
+        }
       }
       return { material: segs.join(' / '), estado: estDef, obs: prevObs };
     };
@@ -3302,6 +3483,18 @@
       DATOS_ACTUALES.colindancias_iguales_escritura = false;
       if (document.getElementById('ed_explicacion_colindancias')) document.getElementById('ed_explicacion_colindancias').value = val;
       if (document.getElementById('ed_colindancias_iguales')) document.getElementById('ed_colindancias_iguales').checked = false;
+    } else if (campo === 'area_m2') {
+      const mLeg = parseFloat(val) || 0;
+      const escEl = document.getElementById('ed_area_esc_m2');
+      const camEl = document.getElementById('ed_area_m2');
+      const prevEsc = parseFloat((escEl || {}).value) || 0;
+      const prevCam = parseFloat((camEl || {}).value) || 0;
+      if (escEl) escEl.value = mLeg > 0 ? mLeg : val;
+      // Si el área de campo estaba vacía o era idéntica a la de escritura previa, sincronizar también campo y v²
+      if (camEl && (!prevCam || Math.abs(prevCam - prevEsc) < 0.05) && mLeg > 0) {
+        camEl.value = mLeg;
+        document.getElementById('ed_area_v2').value = (mLeg * 1.434267).toFixed(2);
+      }
     } else {
       const mapaInputs = {
         propietario: 'ed_propietario',
@@ -3314,7 +3507,6 @@
         gravamenes: 'ed_gravamenes',
         direccion_escritura: 'ed_dir_esc',
         direccion_visita: 'ed_dir_vis',
-        area_m2: 'ed_area_m2',
         area_campo_m2: 'ed_area_m2',
         area_v2: 'ed_area_v2',
         edad_anos: 'ed_edad',
@@ -3365,14 +3557,14 @@
     sub.innerText = `Motor activo: ${res.claude_activo ? modelo + ' + Pre-Auditoría Matemática' : modelo}`;
 
     if (!res.claude_activo && res.aviso) {
-      avisoBox.innerHTML = '<b>Aviso de conexión Anthropic:</b> ' + res.aviso;
+      avisoBox.innerHTML = '<b>Aviso de conexión Anthropic:</b> ' + escHtmlUI(res.aviso);
       avisoBox.classList.remove('hidden');
     } else {
       avisoBox.classList.add('hidden');
     }
 
     archBox.innerHTML = archivos.length > 0
-      ? `<b>Documentos verificados directamente (${archivos.length}):</b> ${archivos.join(' · ')}`
+      ? `<b>Documentos verificados directamente (${archivos.length}):</b> ${escHtmlUI(archivos.join(' · '))}`
       : '<b>Documentos enviados a Claude:</b> Ningún documento legal/croquis elegible detectado en la carpeta de Drive.';
 
     const tieneRojo = hallazgos.some(h => String(h.severidad || '').toLowerCase() === 'rojo');
@@ -3402,16 +3594,16 @@
         return `<tr>
           <td>
             <span class="badge" style="${pillStyle}">${esRojo ? 'CRÍTICO' : 'REVISAR'}</span>
-            <small style="display:block; color:#64748B; font-size:0.7rem; margin-top:3px;">${h.origen || 'Auditor'}</small>
+            <small style="display:block; color:#64748B; font-size:0.7rem; margin-top:3px;">${escHtmlUI(h.origen || 'Auditor')}</small>
           </td>
-          <td><b>${h.campo || '-'}</b></td>
+          <td><b>${escHtmlUI(h.campo || '-')}</b></td>
           <td>
-            <div>${h.mensaje || ''}</div>
-            ${h.fuente_documento ? `<small style="color:#1D4ED8; display:block; margin-top:3px;"><b>Fuente:</b> ${h.fuente_documento}</small>` : ''}
+            <div>${escHtmlUI(h.mensaje || '')}</div>
+            ${h.fuente_documento ? `<small style="color:#1D4ED8; display:block; margin-top:3px;"><b>Fuente:</b> ${escHtmlUI(h.fuente_documento)}</small>` : ''}
           </td>
           <td style="font-size:0.8rem;">
-            ${h.valor_actual ? `<div style="color:#64748B;">Actual: ${h.valor_actual}</div>` : ''}
-            ${h.valor_sugerido ? `<div style="color:#15803D; font-weight:700; margin-top:2px;">→ ${h.valor_sugerido}</div>` : '-'}
+            ${h.valor_actual ? `<div style="color:#64748B;">Actual: ${escHtmlUI(h.valor_actual)}</div>` : ''}
+            ${h.valor_sugerido ? `<div style="color:#15803D; font-weight:700; margin-top:2px;">→ ${escHtmlUI(h.valor_sugerido)}</div>` : '-'}
           </td>
           <td>
             ${puedeAplicar ? `<button type="button" id="btnAplicarAudit_${i}" class="sec" style="padding:4px 9px; font-size:0.76rem;" onclick="aplicarHallazgoAuditoria(${i})">Aplicar</button>` : '<small style="color:#64748B;">Manual</small>'}
@@ -3518,23 +3710,28 @@
       st.innerText = `Inyectando datos XML, tabla Ross-Heidecke y fotografías en alta nitidez... (${secElapsed}s)`;
     }, 1000);
 
-    await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
+    try {
+      await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
 
-    const res = await apiCall({
-      action: 'generar_reporte_oficial',
-      expediente_id: EXPEDIENTE_ACTUAL_ID,
-      formato: document.getElementById('formatoSelect').value,
-      data: DATOS_ACTUALES,
-      fotos: DATOS_ACTUALES.fotos_clasificadas
-    });
+      const res = await apiCall({
+        action: 'generar_reporte_oficial',
+        expediente_id: EXPEDIENTE_ACTUAL_ID,
+        formato: document.getElementById('formatoSelect').value,
+        data: DATOS_ACTUALES,
+        fotos: DATOS_ACTUALES.fotos_clasificadas
+      });
 
-    clearInterval(expTimer);
-    btn.disabled = false;
-    if (res.ok) {
-      st.innerHTML = `Informe generado: <a href="${res.downloadUrl}" target="_blank" style="color:#15803D; font-weight:700; text-decoration:underline;">Descargar ${res.filename}</a> | <a href="${res.viewUrl}" target="_blank">Ver en Drive</a>`;
-      window.open(res.downloadUrl, '_blank');
-    } else {
-      st.innerText = 'Error: ' + res.error;
+      if (res.ok) {
+        st.innerHTML = `Informe generado: <a href="${escHtmlUI(res.downloadUrl)}" target="_blank" rel="noopener" style="color:#15803D; font-weight:700; text-decoration:underline;">Descargar ${escHtmlUI(res.filename)}</a> | <a href="${escHtmlUI(res.viewUrl)}" target="_blank" rel="noopener">Ver en Drive</a>`;
+        window.open(res.downloadUrl, '_blank');
+      } else {
+        st.innerHTML = '<span style="color:#B91C1C;">Error: ' + escHtmlUI(res.error || 'No se pudo generar el informe.') + '</span>';
+      }
+    } catch (e) {
+      st.innerHTML = '<span style="color:#B91C1C;">Error exportando informe: ' + escHtmlUI(e.message || e) + '</span>';
+    } finally {
+      clearInterval(expTimer);
+      btn.disabled = false;
     }
   }
 
@@ -3546,15 +3743,20 @@
     sincronizarObjetoDatos();
 
     st.innerText = 'Generando memoria de cálculo Ross-Heidecke...';
-    await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
+    try {
+      await apiCall({ action: 'guardar_edicion', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
 
-    const res = await apiCall({ action: 'generar_calculos', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
-    btn.disabled = false;
-    if (res.ok) {
-      st.innerHTML = `Cálculos listos: <a href="${res.downloadUrl}" target="_blank" style="color:#B45309; font-weight:700; text-decoration:underline;">Descargar ${res.filename}</a>`;
-      window.open(res.downloadUrl, '_blank');
-    } else {
-      st.innerText = 'Error: ' + res.error;
+      const res = await apiCall({ action: 'generar_calculos', expediente_id: EXPEDIENTE_ACTUAL_ID, data: DATOS_ACTUALES });
+      if (res.ok) {
+        st.innerHTML = `Cálculos listos: <a href="${escHtmlUI(res.downloadUrl)}" target="_blank" rel="noopener" style="color:#B45309; font-weight:700; text-decoration:underline;">Descargar ${escHtmlUI(res.filename)}</a>`;
+        window.open(res.downloadUrl, '_blank');
+      } else {
+        st.innerHTML = '<span style="color:#B91C1C;">Error: ' + escHtmlUI(res.error || 'No se pudo generar la hoja de cálculos.') + '</span>';
+      }
+    } catch (e) {
+      st.innerHTML = '<span style="color:#B91C1C;">Error generando cálculos: ' + escHtmlUI(e.message || e) + '</span>';
+    } finally {
+      btn.disabled = false;
     }
   }
 
@@ -3779,10 +3981,21 @@
       st.innerText = `Guardando en Drive fotos ${Math.min(savedCnt + 1, nuevas.length)}–${Math.min(savedCnt + sliceUp.length, nuevas.length)} de ${nuevas.length}...`;
       await Promise.all(sliceUp.map(async (f) => {
         const esDronFinal = esFotoDronUI(f.filename, f.etiqueta);
-        const esPlano = !esDronFinal && (String(f.anexo || '').includes('10.2') || String(f.anexo || '').includes('Anexo 7'));
-        const esMapa = !esDronFinal && !esPlano && (String(f.anexo || '').includes('10.3') || esArchivoMapaOPlanoAltaRes(f.filename, f.mimetype));
+        const fnNorm = String(f.filename || '').replace(/\.[a-z0-9]{2,5}$/i, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[_-]+/g, ' ');
+        const soloLecturaIA = String(f.anexo || '').includes('Solo lectura IA') || /\b(folio|sure|sinap|dni|identidad|rtn|escritura|boleta|recibo)\b/.test(fnNorm);
+        if (soloLecturaIA) {
+          f.anexo = 'Croquis / Cotas de Construcción (Solo lectura IA)';
+          f.incluir = false;
+        }
+        const esMapa = !esDronFinal && !soloLecturaIA && esArchivoMapaSatelitalUI(f.filename, f.anexo, f.etiqueta);
+        const esPlano = !esDronFinal && !soloLecturaIA && !esMapa && (
+          /10\.2|Anexo\s*7|Anexo\s*5/i.test(String(f.anexo || ''))
+          || /\b(plano|planos|croquis|planta|levantamiento|poligono)\b/i.test(fnNorm + ' ' + String(f.etiqueta || ''))
+        );
+        if (esPlano && !esBAC && /Anexo\s*3/i.test(String(f.anexo || ''))) {
+          f.anexo = 'Anexo 7: Plano de Forma, Medidas y Colindancias';
+        }
         f.es_mapa_base = esMapa;
-        const soloLecturaIA = String(f.anexo || '').includes('Solo lectura IA');
         f.solo_reporte = !esMapa && !esPlano && !soloLecturaIA && Boolean(optSoloReporte || f.solo_reporte || esDronFinal);
         const prefijoDrive = soloLecturaIA ? 'CROQUIS_IA_' : (esPlano ? 'CROQUIS_' : (esMapa ? '' : (f.solo_reporte ? 'GALERIA_' : 'CAMPO_')));
         const up = await apiCall({
@@ -3797,7 +4010,9 @@
     ordenarGaleriaSegunFormatoUI();
     renderGaleriaFotos();
     const mapasRecienSubidos = nuevas.filter(f => f && f.es_mapa_base && f.base64);
-    if (mapasRecienSubidos.length > 0 && !DATOS_ACTUALES._giro_fijado_manual && Array.isArray(DATOS_ACTUALES.linderos) && DATOS_ACTUALES.linderos.length > 0) {
+    const tieneRumbosOEstaciones = (Array.isArray(DATOS_ACTUALES.linderos) && DATOS_ACTUALES.linderos.length > 0)
+      || (Array.isArray(DATOS_ACTUALES.estaciones_poligono) && DATOS_ACTUALES.estaciones_poligono.length >= 3);
+    if (mapasRecienSubidos.length > 0 && !DATOS_ACTUALES._giro_fijado_manual && tieneRumbosOEstaciones) {
       const hitMicro = mapasRecienSubidos.find(m => /micro|mapa[\s_-]*2/i.test((m.etiqueta || '') + ' ' + (m.filename || '')));
       const candMapa = hitMicro || (!DATOS_ACTUALES.orientacion_mapa_detectada ? mapasRecienSubidos[mapasRecienSubidos.length - 1] : null);
       if (candMapa) {
@@ -4183,17 +4398,45 @@
             </div>
           </div>
           <label>Sección / Anexo</label>
-          <select onchange="FOTOS_EXPEDIENTE[${idx}].anexo=this.value; FOTOS_EXPEDIENTE[${idx}].es_mapa_base=this.value.includes('10.3'); if(this.value.includes('Solo lectura IA')){ FOTOS_EXPEDIENTE[${idx}].incluir=false; renderGaleriaFotos(); }">
+          <select onchange="alCambiarAnexoFotoUI(${idx}, this.value)">
             ${obtenerOpcionesAnexoSegunFormato(f.anexo)}
           </select>
-          <label>Pie de Foto (${f.filename.slice(0, 26)})</label>
-          <input value="${(f.etiqueta || '').replace(/"/g, '&quot;')}" onchange="FOTOS_EXPEDIENTE[${idx}].etiqueta=this.value" />
+          <label>Pie de Foto (${escHtmlUI(f.filename.slice(0, 26))})</label>
+          <input value="${escHtmlUI(f.etiqueta || '')}" onchange="alCambiarEtiquetaFotoUI(${idx}, this.value)" />
           <label style="display:flex; align-items:center; gap:6px; font-weight:normal; margin-top:4px;">
-            <input type="checkbox" ${f.incluir ? 'checked' : ''} onchange="FOTOS_EXPEDIENTE[${idx}].incluir=this.checked; FOTOS_EXPEDIENTE[${idx}]._desmarcado_manual=!this.checked;" style="width:auto; margin:0;" /> Incluir en reporte oficial
+            <input type="checkbox" ${f.incluir ? 'checked' : ''} onchange="alCambiarIncluirFotoUI(${idx}, this.checked)" style="width:auto; margin:0;" /> Incluir en reporte oficial
           </label>
         </div>
       `;
     });
+  }
+
+  function alCambiarAnexoFotoUI(idx, nuevoAnexo) {
+    const f = FOTOS_EXPEDIENTE[idx];
+    if (!f) return;
+    f.anexo = nuevoAnexo;
+    const esSoloLect = String(nuevoAnexo || '').includes('Solo lectura IA');
+    const esDron = esFotoDronUI(f.filename, f.etiqueta);
+    f.es_mapa_base = !esDron && !esSoloLect && (nuevoAnexo.includes('10.3') || nuevoAnexo.includes('Anexo 1'));
+    if (esSoloLect) f.incluir = false;
+    renderGaleriaFotos();
+    programarGuardadoGaleriaSilencioso();
+  }
+
+  function alCambiarEtiquetaFotoUI(idx, nuevaEtq) {
+    const f = FOTOS_EXPEDIENTE[idx];
+    if (!f) return;
+    f.etiqueta = nuevaEtq;
+    actualizarLabelsPortada();
+    programarGuardadoGaleriaSilencioso();
+  }
+
+  function alCambiarIncluirFotoUI(idx, checked) {
+    const f = FOTOS_EXPEDIENTE[idx];
+    if (!f) return;
+    f.incluir = Boolean(checked);
+    f._desmarcado_manual = !checked;
+    programarGuardadoGaleriaSilencioso();
   }
 
   function abrirEditorPoligono(idx) {
@@ -4288,25 +4531,24 @@
         Array.from(thumbsCont.querySelectorAll('img')).forEach(im => { im.style.border = '2px solid #94A3B8'; });
         imgEl.style.border = '3px solid #15803D';
         guardarEstadoMapaActual();
+        SOURCE_MAP_FILENAME_MODAL = f.filename;
         cargarEstadoMapa(f.filename);
         cargarImagenDesdeDataUrl(f.base64 ? `data:${f.mimetype};base64,${f.base64}` : f.driveUrl);
       };
       thumbsCont.appendChild(wrap);
     });
 
-    const propName = (DATOS_ACTUALES.propietario || 'INMUEBLE VALUADO').toUpperCase();
-    CROQUIS_LABELS = [
-      { text: propName, x: 640, y: 260, px: 640, py: 360, bg: '#FEF08A', isMain: true },
-      { text: 'CALLE DE ACCESO', x: 340, y: 440, px: 490, py: 400, bg: '#FFFFFF', isMain: false }
-    ];
+    guardarEstadoMapaActual();
+    SOURCE_MAP_FILENAME_MODAL = firstMapImg ? firstMapImg.filename : '';
+    cargarEstadoMapa(SOURCE_MAP_FILENAME_MODAL || ('LAMINA_' + tipoLamina));
 
     const canvas = document.getElementById('polyCanvas');
     canvas.width = 1400;
     canvas.height = 820;
     POLY_IMG_OBJ = null;
 
-    if (firstMapImg && firstMapImg.base64) {
-      cargarImagenDesdeDataUrl(`data:${firstMapImg.mimetype};base64,${firstMapImg.base64}`);
+    if (firstMapImg && (firstMapImg.base64 || firstMapImg.driveUrl)) {
+      cargarImagenDesdeDataUrl(firstMapImg.base64 ? `data:${firstMapImg.mimetype};base64,${firstMapImg.base64}` : firstMapImg.driveUrl);
     } else {
       redibujarPoligonoCanvas();
     }
@@ -4330,6 +4572,9 @@
   function cargarFondoCroquis102(input) {
     const file = input.files[0];
     if (!file) return;
+    guardarEstadoMapaActual();
+    SOURCE_MAP_FILENAME_MODAL = '';
+    cargarEstadoMapa('EXT_' + file.name);
     const reader = new FileReader();
     reader.onload = ev => cargarImagenDesdeDataUrl(ev.target.result);
     reader.readAsDataURL(file);
@@ -4703,77 +4948,91 @@
   }
 
   function cerrarModalPoligono() {
+    if (POLY_EDIT_IDX === -2) guardarEstadoMapaActual();
     document.getElementById('modalPoligono').classList.add('hidden');
   }
 
   async function guardarPoligonoEnFoto() {
     const btn = document.getElementById('btnGuardarPoly');
+    const polySt = document.getElementById('statusModalPoly');
     btn.disabled = true;
+    if (POLY_EDIT_IDX === -2) guardarEstadoMapaActual();
     redibujarPoligonoCanvas(true);
     const canvas = document.getElementById('polyCanvas');
     const newB64 = canvas.toDataURL('image/jpeg', 0.95).split(',')[1];
     redibujarPoligonoCanvas(false);
     const esBAC = (document.getElementById('formatoSelect').value || '').toUpperCase().includes('BAC');
 
-    if (POLY_EDIT_IDX === -2) {
-      const fname = 'Mapa_' + CROQUIS_102_TITULO.replace(/\s+/g, '_') + '_' + Date.now() + '.jpg';
-      try {
+    try {
+      if (POLY_EDIT_IDX === -2) {
+        const tipoPrefix = 'Mapa_' + CROQUIS_102_TITULO.replace(/\s+/g, '_') + '_';
+        const fname = tipoPrefix + Date.now() + '.jpg';
         const up = await apiCall({
           action: 'upload_doc', expediente_id: EXPEDIENTE_ACTUAL_ID,
           filename: fname, mimetype: 'image/jpeg', base64: newB64
         });
         if (!up || !up.ok) {
-          btn.disabled = false;
-          document.getElementById('statusModalPoly').innerHTML = '<span style="color:#B91C1C;">Error subiendo mapa a Drive.</span>';
+          polySt.innerHTML = '<span style="color:#B91C1C;">Error subiendo mapa a Drive.</span>';
           return;
         }
+        // Desmarcar automáticamente el mapa base sin rótulos y versiones previas de la misma lámina (Macro o Micro) para evitar duplicados en Anexo 1 / 10.3
+        const pideMicroSave = /micro/i.test(CROQUIS_102_TITULO || '');
+        FOTOS_EXPEDIENTE.forEach(fx => {
+          if (!fx) return;
+          const esMismoBaseCrudo = SOURCE_MAP_FILENAME_MODAL && fx.filename === SOURCE_MAP_FILENAME_MODAL && !/^Mapa_(Macro|Micro)_/i.test(fx.filename);
+          const esVersionPreviaMismaLamina = fx.filename.indexOf(tipoPrefix) === 0
+            || (/^Mapa_/i.test(fx.filename) && (pideMicroSave ? /micro/i.test(fx.filename) : /macro/i.test(fx.filename)));
+          if (esMismoBaseCrudo || esVersionPreviaMismaLamina) {
+            fx.incluir = false;
+            fx._desmarcado_manual = true;
+          }
+        });
+        MAPA_EDITS[fname] = JSON.parse(JSON.stringify(MAPA_EDITS[CURRENT_MAP_KEY] || { labels: CROQUIS_LABELS, strokes: POLY_STROKES, activePoints: POLY_POINTS }));
         FOTOS_EXPEDIENTE.push({
           index: FOTOS_EXPEDIENTE.length, filename: fname, base64: newB64, mimetype: 'image/jpeg',
           es_mapa_base: true,
           anexo: esBAC ? '10.3 Imagen Digital' : 'Anexo 1: Ubicación y Entorno',
           etiqueta: CROQUIS_102_TITULO + ' satelital del inmueble',
-          requiere_poligono: false, incluir: true, driveUrl: up.directUrl
+          requiere_poligono: false, incluir: true, _desmarcado_manual: false, driveUrl: up.directUrl
         });
-      } catch (eUp) {
-        btn.disabled = false;
-        document.getElementById('statusModalPoly').innerHTML = '<span style="color:#B91C1C;">Error de conexión al guardar mapa.</span>';
-        return;
+      } else if (POLY_EDIT_IDX >= 0) {
+        const f = FOTOS_EXPEDIENTE[POLY_EDIT_IDX];
+        f.base64 = newB64;
+        f.mimetype = 'image/jpeg';
+        const pref = f.es_mapa_base ? '' : (f.solo_reporte ? 'GALERIA_' : 'CAMPO_');
+        const up = await apiCall({
+          action: 'upload_doc', expediente_id: EXPEDIENTE_ACTUAL_ID,
+          filename: pref + f.filename, mimetype: 'image/jpeg', base64: newB64
+        });
+        if (up && up.ok) f.driveUrl = up.directUrl;
       }
-    } else if (POLY_EDIT_IDX >= 0) {
-      const f = FOTOS_EXPEDIENTE[POLY_EDIT_IDX];
-      f.base64 = newB64;
-      f.mimetype = 'image/jpeg';
-      const pref = f.es_mapa_base ? '' : (f.solo_reporte ? 'GALERIA_' : 'CAMPO_');
-      const up = await apiCall({
-        action: 'upload_doc', expediente_id: EXPEDIENTE_ACTUAL_ID,
-        filename: pref + f.filename, mimetype: 'image/jpeg', base64: newB64
-      });
-      if (up.ok) f.driveUrl = up.directUrl;
-    }
 
-    const esEdicionDeMapa = (POLY_EDIT_IDX === -2) || (POLY_EDIT_IDX >= 0 && FOTOS_EXPEDIENTE[POLY_EDIT_IDX] && FOTOS_EXPEDIENTE[POLY_EDIT_IDX].es_mapa_base);
-    const polySt = document.getElementById('statusModalPoly');
-    renderGaleriaFotos();
-    const esEdicionMicro = esEdicionDeMapa && (
-      (POLY_EDIT_IDX === -2 && /micro/i.test(CROQUIS_102_TITULO || '')) ||
-      (POLY_EDIT_IDX >= 0 && FOTOS_EXPEDIENTE[POLY_EDIT_IDX] && /micro/i.test((FOTOS_EXPEDIENTE[POLY_EDIT_IDX].etiqueta || '') + ' ' + (FOTOS_EXPEDIENTE[POLY_EDIT_IDX].filename || '')))
-    );
-    if (esEdicionMicro && !DATOS_ACTUALES._giro_fijado_manual) {
-      polySt.innerHTML = '<span style="color:#1D4ED8;">Vista Micro guardada. Orientando croquis automáticamente según brújula Norte y ENTRADA...</span>';
-      await recalcularOrientacionCroquisDesdeMapa(newB64, 'image/jpeg', POLY_EDIT_IDX === -2 ? CROQUIS_LABELS : []);
+      const esEdicionDeMapa = (POLY_EDIT_IDX === -2) || (POLY_EDIT_IDX >= 0 && FOTOS_EXPEDIENTE[POLY_EDIT_IDX] && FOTOS_EXPEDIENTE[POLY_EDIT_IDX].es_mapa_base);
+      ordenarGaleriaSegunFormatoUI();
+      renderGaleriaFotos();
+      const esEdicionMicro = esEdicionDeMapa && (
+        (POLY_EDIT_IDX === -2 && /micro/i.test(CROQUIS_102_TITULO || '')) ||
+        (POLY_EDIT_IDX >= 0 && FOTOS_EXPEDIENTE[POLY_EDIT_IDX] && /micro/i.test((FOTOS_EXPEDIENTE[POLY_EDIT_IDX].etiqueta || '') + ' ' + (FOTOS_EXPEDIENTE[POLY_EDIT_IDX].filename || '')))
+      );
+      if (esEdicionMicro && !DATOS_ACTUALES._giro_fijado_manual) {
+        polySt.innerHTML = '<span style="color:#1D4ED8;">Vista Micro guardada. Orientando croquis automáticamente según brújula Norte y ENTRADA...</span>';
+        await recalcularOrientacionCroquisDesdeMapa(newB64, 'image/jpeg', POLY_EDIT_IDX === -2 ? CROQUIS_LABELS : []);
+        await guardarCambiosVisuales(true);
+        const degNow = Math.round(((Number(DATOS_ACTUALES.angulo_rotacion_mapa || 0) % 360) + 360) % 360);
+        polySt.innerHTML = `<span style="color:#15803D;">Mapa Micro guardado en Drive y croquis orientado (${degNow}°).</span>`;
+      } else if (esEdicionDeMapa) {
+        await guardarCambiosVisuales(true);
+        polySt.innerHTML = '<span style="color:#15803D;">Mapa guardado en Drive (orientación del croquis preservada intacta).</span>';
+      } else {
+        await guardarCambiosVisuales(true);
+        polySt.innerHTML = '<span style="color:#15803D;">Vista guardada en alta resolución en Drive.</span>';
+      }
+      setTimeout(() => { if (polySt.innerText.includes('guardad')) polySt.innerText = ''; }, 4000);
+    } catch (eUp) {
+      polySt.innerHTML = '<span style="color:#B91C1C;">Error de conexión al guardar vista: ' + escHtmlUI(eUp.message || eUp) + '</span>';
+    } finally {
       btn.disabled = false;
-      const degNow = Math.round(((Number(DATOS_ACTUALES.angulo_rotacion_mapa || 0) % 360) + 360) % 360);
-      polySt.innerHTML = `<span style="color:#15803D;">Mapa Micro guardado en Drive y croquis orientado (${degNow}°).</span>`;
-    } else if (esEdicionDeMapa) {
-      btn.disabled = false;
-      polySt.innerHTML = '<span style="color:#15803D;">Mapa guardado en Drive (orientación del croquis preservada intacta).</span>';
-      guardarCambiosVisuales(true);
-    } else {
-      btn.disabled = false;
-      polySt.innerHTML = '<span style="color:#15803D;">Vista guardada en alta resolución en Drive.</span>';
-      guardarCambiosVisuales(true);
     }
-    setTimeout(() => { if (polySt.innerText.includes('guardad')) polySt.innerText = ''; }, 4000);
   }
 
     async function abrirModalUsuarios() {
@@ -4800,12 +5059,15 @@
   function renderTablaUsuariosModal(lista, puedeEditar) {
     const tb = document.getElementById('tbodyUsuariosAcceso');
     if (!tb) return;
-    tb.innerHTML = lista.map(u => `<tr>
-      <td><b>${u.email}</b></td>
-      <td>${u.nombre || '-'}</td>
-      <td><span class="badge">${u.rol || 'valuador'}</span></td>
-      <td>${(puedeEditar && u.email !== 'stevensbrocato@gmail.com') ? `<button type="button" class="danger" onclick="eliminarUsuarioAcceso('${u.email}')">Quitar</button>` : '<small style="color:#64748B;">Activo</small>'}</td>
-    </tr>`).join('');
+    tb.innerHTML = lista.map(u => {
+      const emJs = String(u.email || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      return `<tr>
+        <td><b>${escHtmlUI(u.email)}</b></td>
+        <td>${escHtmlUI(u.nombre || '-')}</td>
+        <td><span class="badge">${escHtmlUI(u.rol || 'valuador')}</span></td>
+        <td>${(puedeEditar && u.email !== 'stevensbrocato@gmail.com') ? `<button type="button" class="danger" onclick="eliminarUsuarioAcceso('${escHtmlUI(emJs)}')">Quitar</button>` : '<small style="color:#64748B;">Activo</small>'}</td>
+      </tr>`;
+    }).join('');
   }
 
   async function guardarUsuarioAcceso() {
@@ -5399,8 +5661,15 @@
 
   function imprimirHojaCuadriculada() {
     const data = DATOS_ACTUALES || {};
-    const linderos = data.linderos || [];
-    const getL = (r) => linderos.find(x => String(x.rumbo).toLowerCase().includes(r)) || { medida_m: 10, colindante: 'Sin dato' };
+    const linderos = Array.isArray(data.linderos) ? data.linderos : [];
+    const linderosCam = Array.isArray(data.linderos_campo) ? data.linderos_campo : [];
+    const normR = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    const getL = (r) => {
+      const hE = linderos.find(x => x && normR(x.rumbo).includes(r)) || { medida_m: 10, colindante: 'Sin dato' };
+      const hC = linderosCam.find(x => x && normR(x.rumbo).includes(r)) || null;
+      const mC = hC && parseFloat(hC.medida_m) > 0 ? parseFloat(hC.medida_m) : (parseFloat(hE.medida_m) || 10);
+      return { medida_m: mC, colindante: (hC && hC.colindante) || hE.colindante || 'Sin dato' };
+    };
     const n = getL('norte'), s = getL('sur'), e = getL('este'), o = getL('oeste');
 
     const estPrint = Array.isArray(data.estaciones_poligono)
