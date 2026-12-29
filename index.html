@@ -247,6 +247,7 @@
     .est-malo       { background-color: #FEE2E2 !important; border-color: #FCA5A5 !important; color: #7F1D1D !important; }
     .est-muy-malo   { background-color: #FECACA !important; border-color: #F87171 !important; color: #7F1D1D !important; }
     .est-demolicion { background-color: #E2E8F0 !important; border-color: #94A3B8 !important; color: #334155 !important; }
+    .est-na         { background-color: #F1F5F9 !important; border-color: #CBD5E1 !important; color: #475569 !important; }
 
     /* Selector interactivo de Mejoras por 3 Bloques (sin lista gigante) */
     .cat-tabs-bar {
@@ -587,7 +588,7 @@
         <div class="grid-4">
           <div style="grid-column: span 2;"><label>Circunscripción Registral (SURE / IP)</label><input id="ed_circunscripcion" placeholder="Ej. Cortés / Puerto Cortés" oninput="marcarAmarillos()" /></div>
           <div style="grid-column: span 2;"><label>Nombre Proyecto / Inmueble (Portada)</label><input id="ed_nombre_inmueble" placeholder="Ej. Chalets Campo Verde / Residencial Costa Mar" oninput="marcarAmarillos()" /></div>
-          <div style="grid-column: span 2;"><label>Dirección según Escritura (Cláusula 1ª Literal)</label><input id="ed_dir_esc" oninput="marcarAmarillos()" /></div>
+          <div style="grid-column: span 2;"><label>Dirección según Escritura (Literal del Inmueble)</label><input id="ed_dir_esc" oninput="marcarAmarillos()" /></div>
           <div style="grid-column: span 2;"><label>Dirección según Visita / Referencia Campo</label><input id="ed_dir_vis" oninput="marcarAmarillos()" /></div>
           <div style="grid-column: span 2;"><label>Coordenadas Geográficas (DMS o Decimal) ★</label><input id="ed_coords" class="input-key" oninput="recalcularUTMDesdeInput(); marcarAmarillos();" placeholder="15°50'57.8&quot;N 87°56'48.8&quot;W" /></div>
           <div><label>UTM Este (X) — Zona 16N</label><input id="ed_utm_x" placeholder="Auto" /></div>
@@ -741,6 +742,7 @@
               <option value="Malo">Malo / Deterioro alto (Clase 4.0 — 0.47400)</option>
               <option value="Muy malo">Muy malo / Crítico severo (Clase 4.5 — 0.24800)</option>
               <option value="Demolición">Demolición / Valor nulo (Clase 5.0 — 0.00000)</option>
+              <option value="N/A">N/A (Terreno baldío — Sin edificaciones)</option>
             </select>
           </div>
           <div><label>Antigüedad Base (años) ★</label><input type="number" id="ed_edad" class="input-edad" oninput="marcarAmarillos(); alCambiarEdadBaseUI();" /></div>
@@ -1147,8 +1149,9 @@
     return 0.97480; // Bueno =(100-2.52)/100
   }
 
-  function normalizarEstadoSelectUI(estRaw) {
+  function normalizarEstadoSelectUI(estRaw, permitirNA = false) {
     const e = String(estRaw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    if (permitirNA && (!e || /^n\/?a$|^no\s*aplica$|^-$/.test(e))) return 'N/A';
     if (/demolici/.test(e)) return 'Demolición';
     if (/\bmuy\s+mal|critico|sever/.test(e)) return 'Muy malo';
     if (/\bmal[oa]?\b/.test(e)) return 'Malo';
@@ -2542,8 +2545,9 @@
   let BLOQUE_CATALOGO_ACTIVO = -1;
 
   function claseSemaforoEstado(estRaw) {
-    const c = normalizarEstadoSelectUI(estRaw);
+    const c = normalizarEstadoSelectUI(estRaw, true);
     const map = {
+      'N/A': 'est-na',
       'Muy bueno': 'est-muy-bueno',
       'Bueno': 'est-bueno',
       'Intermedio': 'est-intermedio',
@@ -3087,8 +3091,8 @@
     const cFinal = (dC && !/^(n\/?a|s\/?d|-)$/i.test(dC)) ? dC : ((p1C && !/^(n\/?a|s\/?d|-)$/i.test(p1C)) ? p1C : '');
     document.getElementById('ed_coords').value = cFinal;
     if (cFinal && document.getElementById('coordsLinkInput')) document.getElementById('coordsLinkInput').value = cFinal;
-    document.getElementById('ed_utm_x').value = d.utm_x || '';
-    document.getElementById('ed_utm_y').value = d.utm_y || '';
+    document.getElementById('ed_utm_x').value = cFinal ? (d.utm_x || '') : '';
+    document.getElementById('ed_utm_y').value = cFinal ? (d.utm_y || '') : '';
     if (cFinal) recalcularUTMDesdeInput();
 
     document.getElementById('ed_estado_calles').value = d.estado_calles || '';
@@ -3126,7 +3130,8 @@
       chkColIg.checked = !tieneDifL;
     }
 
-    const estGen = normalizarEstadoSelectUI(d.estado_conservacion || 'Bueno');
+    const esBaldioUI = Boolean(d.es_terreno_baldio) && (!Array.isArray(d.mejoras_calculo) || d.mejoras_calculo.length === 0);
+    const estGen = esBaldioUI ? 'N/A' : normalizarEstadoSelectUI(d.estado_conservacion || 'Bueno');
     document.getElementById('ed_estado_general').value = estGen;
     document.getElementById('ed_edad').value = d.edad_anos !== undefined ? d.edad_anos : '';
     EDAD_BASE_PREVIA_UI = parseInt(d.edad_anos, 10) || 0;
@@ -3159,14 +3164,14 @@
     document.getElementById('ed_pintura').value = normNA(mat.pintura);
     if (document.getElementById('ed_cimientos')) document.getElementById('ed_cimientos').value = normNA(mat.cimentacion);
     if (document.getElementById('ed_ventilacion')) document.getElementById('ed_ventilacion').value = normNA(mat.iluminacion);
-    if (document.getElementById('ed_entrepiso')) document.getElementById('ed_entrepiso').value = d.entrepiso || '';
-    if (document.getElementById('ed_tipo_construccion')) document.getElementById('ed_tipo_construccion').value = d.tipo_construccion || d.clase_construccion || '';
+    if (document.getElementById('ed_entrepiso')) document.getElementById('ed_entrepiso').value = d.entrepiso || (esBaldioUI ? 'N/A' : '');
+    if (document.getElementById('ed_tipo_construccion')) document.getElementById('ed_tipo_construccion').value = d.tipo_construccion || d.clase_construccion || (esBaldioUI ? 'N/A' : '');
     const compSan = (d.componentes_conservacion && d.componentes_conservacion.sanitarios) || {};
     const compMueb = (d.componentes_conservacion && d.componentes_conservacion.muebles_fijos) || {};
     const sanCand = mat.servicios_sanitarios || compSan.material || '';
     if (document.getElementById('ed_sanitarios_mat')) document.getElementById('ed_sanitarios_mat').value = /tuber[ií]a\s*pvc|fosa\s*s[eé]ptica|drenaje/i.test(sanCand) ? 'Loza sanitaria estándar' : normNA(sanCand);
     if (document.getElementById('ed_muebles_mat')) document.getElementById('ed_muebles_mat').value = normNA(mat.muebles_fijos || compMueb.material || '');
-    if (document.getElementById('ed_uso_actual')) document.getElementById('ed_uso_actual').value = String(d.uso_actual_provechoso || '').replace(/^Uso actual y m[aá]s provechoso:\s*/i, '').trim();
+    if (document.getElementById('ed_uso_actual')) document.getElementById('ed_uso_actual').value = String(d.uso_actual_provechoso || (esBaldioUI ? 'Terreno baldío; uso más provechoso habitacional residencial unifamiliar.' : '')).replace(/^Uso actual y m[aá]s provechoso:\s*/i, '').trim();
     const srvPubLoad = d.servicios_publicos || {};
     if (document.getElementById('ed_alcantarillado')) document.getElementById('ed_alcantarillado').value = String(srvPubLoad.aguas_negras_prov || (srvPubLoad.aguas_negras_si ? 'Red pública de alcantarillado' : 'Fosa séptica')).replace(/\s*\/\s*N\/?A\b/gi, '').trim();
     actualizarVisibilidadBloqueE(obtenerTipoEntidadActual() === 'CACEENP');
@@ -5190,6 +5195,14 @@
       return { ok: true, azimut_deg: ((az % 360) + 360) % 360, etiqueta_corta: raw, tiene_grados: true };
     }
 
+    // v7.1: Trayectorias compuestas ("Sur - Norte", "Este - Oeste", "de Oeste a Este"): tomar el rumbo DESTINO como vector de trazo
+    const mTray = s.match(/\b(norte|sur|este|oeste|oriente|poniente|noreste|noroeste|sureste|suroeste)\s*(?:-|–|—|->|→|\ba\b|\bhacia(?:\s+el)?\b)\s*(norte|sur|este|oeste|oriente|poniente|noreste|noroeste|sureste|suroeste)\b/);
+    if (mTray) {
+      const destMap = { norte: 0, noreste: 45, este: 90, oriente: 90, sureste: 135, sur: 180, suroeste: 225, oeste: 270, poniente: 270, noroeste: 315 };
+      const dst = mTray[2];
+      return { ok: true, azimut_deg: destMap[dst] !== undefined ? destMap[dst] : 0, etiqueta_corta: dst.toUpperCase(), tiene_grados: true, es_trayectoria: true };
+    }
+
     if (/\bnoreste\b|\bne\b/.test(s)) return { ok: true, azimut_deg: 45, etiqueta_corta: 'NE', tiene_grados: false };
     if (/\bsureste\b|\bse\b/.test(s)) return { ok: true, azimut_deg: 135, etiqueta_corta: 'SE', tiene_grados: false };
     if (/\bsuroeste\b|\bso\b|\bsw\b/.test(s)) return { ok: true, azimut_deg: 225, etiqueta_corta: 'SO', tiene_grados: false };
@@ -5303,7 +5316,14 @@
       const xs = verts.map(v => v.x), ys = verts.map(v => v.y);
       const spanX = Math.max(...xs) - Math.min(...xs);
       const spanY = Math.max(...ys) - Math.min(...ys);
-      if (spanX < 1e-3 || spanY < 1e-3 || Math.min(spanX, spanY) / Math.max(spanX, spanY) < 0.04) {
+      let area2 = 0;
+      for (let i = 0; i < N; i++) {
+        const a = verts[i], b = verts[(i + 1) % N];
+        area2 += (a.x * b.y - b.x * a.y);
+      }
+      const polyArea = Math.abs(area2) / 2;
+      const bboxArea = spanX * spanY;
+      if (spanX < 1e-3 || spanY < 1e-3 || Math.min(spanX, spanY) / Math.max(spanX, spanY) < 0.04 || (bboxArea > 0 && (polyArea / bboxArea) < 0.08)) {
         verts = [];
       }
     }
@@ -5476,8 +5496,14 @@
     const lindEsc = Array.isArray(data && data.linderos) ? data.linderos : [];
     const lindCam = Array.isArray(data && data.linderos_campo) ? data.linderos_campo : [];
 
+    // Si estaciones_poligono solo repite los 4 rumbos cardinales sin grados numéricos, usar el modo cuadrilátero cardinal limpio
+    const estSon4CardinalesPuros = estList.length === 4 && lindEsc.length >= 4 && estList.every(e => {
+      const tr = normStr(e.tramo).replace(/^al\s+/, '').trim();
+      return /^(norte|sur|este|oeste|oriente|poniente)$/.test(tr) && !/\d/.test(String(e.rumbo || ''));
+    });
+
     // MODO POLIGONAL DE N LADOS (3, 4, 5, 6, 8+ lados con estaciones/rumbos topográficos)
-    if (estList.length >= 3 || lindEsc.length > 4) {
+    if ((!estSon4CardinalesPuros && estList.length >= 3) || lindEsc.length > 4) {
       const lados = estList.length >= 3
         ? estList.map((e, idx) => {
             const mEsc = Number(e.medida_m || 0);
@@ -5689,9 +5715,14 @@
     };
     const n = getL('norte'), s = getL('sur'), e = getL('este'), o = getL('oeste');
 
-    const estPrint = Array.isArray(data.estaciones_poligono)
+    const estPrintRaw = Array.isArray(data.estaciones_poligono)
       ? data.estaciones_poligono.filter(x => x && (Number(x.medida_m) > 0 || Number(x.medida_campo_m) > 0 || x.colindante || x.rumbo))
       : [];
+    const estPrintEs4Card = estPrintRaw.length === 4 && linderos.length >= 4 && estPrintRaw.every(x => {
+      const tr = normR(x.tramo).replace(/^al\s+/, '').trim();
+      return /^(norte|sur|este|oeste|oriente|poniente)$/.test(tr) && !/\d/.test(String(x.rumbo || ''));
+    });
+    const estPrint = estPrintEs4Card ? [] : estPrintRaw;
     const ladosPrint = estPrint.length >= 3
       ? estPrint.map((x, idx) => ({
           vertCode: extraerCodigoVerticeUI(x.tramo, idx),
