@@ -579,11 +579,14 @@
             <label>Naturaleza del Área (D17)</label>
             <select id="ed_naturaleza" onchange="recalcularTotalesVivo(); marcarAmarillos();">
               <option value="URBANA">URBANA</option>
+              <option value="SUBURBANA">SUBURBANA</option>
               <option value="RURAL">RURAL</option>
             </select>
           </div>
         </div>
         <div class="grid-4">
+          <div style="grid-column: span 2;"><label>Circunscripción Registral (SURE / IP)</label><input id="ed_circunscripcion" placeholder="Ej. Cortés / Puerto Cortés" oninput="marcarAmarillos()" /></div>
+          <div style="grid-column: span 2;"><label>Nombre Proyecto / Inmueble (Portada)</label><input id="ed_nombre_inmueble" placeholder="Ej. Chalets Campo Verde / Residencial Costa Mar" oninput="marcarAmarillos()" /></div>
           <div style="grid-column: span 2;"><label>Dirección según Escritura (Cláusula 1ª Literal)</label><input id="ed_dir_esc" oninput="marcarAmarillos()" /></div>
           <div style="grid-column: span 2;"><label>Dirección según Visita / Referencia Campo</label><input id="ed_dir_vis" oninput="marcarAmarillos()" /></div>
           <div style="grid-column: span 2;"><label>Coordenadas Geográficas (DMS o Decimal) ★</label><input id="ed_coords" class="input-key" oninput="recalcularUTMDesdeInput(); marcarAmarillos();" placeholder="15°50'57.8&quot;N 87°56'48.8&quot;W" /></div>
@@ -1160,7 +1163,8 @@
     const s = String(desc || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     if (/\b(pila|asador|barbacoa|calentador|mueble)\b/.test(s)) return 20;
     if (/\b(firme|piso\s*exterior|patio|pasillo|grama|jacuzzi)\b/.test(s)) return 40;
-    if (/\b(pergola|kiosco|quiosco|gazebo|glorieta|rancho|deck|cabana)\b/.test(s)) return 35;
+    if (/\b(pergola|kiosco|quiosco|gazebo|glorieta|rancho)\b/.test(s)) return 35;
+    if (/\b(chalet|cabana|madera|deck)\b/.test(s) && !/concreto|bloque/.test(s)) return 40;
     if (/\b(porche|porch|corredor|galera|garaje|cochera|estacionamiento|terraza|balcon|lavander|bodega|muro|cerco|verja|porton|acera|huella|gradas|fosa|pozo|cisterna|piscina)\b/.test(s)) return 40;
     return Number(vutPrincipal || 60);
   }
@@ -1207,6 +1211,8 @@
     if (/\b(contencion|muro\s*reforzado)\b/.test(s)) return 20000;
     if (/\b(malla|ciclon|alambre|puas|cerco\s*de\s*madera)\b/.test(s)) return 1500;
     if (/\b(muro|tapia|cerco|cerca|verja)\b/.test(s)) return esBasica ? 2500 : 3500;
+    if (/\b(piedra\s*laja)\b/.test(s)) return 1750;
+    if (/\b(deck)\b/.test(s)) return /sin\s*techo|piso\s*exterior/.test(s) ? 2500 : 7500;
     if (/\b(piso\s*exterior|patio\s*frontal|patio\s*enchapado|piso\s*enchapado)\b/.test(s)) return 1500;
     if (/\b(acera|huella|pavimento|encementado|firme)\b/.test(s)) return 800;
     if (/\b(terraza\s*abierta|terraza\s*sin\s*techo|balcon\s*abierto)\b/.test(s)) return esObraGris ? 2200 : 2500;
@@ -1221,6 +1227,8 @@
     if (/\b(bodega|anexo)\b/.test(s)) return esBasica ? 5000 : (esMediaAlta ? 12000 : 6500);
     if (/\b(gradas|escalera)\b/.test(s)) return 6500;
     if (/\b(sotano|semisotano)\b/.test(s)) return 14500;
+    if (/\b(chalet|cabana|a-frame|tapanco)\b/.test(s) && /madera/.test(s) && !/concreto/.test(s)) return 15000;
+    if (/\b(chalet|cabana)\b/.test(s) && /concreto/.test(s)) return 16500;
     if (esObraGris) return /nivel\s*2|segundo\s*nivel/.test(s) ? 12000 : 12500;
     if (esBasica) return 10000;
     if (/economica/.test(s)) return 13000;
@@ -1417,6 +1425,8 @@
       document.getElementById('pdfWarnBox').classList.add('hidden');
       document.getElementById('pdfWarnBox').innerHTML = '';
     }
+    if (document.getElementById('ed_circunscripcion')) document.getElementById('ed_circunscripcion').value = '';
+    if (document.getElementById('ed_nombre_inmueble')) document.getElementById('ed_nombre_inmueble').value = '';
     if (document.getElementById('ed_riesgos_fisicos')) document.getElementById('ed_riesgos_fisicos').value = '';
     if (document.getElementById('ed_potencial_desarrollo')) document.getElementById('ed_potencial_desarrollo').value = '';
     document.getElementById('editorVisualCard').classList.add('hidden');
@@ -3062,10 +3072,13 @@
     document.getElementById('ed_gravamenes').value = d.gravamenes || '';
     document.getElementById('ed_notario').value = d.notario ? ((d.instrumento && String(d.notario).indexOf('Inst.') < 0 ? 'Inst. ' + d.instrumento + ' - ' : '') + d.notario) : '';
     document.getElementById('ed_catastro').value = d.clave_catastral || '';
+    if (document.getElementById('ed_circunscripcion')) document.getElementById('ed_circunscripcion').value = d.circunscripcion_registral || '';
+    if (document.getElementById('ed_nombre_inmueble')) document.getElementById('ed_nombre_inmueble').value = d.nombre_inmueble || '';
     document.getElementById('ed_departamento').value = d.departamento || '';
     document.getElementById('ed_municipio').value = d.municipio || '';
     document.getElementById('ed_aldea').value = d.aldea || 'N/A';
-    document.getElementById('ed_naturaleza').value = /RURAL/i.test(String(d.definir_area || d.naturaleza_area || '')) ? 'RURAL' : 'URBANA';
+    const _natUpUI = String(d.naturaleza_area || d.definir_area || 'URBANA').toUpperCase();
+    document.getElementById('ed_naturaleza').value = /SUBURBAN/.test(_natUpUI) ? 'SUBURBANA' : (/RURAL/.test(_natUpUI) ? 'RURAL' : 'URBANA');
 
     document.getElementById('ed_dir_esc').value = d.direccion_escritura || '';
     document.getElementById('ed_dir_vis').value = d.direccion_visita || '';
@@ -3203,7 +3216,7 @@
   }
 
   function marcarAmarillos() {
-    const ids = ['ed_cliente','ed_propietario','ed_matricula','ed_asiento','ed_dominio','ed_gravamenes','ed_notario','ed_catastro','ed_municipio','ed_dir_esc','ed_dir_vis','ed_coords','ed_estado_calles','ed_edu','ed_med','ed_com','ed_rec','ed_area_m2','ed_area_v2','ed_vu_v2','ed_piso','ed_paredes_ext','ed_paredes_int','ed_cielo','ed_techo','ed_puertas','ed_edad','ed_vut','ed_tipo_terreno','ed_ambientes','ed_obs'];
+    const ids = ['ed_cliente','ed_propietario','ed_matricula','ed_asiento','ed_dominio','ed_gravamenes','ed_notario','ed_catastro','ed_circunscripcion','ed_municipio','ed_dir_esc','ed_dir_vis','ed_coords','ed_estado_calles','ed_edu','ed_med','ed_com','ed_rec','ed_area_m2','ed_area_v2','ed_vu_v2','ed_piso','ed_paredes_ext','ed_paredes_int','ed_cielo','ed_techo','ed_puertas','ed_edad','ed_vut','ed_tipo_terreno','ed_ambientes','ed_obs'];
     ids.forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -3267,6 +3280,8 @@
       DATOS_ACTUALES.instrumento = '';
       DATOS_ACTUALES.notario = notVal;
     }
+    if (document.getElementById('ed_circunscripcion')) DATOS_ACTUALES.circunscripcion_registral = document.getElementById('ed_circunscripcion').value.trim();
+    if (document.getElementById('ed_nombre_inmueble')) DATOS_ACTUALES.nombre_inmueble = document.getElementById('ed_nombre_inmueble').value.trim();
     DATOS_ACTUALES.clave_catastral = document.getElementById('ed_catastro').value;
     DATOS_ACTUALES.departamento = document.getElementById('ed_departamento').value;
     DATOS_ACTUALES.municipio = document.getElementById('ed_municipio').value;
@@ -3502,6 +3517,8 @@
         matricula: 'ed_matricula',
         asiento: 'ed_asiento',
         asiento_propiedad: 'ed_asiento',
+        circunscripcion_registral: 'ed_circunscripcion',
+        nombre_inmueble: 'ed_nombre_inmueble',
         clave_catastral: 'ed_catastro',
         tipo_dominio: 'ed_dominio',
         gravamenes: 'ed_gravamenes',
