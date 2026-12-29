@@ -219,6 +219,11 @@
       background-color: #FFFFFF !important;
       border-color: #1D4ED8 !important;
     }
+    .input-key.faltante {
+      background-color: #FEF08A !important;
+      border-color: #CA8A04 !important;
+      color: #0F172A !important;
+    }
     /* Antigüedad con tinte suave diferenciado */
     .input-edad {
       background-color: #EDE9FE !important;
@@ -3136,7 +3141,7 @@
     document.getElementById('ed_edad').value = d.edad_anos !== undefined ? d.edad_anos : '';
     EDAD_BASE_PREVIA_UI = parseInt(d.edad_anos, 10) || 0;
     document.getElementById('ed_vut').value = d.vut || 60;
-    document.getElementById('ed_niveles').value = d.niveles_edificacion || 1;
+    document.getElementById('ed_niveles').value = (d.niveles_edificacion !== undefined && d.niveles_edificacion !== null && d.niveles_edificacion !== '') ? d.niveles_edificacion : (esBaldioUI ? 0 : 1);
     if (document.getElementById('ed_tiene_sotano')) {
       document.getElementById('ed_tiene_sotano').checked = Boolean(d.tiene_sotano) || (Array.isArray(d.niveles_detalle) && d.niveles_detalle.some(x => /s[oó]tano/i.test((x && x.nivel) || '')));
     }
@@ -3177,7 +3182,8 @@
     actualizarVisibilidadBloqueE(obtenerTipoEntidadActual() === 'CACEENP');
 
     document.getElementById('ed_ambientes').value = d.ambientes || '';
-    document.getElementById('ed_ambientes_ext').value = [d.ambientes_exterior, d.obras_complementarias && d.obras_complementarias !== 'N/A' ? ('Obras: ' + d.obras_complementarias) : ''].filter(Boolean).join(' | ');
+    const _obrCleanUI = (d.obras_complementarias && !/^(n\/?a|ningun[ao]|no se registran obras.*)$/i.test(String(d.obras_complementarias).trim())) ? ('Obras: ' + d.obras_complementarias) : '';
+    document.getElementById('ed_ambientes_ext').value = [d.ambientes_exterior, _obrCleanUI].filter(Boolean).join(' | ');
     document.getElementById('ed_aspecto_cualitativo').value = d.aspecto_cualitativo || '';
     document.getElementById('ed_obs').value = (d.observaciones_finales || d.observaciones_legales || '').slice(0, 1150);
 
@@ -3333,7 +3339,8 @@
     DATOS_ACTUALES.estado_conservacion = document.getElementById('ed_estado_general').value;
     DATOS_ACTUALES.edad_anos = parseInt(document.getElementById('ed_edad').value, 10) || 0;
     DATOS_ACTUALES.vut = parseInt(document.getElementById('ed_vut').value, 10) || 60;
-    DATOS_ACTUALES.niveles_edificacion = parseInt(document.getElementById('ed_niveles').value, 10) || 1;
+    const _nivParsedUI = parseInt(document.getElementById('ed_niveles').value, 10);
+    DATOS_ACTUALES.niveles_edificacion = isNaN(_nivParsedUI) ? 0 : _nivParsedUI;
     DATOS_ACTUALES.tiene_sotano = Boolean((document.getElementById('ed_tiene_sotano') || {}).checked);
     DATOS_ACTUALES.ambientes = document.getElementById('ed_ambientes').value;
 
