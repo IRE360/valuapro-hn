@@ -682,6 +682,7 @@
             </select>
           </div>
           <div id="vp-ai-status" style="font-size:0.68rem; font-weight:700; color:#065F46; display:none;"></div>
+          <button type="button" id="vp-btn-toggle-calco" class="btn btn-xs" style="display:none; background:#FFFBEB; border-color:#FCD34D; color:#92400E;" onclick="vpToggleCroquisCalco()">Ver / Ocultar Croquis de Calco</button>
         </div>
 
         <label class="upload-drop" id="t3-ortho-drop">
@@ -815,6 +816,10 @@
           <button type="button" class="btn btn-navy" onclick="t3AutoGenerateNeighbors()" title="Genera cajas negras con texto magenta paralelas a cada lado del terreno">Auto-Colindancias</button>
           <button type="button" class="btn" onclick="t3SetTool('neighbor')">+ Colindancia</button>
         </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-xs" onclick="t3SetTool('freeCota')" title="Coloca una cota libre en cualquier punto del plano">+ Cota Libre</button>
+          <button type="button" class="btn btn-xs" onclick="t3ResetAllCotas()" title="Vuelve a centrar y mostrar todas las cotas del terreno">Restablecer Cotas</button>
+        </div>
         <div class="mini-grid-2">
           <label class="chk-row" style="font-size:0.69rem;">
             <input type="checkbox" id="t3-show-cotas" checked onchange="t3Render(); t3ScheduleAutosave();" />
@@ -919,6 +924,10 @@
           <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"></rect><line x1="7" y1="12" x2="17" y2="12"></line></svg>
           <span>+ Colindancia</span>
         </button>
+        <button class="tool-btn" data-t3tool="freeCota" onclick="t3SetTool('freeCota')" title="Agrega una acotación libre (retiros, muros, anchos parciales) arrastrable y editable">
+          <svg viewBox="0 0 24 24"><path d="M4 12h16M4 8v8M20 8v8"></path></svg>
+          <span>+ Cota Libre</span>
+        </button>
         <button class="tool-btn" data-t3tool="wall" onclick="t3SetTool('wall')" title="Traza un muro, cerca o línea de medición auxiliar (con longitud automática en metros)">
           <svg viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="4"></line><circle cx="4" cy="20" r="2"></circle><circle cx="20" cy="4" r="2"></circle></svg>
           <span>Muro / Línea</span>
@@ -1015,6 +1024,10 @@
             <span>Opac%:</span>
             <input type="number" id="t3-sel-op" class="t3-bar-inp" style="width:50px;" value="60" min="15" max="100" oninput="t3OnSelOpacityChange(Number(this.value))" />
           </span>
+          <button type="button" id="t3-sel-lines-btn" class="sel-action-btn" style="display:none;" onclick="t3ToggleSelCotaLines()" title="Mostrar u ocultar las líneas amarillas de extensión de esta cota">Líneas: Sí</button>
+          <button type="button" id="t3-sel-fitlen-btn" class="sel-action-btn accent" style="display:none;" onclick="t3ResizeLotEdgeFromCota()" title="Ajusta la longitud física real de este lado a la medida escrita arriba">Ajustar Lado (m)</button>
+          <button type="button" id="t3-sel-resetcota-btn" class="sel-action-btn" style="display:none;" onclick="t3ResetSelCota()" title="Devuelve esta cota al centro del lado">Centrar</button>
+          <button type="button" id="t3-sel-square-btn" class="sel-action-btn" style="display:none;" onclick="t3SquareSelectedBuilding()" title="Alinea las paredes casi rectas a 90° exactos">Escuadrar 90°</button>
           <button type="button" id="t3-sel-addv-btn" class="sel-action-btn" style="display:none;" onclick="t3AddVertexToSelected()">+ Vértice</button>
           <button type="button" id="t3-sel-del-btn" class="sel-action-btn danger" onclick="t3DeleteSelected()">Borrar (Supr)</button>
           <button type="button" class="sel-action-btn" onclick="t3ClearSelection()" title="Deseleccionar">×</button>
@@ -1292,6 +1305,7 @@
     let t3Buildings = [];   // [{ id, name, pts:[{x,y}], color, opacity, labelRotDeg, labelOff:{x,y} }]
     let t3Neighbors = [];   // [{ id, text, x, y, rotDeg, fontSize, textColor, bgColor }]
     let t3Walls = [];       // [{ id, x1, y1, x2, y2, label, color }]
+    let t3FreeCotas = [];   // [{ id, text, x, y, rotDeg, fontSize, color }]
     let t3North = { x: -240, y: -120, angleDeg: 0, size: 1.0 };
 
     // Dibujo activo & Calibración & Selección
@@ -1442,6 +1456,7 @@
         buildings: JSON.parse(JSON.stringify(t3Buildings)),
         neighbors: JSON.parse(JSON.stringify(t3Neighbors)),
         walls: JSON.parse(JSON.stringify(t3Walls)),
+        freeCotas: JSON.parse(JSON.stringify(t3FreeCotas)),
         north: Object.assign({}, t3North)
       };
     }
@@ -1453,6 +1468,7 @@
       t3Buildings = JSON.parse(JSON.stringify(st.buildings || []));
       t3Neighbors = JSON.parse(JSON.stringify(st.neighbors || []));
       t3Walls = JSON.parse(JSON.stringify(st.walls || []));
+      t3FreeCotas = JSON.parse(JSON.stringify(st.freeCotas || []));
       t3North = Object.assign({ x: -240, y: -120, angleDeg: 0, size: 1 }, st.north || {});
       t3Sel = null;
       t3SyncUiFromState();
@@ -1560,6 +1576,10 @@
         const opI = document.getElementById('t3-sel-op');
         const addV = document.getElementById('t3-sel-addv-btn');
         const delB = document.getElementById('t3-sel-del-btn');
+        const linesB = document.getElementById('t3-sel-lines-btn');
+        const fitLenB = document.getElementById('t3-sel-fitlen-btn');
+        const resetCotaB = document.getElementById('t3-sel-resetcota-btn');
+        const sqB = document.getElementById('t3-sel-square-btn');
 
         txt.style.display = 'inline-block';
         col.style.display = 'inline-block';
@@ -1567,12 +1587,17 @@
         fsW.style.display = 'none';
         opW.style.display = 'none';
         addV.style.display = 'none';
+        linesB.style.display = 'none';
+        fitLenB.style.display = 'none';
+        resetCotaB.style.display = 'none';
+        sqB.style.display = 'none';
         delB.style.display = 'inline-flex';
+        delB.textContent = 'Borrar (Supr)';
 
-        if (t3Sel.type === 'building' || t3Sel.type === 'bldgVertex') {
+        if (t3Sel.type === 'building' || t3Sel.type === 'bldgVertex' || t3Sel.type === 'bldgLabel') {
           const b = t3Buildings.find(x => x.id === t3Sel.id);
           if (b) {
-            badge.textContent = `Mejora • ${t3PolygonAreaM2(b.pts).toFixed(2)} m²`;
+            badge.textContent = `${t3Sel.type === 'bldgLabel' ? 'Texto Mejora' : 'Mejora'} • ${t3PolygonAreaM2(b.pts).toFixed(2)} m²`;
             txt.value = b.name;
             col.value = b.color || '#86EFAC';
             rotW.style.display = 'inline-flex';
@@ -1580,6 +1605,7 @@
             opW.style.display = 'inline-flex';
             opI.value = Math.round((b.opacity !== undefined ? b.opacity : 0.62) * 100);
             addV.style.display = 'inline-flex';
+            sqB.style.display = 'inline-flex';
           }
         } else if (t3Sel.type === 'neighbor') {
           const n = t3Neighbors.find(x => x.id === t3Sel.id);
@@ -1591,6 +1617,18 @@
             rotI.value = Math.round(n.rotDeg || 0);
             fsW.style.display = 'inline-flex';
             fsI.value = Math.round(n.fontSize || 18);
+          }
+        } else if (t3Sel.type === 'freeCota') {
+          const fc = t3FreeCotas.find(x => x.id === t3Sel.id);
+          if (fc) {
+            badge.textContent = 'Cota Libre (arrastra para mover)';
+            txt.value = fc.text || '';
+            txt.placeholder = 'Ej. 2.23 m';
+            col.value = fc.color || '#FDE047';
+            rotW.style.display = 'inline-flex';
+            rotI.value = Math.round(fc.rotDeg || 0);
+            fsW.style.display = 'inline-flex';
+            fsI.value = Math.round(fc.fontSize || 16);
           }
         } else if (t3Sel.type === 'wall') {
           const w = t3Walls.find(x => x.id === t3Sel.id);
@@ -1609,11 +1647,20 @@
           const i = t3Sel.idx;
           const a = t3Lot.pts[i], b = t3Lot.pts[(i + 1) % t3Lot.pts.length];
           const autoM = (Math.hypot(b.x - a.x, b.y - a.y) / t3ScalePxPerM).toFixed(2);
-          badge.textContent = `Cota Lado ${i + 1} (Auto: ${autoM} m)`;
+          const cs = t3GetEdgeCotaCfg(i);
+          badge.textContent = `Cota Lado ${i + 1} (Real: ${autoM} m • Arrastra para mover)`;
           txt.value = (t3Lot.edgeLabels && t3Lot.edgeLabels[i]) || '';
           txt.placeholder = `Vacío = ${autoM}`;
-          col.style.display = 'none';
-          delB.style.display = 'none';
+          col.value = cs.color || '#FDE047';
+          rotW.style.display = 'inline-flex';
+          rotI.value = Math.round(cs.rotDeg || 0);
+          fsW.style.display = 'inline-flex';
+          fsI.value = Math.round(cs.fontSize || Number(document.getElementById('t3-cota-sz').value || 18));
+          linesB.style.display = 'inline-flex';
+          linesB.textContent = cs.showLines === false ? 'Líneas: No' : 'Líneas: Sí';
+          fitLenB.style.display = 'inline-flex';
+          resetCotaB.style.display = 'inline-flex';
+          delB.textContent = 'Ocultar';
         } else if (t3Sel.type === 'north') {
           badge.textContent = 'Norte (N)';
           txt.style.display = 'none';
@@ -1634,14 +1681,140 @@
       t3Render();
     }
 
+    function t3GetEdgeCotaCfg(idx) {
+      if (!t3Lot) return { dx: 0, dy: 0, rotDeg: 0, fontSize: null, color: '#FDE047', showLines: true, hidden: false };
+      if (!t3Lot.edgeCotas) t3Lot.edgeCotas = {};
+      if (!t3Lot.edgeCotas[idx]) {
+        t3Lot.edgeCotas[idx] = { dx: 0, dy: 0, rotDeg: 0, fontSize: null, color: '#FDE047', showLines: true, hidden: false };
+      }
+      return t3Lot.edgeCotas[idx];
+    }
+
+    function t3ComputeEdgeCotaGeom(i) {
+      const pts = t3Lot.pts;
+      const cent = t3PolygonCentroid(pts);
+      const off = Number(document.getElementById('t3-cota-off').value || 22);
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+      let nx = -dy / len, ny = dx / len;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      if ((mx - cent.x) * nx + (my - cent.y) * ny < 0) { nx = -nx; ny = -ny; }
+      const cs = t3GetEdgeCotaCfg(i);
+      const baseLx = mx + nx * (off + 2);
+      const baseLy = my + ny * (off + 2);
+      return {
+        a, b, len, nx, ny, off,
+        aOut: { x: a.x + nx * off, y: a.y + ny * off },
+        bOut: { x: b.x + nx * off, y: b.y + ny * off },
+        aExt: { x: a.x + nx * (off + 6), y: a.y + ny * (off + 6) },
+        bExt: { x: b.x + nx * (off + 6), y: b.y + ny * (off + 6) },
+        lx: baseLx + (cs.dx || 0),
+        ly: baseLy + (cs.dy || 0),
+        cs
+      };
+    }
+
+    function t3ToggleSelCotaLines() {
+      if (!t3Sel || t3Sel.type !== 'lotCota' || !t3Lot) return;
+      t3PushUndo();
+      const cs = t3GetEdgeCotaCfg(t3Sel.idx);
+      cs.showLines = (cs.showLines === false) ? true : false;
+      t3UpdateFloatingBars();
+      t3Render();
+      t3ScheduleAutosave();
+    }
+
+    function t3ResetSelCota() {
+      if (!t3Sel || t3Sel.type !== 'lotCota' || !t3Lot) return;
+      t3PushUndo();
+      t3Lot.edgeCotas = t3Lot.edgeCotas || {};
+      t3Lot.edgeCotas[t3Sel.idx] = { dx: 0, dy: 0, rotDeg: 0, fontSize: null, color: '#FDE047', showLines: true, hidden: false };
+      t3UpdateFloatingBars();
+      t3Render();
+      t3ScheduleAutosave();
+    }
+
+    function t3ResetAllCotas() {
+      if (!t3Lot) return;
+      t3PushUndo();
+      t3Lot.edgeCotas = {};
+      t3UpdateFloatingBars();
+      t3Render();
+      t3ScheduleAutosave();
+      showToast('Todas las cotas del terreno fueron centradas y restablecidas.');
+    }
+
+    function t3ResizeLotEdgeFromCota() {
+      if (!t3Sel || t3Sel.type !== 'lotCota' || !t3Lot) return;
+      const i = t3Sel.idx;
+      const rawTxt = (document.getElementById('t3-sel-text').value || '').trim().replace(',', '.');
+      const mMatch = rawTxt.match(/(\d+(?:\.\d+)?)/);
+      const targetM = mMatch ? parseFloat(mMatch[1]) : 0;
+      if (!(targetM > 0.1)) {
+        showToast('Escribe primero la medida exacta en metros (ej. 7.20) en el cuadro de texto.');
+        document.getElementById('t3-sel-text').focus();
+        return;
+      }
+      const n = t3Lot.pts.length;
+      const a = t3Lot.pts[i], b = t3Lot.pts[(i + 1) % n];
+      const curLen = Math.hypot(b.x - a.x, b.y - a.y);
+      if (curLen < 1) return;
+      const targetPx = targetM * t3ScalePxPerM;
+      const ux = (b.x - a.x) / curLen, uy = (b.y - a.y) / curLen;
+      t3PushUndo();
+      t3Lot.pts[(i + 1) % n] = { x: a.x + ux * targetPx, y: a.y + uy * targetPx };
+      if (!t3Lot.edgeLabels) t3Lot.edgeLabels = {};
+      t3Lot.edgeLabels[i] = targetM.toFixed(2);
+      t3UpdateAreasUI();
+      t3UpdateFloatingBars();
+      t3Render();
+      t3ScheduleAutosave();
+      showToast(`Lado ${i + 1} ajustado exactamente a ${targetM.toFixed(2)} m.`);
+    }
+
+    function t3SquareSelectedBuilding() {
+      if (!t3Sel) return;
+      const b = t3Buildings.find(x => x.id === t3Sel.id);
+      if (!b || !b.pts || b.pts.length < 3) return;
+      t3PushUndo();
+      const pts = b.pts;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], nxt = pts[(i + 1) % pts.length];
+        const dx = nxt.x - a.x, dy = nxt.y - a.y;
+        const ang = Math.abs((Math.atan2(dy, dx) * 180) / Math.PI);
+        if (ang <= 12 || ang >= 168) {
+          const avgY = (a.y + nxt.y) / 2;
+          a.y = avgY; nxt.y = avgY;
+        } else if (Math.abs(ang - 90) <= 12) {
+          const avgX = (a.x + nxt.x) / 2;
+          a.x = avgX; nxt.x = avgX;
+        }
+      }
+      t3UpdateAreasUI();
+      t3UpdateFloatingBars();
+      t3Render();
+      t3ScheduleAutosave();
+      showToast(`"${b.name}" escuadrada a 90° exactos (${t3PolygonAreaM2(b.pts).toFixed(2)} m²).`);
+    }
+
+    function vpToggleCroquisCalco() {
+      const chk = document.getElementById('t3-sk-show');
+      if (!chk || !t3SketchImg) { showToast('No hay croquis de calco cargado.'); return; }
+      chk.checked = !chk.checked;
+      t3Render();
+    }
+
     function t3OnSelTextChange(val) {
       if (!t3Sel) return;
-      if (t3Sel.type === 'building' || t3Sel.type === 'bldgVertex') {
+      if (t3Sel.type === 'building' || t3Sel.type === 'bldgVertex' || t3Sel.type === 'bldgLabel') {
         const b = t3Buildings.find(x => x.id === t3Sel.id);
         if (b) { b.name = val; t3UpdateAreasUI(); t3Render(); t3ScheduleAutosave(); }
       } else if (t3Sel.type === 'neighbor') {
         const n = t3Neighbors.find(x => x.id === t3Sel.id);
         if (n) { n.text = val; t3Render(); t3ScheduleAutosave(); }
+      } else if (t3Sel.type === 'freeCota') {
+        const fc = t3FreeCotas.find(x => x.id === t3Sel.id);
+        if (fc) { fc.text = val; t3Render(); t3ScheduleAutosave(); }
       } else if (t3Sel.type === 'wall') {
         const w = t3Walls.find(x => x.id === t3Sel.id);
         if (w) { w.label = val; t3Render(); t3ScheduleAutosave(); }
@@ -1656,12 +1829,20 @@
 
     function t3OnSelColorChange(val) {
       if (!t3Sel) return;
-      if (t3Sel.type === 'building' || t3Sel.type === 'bldgVertex') {
+      if (t3Sel.type === 'building' || t3Sel.type === 'bldgVertex' || t3Sel.type === 'bldgLabel') {
         const b = t3Buildings.find(x => x.id === t3Sel.id);
         if (b) { b.color = val; t3UpdateAreasUI(); t3Render(); t3ScheduleAutosave(); }
       } else if (t3Sel.type === 'neighbor') {
         const n = t3Neighbors.find(x => x.id === t3Sel.id);
         if (n) { n.textColor = val; t3Render(); t3ScheduleAutosave(); }
+      } else if (t3Sel.type === 'freeCota') {
+        const fc = t3FreeCotas.find(x => x.id === t3Sel.id);
+        if (fc) { fc.color = val; t3Render(); t3ScheduleAutosave(); }
+      } else if (t3Sel.type === 'lotCota' && t3Lot) {
+        const cs = t3GetEdgeCotaCfg(t3Sel.idx);
+        cs.color = val;
+        t3Render();
+        t3ScheduleAutosave();
       } else if (t3Sel.type === 'wall') {
         const w = t3Walls.find(x => x.id === t3Sel.id);
         if (w) { w.color = val; t3Render(); t3ScheduleAutosave(); }
@@ -1674,21 +1855,40 @@
 
     function t3OnSelRotChange(deg) {
       if (!t3Sel || !isFinite(deg)) return;
-      if (t3Sel.type === 'building' || t3Sel.type === 'bldgVertex') {
+      if (t3Sel.type === 'building' || t3Sel.type === 'bldgVertex' || t3Sel.type === 'bldgLabel') {
         const b = t3Buildings.find(x => x.id === t3Sel.id);
         if (b) { b.labelRotDeg = deg; t3Render(); t3ScheduleAutosave(); }
       } else if (t3Sel.type === 'neighbor') {
         const n = t3Neighbors.find(x => x.id === t3Sel.id);
         if (n) { n.rotDeg = deg; t3Render(); t3ScheduleAutosave(); }
+      } else if (t3Sel.type === 'freeCota') {
+        const fc = t3FreeCotas.find(x => x.id === t3Sel.id);
+        if (fc) { fc.rotDeg = deg; t3Render(); t3ScheduleAutosave(); }
+      } else if (t3Sel.type === 'lotCota' && t3Lot) {
+        const cs = t3GetEdgeCotaCfg(t3Sel.idx);
+        cs.rotDeg = deg;
+        t3Render();
+        t3ScheduleAutosave();
       } else if (t3Sel.type === 'north') {
         t3SetNorthAngle(deg);
       }
     }
 
     function t3OnSelFontSizeChange(sz) {
-      if (!t3Sel || t3Sel.type !== 'neighbor') return;
-      const n = t3Neighbors.find(x => x.id === t3Sel.id);
-      if (n) { n.fontSize = Math.max(9, Math.min(48, sz || 18)); t3Render(); t3ScheduleAutosave(); }
+      if (!t3Sel) return;
+      const clamped = Math.max(9, Math.min(48, sz || 18));
+      if (t3Sel.type === 'neighbor') {
+        const n = t3Neighbors.find(x => x.id === t3Sel.id);
+        if (n) { n.fontSize = clamped; t3Render(); t3ScheduleAutosave(); }
+      } else if (t3Sel.type === 'freeCota') {
+        const fc = t3FreeCotas.find(x => x.id === t3Sel.id);
+        if (fc) { fc.fontSize = clamped; t3Render(); t3ScheduleAutosave(); }
+      } else if (t3Sel.type === 'lotCota' && t3Lot) {
+        const cs = t3GetEdgeCotaCfg(t3Sel.idx);
+        cs.fontSize = clamped;
+        t3Render();
+        t3ScheduleAutosave();
+      }
     }
 
     function t3OnSelOpacityChange(pct) {
@@ -1739,6 +1939,12 @@
         t3Neighbors = t3Neighbors.filter(x => x.id !== t3Sel.id);
       } else if (t3Sel.type === 'wall') {
         t3Walls = t3Walls.filter(x => x.id !== t3Sel.id);
+      } else if (t3Sel.type === 'freeCota') {
+        t3FreeCotas = t3FreeCotas.filter(x => x.id !== t3Sel.id);
+      } else if (t3Sel.type === 'lotCota' && t3Lot) {
+        const cs = t3GetEdgeCotaCfg(t3Sel.idx);
+        cs.hidden = true;
+        showToast('Cota ocultada. Pulsa "Restablecer Cotas" para volver a verla.');
       }
       t3Sel = null;
       t3UpdateFloatingBars();
@@ -2054,6 +2260,7 @@
         rotPt(a); rotPt(b);
         w.x1 = a.x; w.y1 = a.y; w.x2 = b.x; w.y2 = b.y;
       });
+      t3FreeCotas.forEach(fc => { rotPt(fc); });
       const lbl = document.getElementById('t3-plan-rot-lbl');
       const cur = parseFloat(lbl.textContent) || 0;
       lbl.textContent = (((cur + deltaDeg + 180) % 360 + 360) % 360 - 180).toFixed(0) + '°';
@@ -2070,7 +2277,7 @@
       t3PushUndo();
       const pts = t3Lot.pts;
       const cent = t3PolygonCentroid(pts);
-      const offPx = Number(document.getElementById('t3-cota-off').value || 22) + 42;
+      const offPx = Number(document.getElementById('t3-cota-off').value || 22) + 58;
       const created = [];
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i], b = pts[(i + 1) % pts.length];
@@ -2202,6 +2409,7 @@
       t3Buildings = [];
       t3Neighbors = [];
       t3Walls = [];
+      t3FreeCotas = [];
       t3DrawPts = [];
       t3CalPts = [];
       t3Sel = null;
@@ -2365,47 +2573,48 @@
         ctx.lineJoin = 'round';
         ctx.stroke();
 
-        // Cotas amarillas (estilo exacto de las 3 referencias!)
+        // Cotas amarillas (editables, arrastrables y rotables individualmente)
         if (document.getElementById('t3-show-cotas').checked) {
-          const cent = t3PolygonCentroid(pts);
-          const off = Number(document.getElementById('t3-cota-off').value || 22);
-          const cotaFs = Number(document.getElementById('t3-cota-sz').value || 18);
+          const globalFs = Number(document.getElementById('t3-cota-sz').value || 18);
           for (let i = 0; i < pts.length; i++) {
-            const a = pts[i], b = pts[(i + 1) % pts.length];
-            const dx = b.x - a.x, dy = b.y - a.y;
-            const len = Math.hypot(dx, dy);
-            if (len < 6) continue;
-            let nx = -dy / len, ny = dx / len;
-            const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-            if ((mx - cent.x) * nx + (my - cent.y) * ny < 0) { nx = -nx; ny = -ny; }
-
-            const aOut = { x: a.x + nx * off, y: a.y + ny * off };
-            const bOut = { x: b.x + nx * off, y: b.y + ny * off };
-            const aExt = { x: a.x + nx * (off + 6), y: a.y + ny * (off + 6) };
-            const bExt = { x: b.x + nx * (off + 6), y: b.y + ny * (off + 6) };
+            const g = t3ComputeEdgeCotaGeom(i);
+            if (g.len < 6 || g.cs.hidden) continue;
+            const cs = g.cs;
+            const fs = cs.fontSize || globalFs;
+            const isCotaSel = !isExport && t3Sel && t3Sel.type === 'lotCota' && t3Sel.idx === i;
 
             ctx.save();
-            ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.moveTo(a.x + nx * 4, a.y + ny * 4); ctx.lineTo(aExt.x, aExt.y);
-            ctx.moveTo(b.x + nx * 4, b.y + ny * 4); ctx.lineTo(bExt.x, bExt.y);
-            ctx.moveTo(aOut.x, aOut.y); ctx.lineTo(bOut.x, bOut.y);
-            ctx.stroke();
+            if (cs.showLines !== false) {
+              ctx.strokeStyle = isCotaSel ? 'rgba(56, 189, 248, 0.95)' : 'rgba(250, 204, 21, 0.85)';
+              ctx.lineWidth = isCotaSel ? 1.8 : 1.2;
+              ctx.beginPath();
+              ctx.moveTo(g.a.x + g.nx * 4, g.a.y + g.ny * 4); ctx.lineTo(g.aExt.x, g.aExt.y);
+              ctx.moveTo(g.b.x + g.nx * 4, g.b.y + g.ny * 4); ctx.lineTo(g.bExt.x, g.bExt.y);
+              ctx.moveTo(g.aOut.x, g.aOut.y); ctx.lineTo(g.bOut.x, g.bOut.y);
+              ctx.stroke();
+            }
 
-            // Texto de la medida en amarillo vivo con sombra oscura para leerse sobre cualquier foto
-            const txt = (t3Lot.edgeLabels && t3Lot.edgeLabels[i]) || (len / t3ScalePxPerM).toFixed(2);
-            const lx = (aOut.x + bOut.x) / 2 + nx * 2;
-            const ly = (aOut.y + bOut.y) / 2 + ny * 2;
-            const isCotaSel = !isExport && t3Sel && t3Sel.type === 'lotCota' && t3Sel.idx === i;
-            ctx.font = `800 ${cotaFs}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+            const txt = (t3Lot.edgeLabels && t3Lot.edgeLabels[i]) || (g.len / t3ScalePxPerM).toFixed(2);
+            ctx.translate(g.lx, g.ly);
+            ctx.rotate(((cs.rotDeg || 0) * Math.PI) / 180);
+            ctx.font = `800 ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
+            const tw = ctx.measureText(txt).width;
+            cs._w = tw + 14;
+            cs._h = fs + 10;
+            if (isCotaSel) {
+              ctx.strokeStyle = '#38BDF8';
+              ctx.lineWidth = 1.8 * invScale;
+              ctx.setLineDash([4 * invScale, 3 * invScale]);
+              ctx.strokeRect(-cs._w / 2, -cs._h / 2, cs._w, cs._h);
+              ctx.setLineDash([]);
+            }
             ctx.lineWidth = 4;
-            ctx.strokeStyle = isCotaSel ? '#1D4ED8' : 'rgba(10, 25, 49, 0.85)';
-            ctx.strokeText(txt, lx, ly);
-            ctx.fillStyle = isCotaSel ? '#38BDF8' : '#FDE047';
-            ctx.fillText(txt, lx, ly);
+            ctx.strokeStyle = isCotaSel ? '#1D4ED8' : 'rgba(10, 25, 49, 0.88)';
+            ctx.strokeText(txt, 0, 0);
+            ctx.fillStyle = isCotaSel ? '#38BDF8' : (cs.color || '#FDE047');
+            ctx.fillText(txt, 0, 0);
             ctx.restore();
           }
         }
@@ -2450,6 +2659,35 @@
           ctx.fillStyle = w.color || '#FACC15';
           ctx.fillText(w.label, 0, -4);
         }
+        ctx.restore();
+      });
+
+      // 5B. Cotas Libres arrastrables (retiros, anchos parciales, muros)
+      t3FreeCotas.forEach(fc => {
+        const isSel = !isExport && t3Sel && t3Sel.type === 'freeCota' && t3Sel.id === fc.id;
+        const fs = fc.fontSize || 16;
+        ctx.save();
+        ctx.translate(fc.x, fc.y);
+        ctx.rotate(((fc.rotDeg || 0) * Math.PI) / 180);
+        ctx.font = `800 ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const txt = fc.text || '0.00 m';
+        const tw = ctx.measureText(txt).width;
+        fc._w = tw + 14;
+        fc._h = fs + 10;
+        if (isSel) {
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = 1.8 * invScale;
+          ctx.setLineDash([4 * invScale, 3 * invScale]);
+          ctx.strokeRect(-fc._w / 2, -fc._h / 2, fc._w, fc._h);
+          ctx.setLineDash([]);
+        }
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = isSel ? '#1D4ED8' : 'rgba(10, 25, 49, 0.88)';
+        ctx.strokeText(txt, 0, 0);
+        ctx.fillStyle = isSel ? '#38BDF8' : (fc.color || '#FDE047');
+        ctx.fillText(txt, 0, 0);
         ctx.restore();
       });
 
@@ -2715,6 +2953,31 @@
         if (Math.abs(lx) <= 28 * sc && ly >= -62 * sc && ly <= 54 * sc) return { type: 'north' };
       }
 
+      // 3B. Cotas Libres arrastrables
+      for (let i = t3FreeCotas.length - 1; i >= 0; i--) {
+        const fc = t3FreeCotas[i];
+        const dx = wpt.x - fc.x, dy = wpt.y - fc.y;
+        const rad = -((fc.rotDeg || 0) * Math.PI) / 180;
+        const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
+        const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+        const hw = Math.max(20, (fc._w || 46) / 2 + 4), hh = Math.max(14, (fc._h || 24) / 2 + 4);
+        if (Math.abs(lx) <= hw && Math.abs(ly) <= hh) return { type: 'freeCota', id: fc.id };
+      }
+
+      // 3C. Cotas amarillas del Terreno (prioridad sobre cajas negras para poder agarrarlas y moverlas siempre)
+      if (t3Lot && t3Lot.pts.length >= 3 && document.getElementById('t3-show-cotas').checked) {
+        for (let i = 0; i < t3Lot.pts.length; i++) {
+          const g = t3ComputeEdgeCotaGeom(i);
+          if (g.len < 6 || g.cs.hidden) continue;
+          const dx = wpt.x - g.lx, dy = wpt.y - g.ly;
+          const rad = -((g.cs.rotDeg || 0) * Math.PI) / 180;
+          const rx = dx * Math.cos(rad) - dy * Math.sin(rad);
+          const ry = dx * Math.sin(rad) + dy * Math.cos(rad);
+          const hw = Math.max(20, (g.cs._w || 48) / 2 + 5), hh = Math.max(14, (g.cs._h || 26) / 2 + 5);
+          if (Math.abs(rx) <= hw && Math.abs(ry) <= hh) return { type: 'lotCota', idx: i };
+        }
+      }
+
       // 4. Colindancias (cajas negras+magenta)
       for (let i = t3Neighbors.length - 1; i >= 0; i--) {
         const n = t3Neighbors[i];
@@ -2724,21 +2987,6 @@
         const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
         const hw = (n._boxW || 100) / 2 + 4, hh = (n._boxH || 28) / 2 + 4;
         if (Math.abs(lx) <= hw && Math.abs(ly) <= hh) return { type: 'neighbor', id: n.id };
-      }
-
-      // 5. Cotas amarillas del Terreno (para editar texto personalizado)
-      if (t3Lot && t3Lot.pts.length >= 3 && document.getElementById('t3-show-cotas').checked) {
-        const cent = t3PolygonCentroid(t3Lot.pts);
-        const off = Number(document.getElementById('t3-cota-off').value || 22);
-        for (let i = 0; i < t3Lot.pts.length; i++) {
-          const a = t3Lot.pts[i], b = t3Lot.pts[(i + 1) % t3Lot.pts.length];
-          const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
-          let nx = -dy / len, ny = dx / len;
-          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-          if ((mx - cent.x) * nx + (my - cent.y) * ny < 0) { nx = -nx; ny = -ny; }
-          const lx = mx + nx * (off + 2), ly = my + ny * (off + 2);
-          if (Math.hypot(wpt.x - lx, wpt.y - ly) <= 22 / Math.max(0.4, t3ViewScale)) return { type: 'lotCota', idx: i };
-        }
       }
 
       // 6. Mejoras (interior o vértices)
@@ -2790,7 +3038,7 @@
       cv.addEventListener('dblclick', () => {
         if ((t3Tool === 'lot' || t3Tool === 'building') && t3DrawPts.length >= 3) {
           t3FinishActiveDraw();
-        } else if (t3Tool === 'select' && t3Sel && (t3Sel.type === 'neighbor' || t3Sel.type === 'building' || t3Sel.type === 'lotCota')) {
+        } else if (t3Tool === 'select' && t3Sel && (t3Sel.type === 'neighbor' || t3Sel.type === 'building' || t3Sel.type === 'bldgLabel' || t3Sel.type === 'lotCota' || t3Sel.type === 'freeCota')) {
           const inp = document.getElementById('t3-sel-text');
           if (inp && inp.style.display !== 'none') { inp.focus(); inp.select(); }
         }
@@ -2856,6 +3104,24 @@
           return;
         }
 
+        if (t3Tool === 'freeCota') {
+          t3PushUndo();
+          const fc = {
+            id: t3NextId++,
+            text: '2.50 m',
+            x: rawW.x, y: rawW.y,
+            rotDeg: 0, fontSize: 16,
+            color: '#FDE047'
+          };
+          t3FreeCotas.push(fc);
+          t3Sel = { type: 'freeCota', id: fc.id };
+          t3SetTool('select');
+          t3ScheduleAutosave();
+          const inp = document.getElementById('t3-sel-text');
+          if (inp) { inp.focus(); inp.select(); }
+          return;
+        }
+
         if (t3Tool === 'moveBg') {
           if (!t3OrthoImg) { showToast('Primero carga una ortofoto.'); return; }
           t3PushUndo();
@@ -2902,25 +3168,36 @@
           return;
         }
 
+        if (hit.type === 'building' && e.altKey) {
+          hit.type = 'bldgLabel';
+        }
         t3Sel = hit;
         t3UpdateFloatingBars();
         t3UpdateAreasUI();
-        if (hit.type !== 'lotCota') {
-          t3PushUndo();
-          t3IsDragging = true;
-          t3DragMode = hit.type;
-          t3DragStartWorld = rawW;
-          if (hit.type === 'building') {
-            const b = t3Buildings.find(x => x.id === hit.id);
-            t3DragOrig = b.pts.map(p => ({ x: p.x, y: p.y }));
-          } else if (hit.type === 'neighbor') {
-            const n = t3Neighbors.find(x => x.id === hit.id);
-            t3DragOrig = { x: n.x, y: n.y };
-          } else if (hit.type === 'north') {
-            t3DragOrig = { x: t3North.x, y: t3North.y };
-          } else if (hit.type === 'lot') {
-            t3DragOrig = t3Lot.pts.map(p => ({ x: p.x, y: p.y }));
-          }
+        t3PushUndo();
+        t3IsDragging = true;
+        t3DragMode = hit.type;
+        t3DragStartWorld = rawW;
+        if (hit.type === 'building') {
+          const b = t3Buildings.find(x => x.id === hit.id);
+          t3DragOrig = b.pts.map(p => ({ x: p.x, y: p.y }));
+        } else if (hit.type === 'bldgLabel') {
+          const b = t3Buildings.find(x => x.id === hit.id);
+          if (!b.labelOff) b.labelOff = { x: 0, y: 0 };
+          t3DragOrig = { x: b.labelOff.x || 0, y: b.labelOff.y || 0 };
+        } else if (hit.type === 'neighbor') {
+          const n = t3Neighbors.find(x => x.id === hit.id);
+          t3DragOrig = { x: n.x, y: n.y };
+        } else if (hit.type === 'freeCota') {
+          const fc = t3FreeCotas.find(x => x.id === hit.id);
+          t3DragOrig = { x: fc.x, y: fc.y };
+        } else if (hit.type === 'lotCota') {
+          const cs = t3GetEdgeCotaCfg(hit.idx);
+          t3DragOrig = { dx: cs.dx || 0, dy: cs.dy || 0 };
+        } else if (hit.type === 'north') {
+          t3DragOrig = { x: t3North.x, y: t3North.y };
+        } else if (hit.type === 'lot') {
+          t3DragOrig = t3Lot.pts.map(p => ({ x: p.x, y: p.y }));
         }
         t3Render();
       });
@@ -2976,6 +3253,11 @@
             w.x1 = t3DragOrig.walls[wi].x1 + dx; w.y1 = t3DragOrig.walls[wi].y1 + dy;
             w.x2 = t3DragOrig.walls[wi].x2 + dx; w.y2 = t3DragOrig.walls[wi].y2 + dy;
           });
+          t3FreeCotas.forEach((fc, fi) => {
+            if (t3DragOrig.freeCotas && t3DragOrig.freeCotas[fi]) {
+              fc.x = t3DragOrig.freeCotas[fi].x + dx; fc.y = t3DragOrig.freeCotas[fi].y + dy;
+            }
+          });
         } else if (t3DragMode === 'lotVertex' && t3Lot) {
           t3Lot.pts[t3Sel.idx] = { x: rawW.x, y: rawW.y };
           t3UpdateAreasUI();
@@ -2987,6 +3269,16 @@
         } else if (t3DragMode === 'building') {
           const b = t3Buildings.find(x => x.id === t3Sel.id);
           if (b) b.pts.forEach((p, i) => { p.x = t3DragOrig[i].x + dx; p.y = t3DragOrig[i].y + dy; });
+        } else if (t3DragMode === 'bldgLabel') {
+          const b = t3Buildings.find(x => x.id === t3Sel.id);
+          if (b) b.labelOff = { x: t3DragOrig.x + dx, y: t3DragOrig.y + dy };
+        } else if (t3DragMode === 'lotCota' && t3Lot) {
+          const cs = t3GetEdgeCotaCfg(t3Sel.idx);
+          cs.dx = t3DragOrig.dx + dx;
+          cs.dy = t3DragOrig.dy + dy;
+        } else if (t3DragMode === 'freeCota') {
+          const fc = t3FreeCotas.find(x => x.id === t3Sel.id);
+          if (fc) { fc.x = t3DragOrig.x + dx; fc.y = t3DragOrig.y + dy; }
         } else if (t3DragMode === 'neighbor') {
           const n = t3Neighbors.find(x => x.id === t3Sel.id);
           if (n) { n.x = t3DragOrig.x + dx; n.y = t3DragOrig.y + dy; }
@@ -3133,7 +3425,13 @@ Asegúrate de que las distancias entre vértices consecutivos coincidan con las 
       const toW = (pair) => ({ x: (Number(pair[0] || 0) - cxM) * s, y: -(Number(pair[1] || 0) - cyM) * s });
 
       t3PlanName = data.nombre || 'Plano desde Croquis';
-      t3Lot = { pts: data.terreno.map(toW), edgeLabels: {}, color: '#EF4444', width: 4, fillAlpha: 0 };
+      const initEdgeLabels = {};
+      if (Array.isArray(data.cotas_terreno)) {
+        data.cotas_terreno.forEach((cVal, ci) => {
+          if (cVal && String(cVal).trim()) initEdgeLabels[ci] = String(cVal).trim();
+        });
+      }
+      t3Lot = { pts: data.terreno.map(toW), edgeLabels: initEdgeLabels, edgeCotas: {}, color: '#EF4444', width: 4, fillAlpha: 0 };
       t3Buildings = (data.mejoras || []).filter(m => m && Array.isArray(m.pts) && m.pts.length >= 3).map(m => {
         const pts = m.pts.map(toW);
         return {
@@ -3150,7 +3448,7 @@ Asegúrate de que las distancias entre vértices consecutivos coincidan con las 
       // Colindancias por lado o coordenadas
       t3Neighbors = [];
       const cent = t3PolygonCentroid(t3Lot.pts);
-      const offPx = Number(document.getElementById('t3-cota-off').value || 22) + 42;
+      const offPx = Number(document.getElementById('t3-cota-off').value || 22) + 58;
       (data.colindancias || []).forEach(col => {
         if (typeof col.lado === 'number' && col.lado >= 0 && col.lado < t3Lot.pts.length) {
           const a = t3Lot.pts[col.lado], b = t3Lot.pts[(col.lado + 1) % t3Lot.pts.length];
@@ -3208,6 +3506,7 @@ Asegúrate de que las distancias entre vértices consecutivos coincidan con las 
         if (t3Lot) t3Lot.pts.forEach(p => { addP(p.x - pad, p.y - pad); addP(p.x + pad, p.y + pad); });
         t3Buildings.forEach(b => b.pts.forEach(p => { addP(p.x - 60, p.y - 60); addP(p.x + 60, p.y + 60); }));
         t3Neighbors.forEach(n => { addP(n.x - 100, n.y - 45); addP(n.x + 100, n.y + 45); });
+        t3FreeCotas.forEach(fc => { addP(fc.x - 55, fc.y - 30); addP(fc.x + 55, fc.y + 30); });
         if (document.getElementById('t3-show-north').checked) {
           addP(t3North.x - 50, t3North.y - 75); addP(t3North.x + 50, t3North.y + 65);
         }
@@ -3363,6 +3662,7 @@ Asegúrate de que las distancias entre vértices consecutivos coincidan con las 
         buildings: JSON.parse(JSON.stringify(t3Buildings)),
         neighbors: JSON.parse(JSON.stringify(t3Neighbors)),
         walls: JSON.parse(JSON.stringify(t3Walls)),
+        freeCotas: JSON.parse(JSON.stringify(t3FreeCotas)),
         north: Object.assign({}, t3North),
         expHeader: document.getElementById('t3-exp-header').checked,
         expTitle: document.getElementById('t3-exp-title').value,
@@ -3405,6 +3705,7 @@ Asegúrate de que las distancias entre vértices consecutivos coincidan con las 
       t3Buildings = JSON.parse(JSON.stringify(rec.buildings || []));
       t3Neighbors = JSON.parse(JSON.stringify(rec.neighbors || []));
       t3Walls = JSON.parse(JSON.stringify(rec.walls || []));
+      t3FreeCotas = JSON.parse(JSON.stringify(rec.freeCotas || []));
       t3North = Object.assign({ x: -240, y: -120, angleDeg: 0, size: 1 }, rec.north || {});
       t3PlanName = rec.name || 'Plano de Avalúo';
       if (!rec.isAutosave) t3SavedId = rec.id;
@@ -3413,6 +3714,7 @@ Asegúrate de que las distancias entre vértices consecutivos coincidan con las 
       t3Buildings.forEach(b => { if (b.id > maxId) maxId = b.id; });
       t3Neighbors.forEach(n => { if (n.id > maxId) maxId = n.id; });
       t3Walls.forEach(w => { if (w.id > maxId) maxId = w.id; });
+      t3FreeCotas.forEach(fc => { if (fc.id > maxId) maxId = fc.id; });
       t3NextId = maxId + 1;
 
       if (typeof rec.expHeader === 'boolean') document.getElementById('t3-exp-header').checked = rec.expHeader;
@@ -3650,6 +3952,8 @@ Asegúrate de que las distancias entre vértices consecutivos coincidan con las 
           document.getElementById('t3-sk-show').checked = false;
           document.getElementById('t3-sk-op').value = 35;
           document.getElementById('t3-sk-op-lbl').textContent = '35%';
+          const btnCalco = document.getElementById('vp-btn-toggle-calco');
+          if (btnCalco) btnCalco.style.display = 'inline-flex';
         }
         const d = VP_CTX.datos || {};
         const res = await vpCallBackend({
@@ -3814,6 +4118,7 @@ Asegúrate de que las distancias entre vértices consecutivos coincidan con las 
         buildings: JSON.parse(JSON.stringify(t3Buildings)),
         neighbors: JSON.parse(JSON.stringify(t3Neighbors)),
         walls: JSON.parse(JSON.stringify(t3Walls)),
+        freeCotas: JSON.parse(JSON.stringify(t3FreeCotas)),
         north: Object.assign({}, t3North),
         expHeader: document.getElementById('t3-exp-header').checked,
         expTitle: document.getElementById('t3-exp-title').value,
