@@ -5999,17 +5999,10 @@
     if (lineas.length === 0) return;
 
     const okSync = confirm(
-      'El plano HD ya se guardó en Drive y quedó anexado al expediente.
-
-' +
-      '¿Deseas sincronizar también estas áreas exactas del plano en la ficha técnica y cuadro Ross-Heidecke?
-
-' +
-      lineas.join('
-') +
-      '
-
-(Tus precios unitarios ya ingresados se conservan intactos; pulsa Cancelar si solo quieres adjuntar la imagen del plano.)'
+      'El plano HD ya se guardó en Drive y quedó anexado al expediente.\n\n' +
+      '¿Deseas sincronizar también estas áreas exactas del plano en la ficha técnica y cuadro Ross-Heidecke?\n\n' +
+      lineas.join('\n') +
+      '\n\n(Tus precios unitarios ya ingresados se conservan intactos; pulsa Cancelar si solo quieres adjuntar la imagen del plano.)'
     );
     if (!okSync) return;
 
@@ -6022,7 +6015,7 @@
 
     if (mejoras.length > 0) {
       if (!Array.isArray(DATOS_ACTUALES.mejoras_calculo)) DATOS_ACTUALES.mejoras_calculo = [];
-      const normM = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+      const normM = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
       const edadDef = parseInt((document.getElementById('ed_edad') || {}).value, 10) || 0;
       const vutDef = parseInt((document.getElementById('ed_vut') || {}).value, 10) || 60;
       const estDef = (document.getElementById('ed_estado_general') || {}).value || 'Bueno';
