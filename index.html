@@ -541,6 +541,7 @@
             <button class="sec" type="button" onclick="descargarCroquisPNG(false)">PNG Fondo Blanco</button>
             <button class="sec" type="button" onclick="descargarCroquisPNG(true)">PNG Transparente</button>
             <button class="gold" type="button" onclick="imprimirHojaCuadriculada()">Hoja Cuadriculada</button>
+            <button class="ok" type="button" onclick="abrirEstudioPlanosAvaluo()" title="Abre el Estudio de Planos en una ventana aparte para subir croquis a mano, leerlo con IA y anexarlo al reporte">Estudio de Planos (IA)</button>
           </div>
         </div>
       </div>
@@ -875,6 +876,7 @@
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="gold" type="button" onclick="abrirEditorCroquis102('Macro Ubicación')">Editar Macro Ubicación</button>
             <button class="gold" type="button" onclick="abrirEditorCroquis102('Micro Ubicación')">Editar Micro Ubicación</button>
+            <button class="ok" type="button" onclick="abrirEstudioPlanosAvaluo()" title="Abre el Estudio de Planos en ventana aparte (10.2 Planos / ANEXO 5 / Anexo Planos)">Estudio de Planos (IA)</button>
           </div>
         </div>
       </div>
@@ -5929,6 +5931,208 @@
     </body></html>`);
     win.document.close();
   }
+
+  // ==========================================================================
+  // v7.3: PUENTE AISLADO CON ESTUDIO DE PLANOS DE AVALÚO (VENTANA APARTE)
+  // ==========================================================================
+  let PLANO_STUDIO_WIN = null;
+
+  function abrirEstudioPlanosAvaluo() {
+    if (!EXPEDIENTE_ACTUAL_ID) {
+      if (!confirm('Aún no has abierto un expediente en ValúaPro. ¿Deseas abrir el Estudio de Planos de todas formas en modo libre?')) return;
+    }
+    const url = 'estudio_planos_avaluo.html?from=valuapro&v=' + Date.now();
+    PLANO_STUDIO_WIN = window.open(url, 'ValuaProPlanoStudio');
+    if (!PLANO_STUDIO_WIN) {
+      alert('Tu navegador bloqueó la ventana emergente. Permite ventanas emergentes para este sitio e intenta de nuevo.');
+    }
+  }
+
+  function enviarContextoAEstudioPlanos(targetWin) {
+    if (!targetWin) return;
+    if (EXPEDIENTE_ACTUAL_ID) sincronizarObjetoDatos();
+    const fotosFondo = (FOTOS_EXPEDIENTE || [])
+      .filter(f => f && f.mimetype && f.mimetype.startsWith('image/') && (f.es_mapa_base || esFotoDronUI(f.filename, f.etiqueta) || /satelit|a[eé]rea|dron|mapa|macro|micro/i.test((f.etiqueta || '') + ' ' + (f.filename || ''))))
+      .slice(0, 12)
+      .map(f => ({
+        filename: f.filename,
+        etiqueta: f.etiqueta || f.filename,
+        src: f.base64 ? ('data:' + f.mimetype + ';base64,' + f.base64) : (f.driveUrl || '')
+      }))
+      .filter(x => x.src);
+
+    const targetOrigin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
+    targetWin.postMessage({
+      type: 'VALUAPRO_PLANO_INIT',
+      appsScriptUrl: APPS_SCRIPT_URL,
+      email: USER_EMAIL,
+      token: SESSION_TOKEN,
+      expedienteId: EXPEDIENTE_ACTUAL_ID || '',
+      formato: (document.getElementById('formatoSelect') || {}).value || 'BAC Credomatic (Excel CASA BAC v4)',
+      datos: {
+        propietario: DATOS_ACTUALES.propietario || '',
+        cliente: DATOS_ACTUALES.cliente || '',
+        matricula: DATOS_ACTUALES.matricula || '',
+        area_m2: DATOS_ACTUALES.area_m2 || 0,
+        area_campo_m2: DATOS_ACTUALES.area_campo_m2 || DATOS_ACTUALES.area_m2 || 0,
+        linderos: DATOS_ACTUALES.linderos || [],
+        linderos_campo: DATOS_ACTUALES.linderos_campo || [],
+        estaciones_poligono: DATOS_ACTUALES.estaciones_poligono || [],
+        angulo_rotacion_mapa: DATOS_ACTUALES.angulo_rotacion_mapa || 0,
+        plano_edit: DATOS_ACTUALES.plano_edit || null
+      },
+      fotosFondo: fotosFondo
+    }, targetOrigin);
+  }
+
+  function sincronizarAreasDesdeEstudioPlanos(summary) {
+    if (!summary) return;
+    const m2Ter = Number(summary.areaTerrenoM2 || 0);
+    const v2Ter = Number(summary.areaTerrenoV2 || 0);
+    const mejoras = Array.isArray(summary.mejoras) ? summary.mejoras : [];
+
+    const lineas = [];
+    if (m2Ter > 0) lineas.push('• Terreno verificado en plano: ' + m2Ter.toFixed(2) + ' m² (' + v2Ter.toFixed(2) + ' v²)');
+    mejoras.forEach(m => {
+      lineas.push('• ' + m.nombre + ': ' + Number(m.areaM2 || 0).toFixed(2) + ' m²');
+    });
+    if (lineas.length === 0) return;
+
+    const okSync = confirm(
+      'El plano HD ya se guardó en Drive y quedó anexado al expediente.
+
+' +
+      '¿Deseas sincronizar también estas áreas exactas del plano en la ficha técnica y cuadro Ross-Heidecke?
+
+' +
+      lineas.join('
+') +
+      '
+
+(Tus precios unitarios ya ingresados se conservan intactos; pulsa Cancelar si solo quieres adjuntar la imagen del plano.)'
+    );
+    if (!okSync) return;
+
+    if (m2Ter > 0) {
+      const escM2 = parseFloat((document.getElementById('ed_area_esc_m2') || {}).value) || 0;
+      document.getElementById('ed_area_m2').value = m2Ter.toFixed(2);
+      document.getElementById('ed_area_v2').value = v2Ter.toFixed(2);
+      if (escM2 <= 0) document.getElementById('ed_area_esc_m2').value = m2Ter.toFixed(2);
+    }
+
+    if (mejoras.length > 0) {
+      if (!Array.isArray(DATOS_ACTUALES.mejoras_calculo)) DATOS_ACTUALES.mejoras_calculo = [];
+      const normM = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+      const edadDef = parseInt((document.getElementById('ed_edad') || {}).value, 10) || 0;
+      const vutDef = parseInt((document.getElementById('ed_vut') || {}).value, 10) || 60;
+      const estDef = (document.getElementById('ed_estado_general') || {}).value || 'Bueno';
+
+      mejoras.forEach(pm => {
+        const keyP = normM(pm.nombre);
+        const existing = DATOS_ACTUALES.mejoras_calculo.find(row => {
+          const rk = normM(row && row.descripcion);
+          return rk && (rk === keyP || rk.indexOf(keyP) >= 0 || keyP.indexOf(rk) >= 0);
+        });
+        if (existing) {
+          existing.area = Number(pm.areaM2 || 0);
+          existing.unidad = 'M2';
+        } else {
+          const vutSug = vutSugeridaPorNombre(pm.nombre, vutDef);
+          DATOS_ACTUALES.mejoras_calculo.push({
+            descripcion: pm.nombre,
+            area: Number(pm.areaM2 || 0),
+            unidad: 'M2',
+            pu_lps: inferirCostoUnitarioVRNPorObraUI(pm.nombre),
+            vut: vutSug,
+            edad: edadDef,
+            estado_conservacion: estDef === 'N/A' ? 'Bueno' : estDef,
+            factor_estado: factorHeideckeUI(estDef === 'N/A' ? 'Bueno' : estDef)
+          });
+        }
+      });
+      DATOS_ACTUALES.es_terreno_baldio = false;
+      renderTablaMejorasUI();
+    } else {
+      recalcularTotalesVivo();
+    }
+    marcarAmarillos();
+    guardarCambiosVisuales(false);
+  }
+
+  window.addEventListener('message', async (ev) => {
+    const msg = ev.data || {};
+    if (!msg || typeof msg !== 'object') return;
+    if (window.location.origin && window.location.origin !== 'null' && ev.origin !== window.location.origin) return;
+
+    if (msg.type === 'VALUAPRO_PLANO_READY') {
+      enviarContextoAEstudioPlanos(ev.source || PLANO_STUDIO_WIN);
+      return;
+    }
+
+    if (msg.type === 'VALUAPRO_PLANO_RESULT') {
+      const targetWin = ev.source || PLANO_STUDIO_WIN;
+      const targetOrigin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
+      if (!EXPEDIENTE_ACTUAL_ID) {
+        if (targetWin) targetWin.postMessage({ type: 'VALUAPRO_PLANO_SAVED', ok: false, error: 'No hay un expediente abierto en ValúaPro.' }, targetOrigin);
+        return;
+      }
+      const st2 = document.getElementById('statusFase2');
+      if (st2) st2.innerText = 'Subiendo Plano HD desde Estudio de Planos a Drive...';
+      try {
+        const fname = String(msg.filename || ('Plano_Avaluo_' + Date.now() + '.png'));
+        const mime = String(msg.mimetype || 'image/png');
+        const up = await apiCall({
+          action: 'upload_doc',
+          expediente_id: EXPEDIENTE_ACTUAL_ID,
+          filename: fname,
+          mimetype: mime,
+          base64: msg.base64
+        });
+        if (!up || !up.ok) throw new Error((up && up.error) || 'No se pudo subir el plano a Drive.');
+
+        const esBAC = ((document.getElementById('formatoSelect') || {}).value || '').toUpperCase().includes('BAC');
+        const anexoDest = esBAC ? '10.2 Planos' : 'Anexo 7: Plano de Forma, Medidas y Colindancias';
+
+        // Desmarcar versiones anteriores del mismo generador para no duplicar planos en el reporte
+        FOTOS_EXPEDIENTE.forEach(fx => {
+          if (fx && /^Plano_Avaluo_/i.test(String(fx.filename || ''))) {
+            fx.incluir = false;
+            fx._desmarcado_manual = true;
+          }
+        });
+
+        FOTOS_EXPEDIENTE.push({
+          index: FOTOS_EXPEDIENTE.length,
+          filename: fname,
+          base64: msg.base64,
+          mimetype: mime,
+          es_mapa_base: false,
+          solo_reporte: true,
+          anexo: anexoDest,
+          etiqueta: 'Plano de forma, medidas y colindancias',
+          requiere_poligono: false,
+          incluir: true,
+          _desmarcado_manual: false,
+          driveUrl: up.directUrl
+        });
+
+        if (msg.planoEdit) DATOS_ACTUALES.plano_edit = msg.planoEdit;
+        ordenarGaleriaSegunFormatoUI();
+        renderGaleriaFotos();
+        await guardarCambiosVisuales(true);
+
+        if (st2) st2.innerHTML = '<span style="color:#15803D;">Plano HD guardado en Drive y clasificado en ' + escHtmlUI(anexoDest) + '.</span>';
+        if (targetWin) targetWin.postMessage({ type: 'VALUAPRO_PLANO_SAVED', ok: true, anexo: anexoDest }, targetOrigin);
+
+        if (msg.summary) {
+          setTimeout(() => sincronizarAreasDesdeEstudioPlanos(msg.summary), 250);
+        }
+      } catch (err) {
+        if (st2) st2.innerHTML = '<span style="color:#B91C1C;">Error recibiendo plano: ' + escHtmlUI(err.message || err) + '</span>';
+        if (targetWin) targetWin.postMessage({ type: 'VALUAPRO_PLANO_SAVED', ok: false, error: err.message || String(err) }, targetOrigin);
+      }
+    }
+  });
 </script>
 </body>
 </html>
