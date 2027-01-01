@@ -163,7 +163,32 @@
     .select-caceenp { border: 2px solid #15803D !important; background: #F0FDF4 !important; color: #166534 !important; font-weight: 700; }
     .select-particular { border: 2px solid #2563EB !important; background: #EFF6FF !important; color: #1E40AF !important; font-weight: 700; }
     @media(max-width: 600px) { .entity-picker { grid-template-columns: 1fr; } }
-    .totales-bar { display: flex; gap: 16px; flex-wrap: wrap; background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 8px; padding: 11px 14px; margin-top: 10px; font-size: 0.86rem; color: var(--navy); }
+    .header-exp-select {
+      width: auto !important; max-width: 235px; margin: 0 !important; padding: 6px 10px !important;
+      font-size: 0.8rem !important; background: #132038 !important; color: #F8FAFC !important;
+      border: 1px solid #334155 !important; border-radius: 6px; font-weight: 600;
+      text-overflow: ellipsis;
+    }
+    .header-exp-select:focus { border-color: #60A5FA !important; }
+    .firmante-chip {
+      font-size: 0.76rem; color: #CBD5E1; background: rgba(255,255,255,0.07);
+      border: 1px solid #334155; padding: 5px 10px; border-radius: 99px; font-weight: 600; white-space: nowrap;
+    }
+    .ficha-sticky-bar {
+      position: sticky; top: 64px; z-index: 65;
+      background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(6px);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      border-bottom: 1.5px solid #E2E8F0; padding: 10px 14px; margin: -12px -14px 10px;
+      border-radius: 10px 10px 0 0; box-shadow: 0 4px 12px rgba(10, 25, 49, 0.06);
+    }
+    .autosave-ficha-pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 0.74rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 99px; border: 1px solid #CBD5E1;
+      background: #F8FAFC; color: #475569; white-space: nowrap;
+    }
+    .autosave-ficha-pill.saving { background: #FFFBEB; border-color: #FCD34D; color: #92400E; }
+    .autosave-ficha-pill.saved  { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
+    .autosave-ficha-pill.error  { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; }
     #valuadorSelect {
       width: auto; margin: 0; padding: 6px 10px; font-size: 0.82rem;
       background: #132038 !important; color: #F8FAFC !important;
@@ -391,15 +416,23 @@
     <h1>ValúaPro — Sistema Profesional de Avalúos</h1>
     <small>Gestión Inteligente de Avalúos</small>
   </div>
-  <div id="userBar" class="hidden" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-    <button class="sec" type="button" onclick="nuevoExpedienteLimpio()" style="padding:7px 13px; font-size:0.82rem;">Nuevo</button>
-    <select id="valuadorSelect" onchange="cambiarValuadorActivo()" style="width:auto; margin:0; padding:6px 10px; font-size:0.82rem; background:#F8FAFC; color:var(--navy); border:1px solid #CBD5E1; border-radius:6px; font-weight:600;" title="Perito valuador firmante en los reportes">
+  <div id="userBar" class="hidden" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+    <button class="sec" type="button" onclick="nuevoExpedienteLimpio()" style="padding:7px 12px; font-size:0.82rem;">Nuevo</button>
+    <button class="ok" type="button" onclick="abrirEstudioPlanosAvaluo()" style="padding:7px 12px; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px;" title="Abrir Diseño de Planos (vinculado al avalúo activo o en modo libre)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      Diseño de Planos
+    </button>
+    <select id="expFase2Select" class="header-exp-select" onchange="cargarExpedienteEnEditor(this.value)" title="Cambiar rápidamente de expediente activo">
+      <option value="">-- Expediente activo --</option>
+    </select>
+    <select id="valuadorSelect" class="hidden" onchange="cambiarValuadorActivo()">
       <option value="Carlos Alberto Murillo Zambrano|REGRV-VA-66-2025">Firmante: Ing. Carlos A. Murillo (REGRV-VA-66-2025)</option>
     </select>
-    <span id="userEmailLabel" style="font-size:0.83rem; color:#475569; font-weight:600;"></span>
-    <button class="sec" type="button" onclick="abrirModalUsuarios()" style="padding:7px 13px; font-size:0.82rem;">Accesos</button>
-    <button class="gold" type="button" onclick="abrirModalBaseDatos()" style="padding:7px 13px; font-size:0.82rem;">Base de Datos</button>
-    <button class="logout-btn" type="button" onclick="logout()" style="padding:7px 13px; font-size:0.82rem;">Cerrar Sesión</button>
+    <span class="firmante-chip" title="Perito firmante activo: Ing. Carlos Alberto Murillo Zambrano (REGRV-VA-66-2025)">Ing. Carlos A. Murillo</span>
+    <span id="userEmailLabel" style="font-size:0.8rem; color:#CBD5E1; font-weight:600;"></span>
+    <button class="sec" type="button" onclick="abrirModalUsuarios()" style="padding:7px 11px; font-size:0.8rem;">Accesos</button>
+    <button class="gold" type="button" onclick="abrirModalBaseDatos()" style="padding:7px 11px; font-size:0.8rem;">Base de Datos</button>
+    <button class="logout-btn" type="button" onclick="logout()" style="padding:7px 11px; font-size:0.8rem;">Cerrar Sesión</button>
   </div>
 </header>
 
@@ -442,7 +475,7 @@
               Particular
             </button>
           </div>
-          <select id="formatoSelect" class="select-bac" onchange="alCambiarFormatoDestino()">
+          <select id="formatoSelect" class="select-bac hidden" onchange="alCambiarFormatoDestino()">
             <option value="BAC Credomatic (Excel CASA BAC v4)">BAC Credomatic (Plantilla Oficial Excel .xlsx)</option>
             <option value="CACEENP Ltda. (Word SA-FOR-01)">Cooperativa CACEENP (Plantilla Oficial Word .docx)</option>
             <option value="Avalúo Particular / Privado (Word)">Avalúo Particular / Privado (Plantilla Word .docx)</option>
@@ -541,7 +574,6 @@
             <button class="sec" type="button" onclick="descargarCroquisPNG(false)">PNG Fondo Blanco</button>
             <button class="sec" type="button" onclick="descargarCroquisPNG(true)">PNG Transparente</button>
             <button class="gold" type="button" onclick="imprimirHojaCuadriculada()">Hoja Cuadriculada</button>
-            <button class="ok" type="button" onclick="abrirEstudioPlanosAvaluo()" title="Abre el Estudio de Planos en una ventana aparte para subir croquis a mano, leerlo con IA y anexarlo al reporte">Estudio de Planos (IA)</button>
           </div>
         </div>
       </div>
@@ -549,16 +581,17 @@
 
     <!-- FICHA TÉCNICA EDITABLE COMPLETA -->
     <div id="editorVisualCard" class="card card-editor hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #E2E8F0; padding-bottom:12px;">
+      <div class="ficha-sticky-bar">
         <div>
-          <div style="display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:3px;">
-            <h2 style="margin:0; font-size:1.1rem; color:var(--navy);">Ficha Técnica Editable (<span id="lblExpActual"></span>)</h2>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:3px;">
+            <h2 style="margin:0; font-size:1.06rem; color:var(--navy);">Ficha Técnica (<span id="lblExpActual"></span>)</h2>
             <span id="fichaEntidadBadge" class="entity-context-pill pill-bac">Destino: BAC Credomatic (.xlsx)</span>
+            <span id="fichaAutosavePill" class="autosave-ficha-pill">Autoguardado activo</span>
           </div>
-          <small style="color:#854D0E; background:#FEF9C3; border:1px solid #FDE047; padding:2px 8px; border-radius:4px;">Las casillas en gris más oscuro son datos clave del avalúo; las amarillas requieren confirmación del valuador.</small>
+          <small style="color:#854D0E; background:#FEF9C3; border:1px solid #FDE047; padding:2px 8px; border-radius:4px;">Gris oscuro = datos clave · Amarillo = confirmar · Los cambios se guardan automáticamente.</small>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="sec" type="button" onclick="guardarCambiosVisuales()">Guardar Cambios</button>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button class="sec" type="button" onclick="guardarCambiosVisuales()">Guardar</button>
           <button class="sec" type="button" onclick="reprocesarExpedienteLimpio()" id="btnReprocesar" title="Reinicia el análisis limpio sobre los archivos ya guardados en Drive (respalda antes los datos previos)">Reprocesar</button>
           <button class="warn" type="button" onclick="auditarExpediente()" id="btnAuditar">Auditar</button>
           <button class="ok" type="button" onclick="exportarPlantillaOficial()" id="btnExportarOficial">Exportar Informe</button>
@@ -863,23 +896,14 @@
 
     <!-- PASO 2: GALERÍA FOTOGRÁFICA Y CROQUIS DE UBICACIÓN -->
     <div class="card card-paso2">
-      <h2 style="margin-top:0; font-size:1.1rem; color:var(--navy);"><span class="step-pill">2</span>Galería Fotográfica y Mapas de Ubicación (Alta Resolución)</h2>
-      <div class="grid-2">
-        <div>
-          <label>Expediente Activo</label>
-          <select id="expFase2Select" onchange="cargarExpedienteEnEditor(this.value)"></select>
-          <small style="display:block; color:#475569; margin-bottom:8px;">Selecciona un expediente para ver o editar su galería.</small>
-          <div id="statusFase2" class="loader"></div>
-        </div>
-        <div style="background:#F8FAFC; padding:14px; border-radius:8px; border:1px solid #CBD5E1; display:flex; flex-direction:column; justify-content:center;">
-          <label style="margin-bottom:8px;">Editor de Mapas Satelitales con Flechas y Polígonos (10.3 / Localización)</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="gold" type="button" onclick="abrirEditorCroquis102('Macro Ubicación')">Editar Macro Ubicación</button>
-            <button class="gold" type="button" onclick="abrirEditorCroquis102('Micro Ubicación')">Editar Micro Ubicación</button>
-            <button class="ok" type="button" onclick="abrirEstudioPlanosAvaluo()" title="Abre el Estudio de Planos en ventana aparte (10.2 Planos / ANEXO 5 / Anexo Planos)">Estudio de Planos (IA)</button>
-          </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+        <h2 style="margin:0; font-size:1.1rem; color:var(--navy);"><span class="step-pill">2</span>Galería Fotográfica y Mapas de Ubicación (Alta Resolución)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="gold" type="button" onclick="abrirEditorCroquis102('Macro Ubicación')">Editar Macro Ubicación</button>
+          <button class="gold" type="button" onclick="abrirEditorCroquis102('Micro Ubicación')">Editar Micro Ubicación</button>
         </div>
       </div>
+      <div id="statusFase2" class="loader" style="margin-top:0; margin-bottom:6px;"></div>
 
       <!-- SUBPANEL: AGREGAR FOTOS O TOMAS DE DRON DIRECTO AL REPORTE (SIN INSPECCIÓN IA) -->
       <div class="subpanel" style="margin-top:14px; background:#F0FDF4; border:1px solid #86EFAC; border-left:5px solid #15803D;">
@@ -925,6 +949,28 @@
           <tbody id="tablaExpedientes"></tbody>
         </table>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LANZADOR DE DISEÑO DE PLANOS (CUANDO NO HAY AVALÚO ABIERTO) -->
+<div id="modalDisenoPlanos" class="modal-bg hidden">
+  <div class="modal-box" style="max-width:520px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; color:var(--navy);">Abrir Diseño de Planos</h3>
+      <button class="sec" type="button" onclick="cerrarModalDisenoPlanos()">Cerrar</button>
+    </div>
+    <p style="font-size:0.85rem; color:#475569; margin:0 0 12px; line-height:1.45;">
+      No tienes un avalúo abierto en este momento. Elige uno de tus expedientes para cargar sus linderos y guardar el plano directo en su carpeta, o continúa en modo libre.
+    </p>
+    <div class="subpanel" style="margin-top:0;">
+      <label for="selExpParaPlano">Opción 1: Vincular a un expediente existente</label>
+      <select id="selExpParaPlano" style="margin-bottom:10px;"></select>
+      <button type="button" class="ok" style="width:100%;" onclick="lanzarDisenoPlanosConExpediente()">Abrir Diseño de Planos con este Avalúo</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; padding-top:10px; border-top:1px solid #E2E8F0; flex-wrap:wrap;">
+      <small style="color:#64748B;">Opción 2: Trabajar sin vincular a ningún avalúo</small>
+      <button type="button" class="sec" onclick="lanzarDisenoPlanosLibre()">Continuar sin avalúo abierto</button>
     </div>
   </div>
 </div>
@@ -1107,7 +1153,75 @@
   let CROQUIS_102_TITULO = '';
   let SOURCE_MAP_FILENAME_MODAL = '';
   let GALERIA_SAVE_TIMER = null;
+  let FICHA_SAVE_TIMER = null;
+  let FICHA_AUTOSAVE_EN_CURSO = false;
+  let FICHA_HAY_PENDIENTE_EXTRA = false;
   let EDAD_BASE_PREVIA_UI = 0;
+
+  function actualizarPillAutoguardadoFicha(estado, texto) {
+    const pill = document.getElementById('fichaAutosavePill');
+    if (!pill) return;
+    pill.classList.remove('saving', 'saved', 'error');
+    if (estado) pill.classList.add(estado);
+    pill.innerText = texto;
+  }
+
+  function programarAutoguardadoFicha() {
+    if (!EXPEDIENTE_ACTUAL_ID) return;
+    actualizarPillAutoguardadoFicha('saving', 'Cambios sin guardar...');
+    if (FICHA_SAVE_TIMER) clearTimeout(FICHA_SAVE_TIMER);
+    FICHA_SAVE_TIMER = setTimeout(() => {
+      FICHA_SAVE_TIMER = null;
+      guardarFichaEnSegundoPlano();
+    }, 2400);
+  }
+
+  async function guardarFichaEnSegundoPlano() {
+    if (!EXPEDIENTE_ACTUAL_ID) return;
+    if (FICHA_AUTOSAVE_EN_CURSO) {
+      FICHA_HAY_PENDIENTE_EXTRA = true;
+      return;
+    }
+    const expIdSnap = EXPEDIENTE_ACTUAL_ID;
+    FICHA_AUTOSAVE_EN_CURSO = true;
+    FICHA_HAY_PENDIENTE_EXTRA = false;
+    actualizarPillAutoguardadoFicha('saving', 'Guardando...');
+    try {
+      sincronizarObjetoDatos();
+      const res = await apiCall({
+        action: 'guardar_edicion',
+        expediente_id: expIdSnap,
+        solo_galeria: false,
+        data: DATOS_ACTUALES
+      });
+      if (expIdSnap !== EXPEDIENTE_ACTUAL_ID) return;
+      if (res && res.ok) {
+        if (res.data && res.data._manual_overrides) {
+          DATOS_ACTUALES._manual_overrides = res.data._manual_overrides;
+        }
+        const cached = EXPEDIENTES_CACHE.find(x => x.id === expIdSnap);
+        if (cached) {
+          cached.cliente = DATOS_ACTUALES.cliente || cached.cliente;
+          cached.propietario = DATOS_ACTUALES.propietario || cached.propietario;
+          cached.matricula = DATOS_ACTUALES.matricula || cached.matricula;
+          cached.json = JSON.stringify(DATOS_ACTUALES);
+        }
+        const hora = new Date().toLocaleTimeString('es-HN', { hour: '2-digit', minute: '2-digit', hour12: false });
+        actualizarPillAutoguardadoFicha('saved', 'Guardado ' + hora);
+      } else {
+        actualizarPillAutoguardadoFicha('error', 'Sin guardar (reintenta)');
+      }
+    } catch (eAuto) {
+      if (expIdSnap === EXPEDIENTE_ACTUAL_ID) {
+        actualizarPillAutoguardadoFicha('error', 'Error de red al guardar');
+      }
+    } finally {
+      FICHA_AUTOSAVE_EN_CURSO = false;
+      if (FICHA_HAY_PENDIENTE_EXTRA && EXPEDIENTE_ACTUAL_ID === expIdSnap) {
+        programarAutoguardadoFicha();
+      }
+    }
+  }
 
   function escHtmlUI(s) {
     return String(s === undefined || s === null ? '' : s)
@@ -1410,12 +1524,27 @@
     if (vSel) {
       vSel.value = 'Carlos Alberto Murillo Zambrano|REGRV-VA-66-2025';
     }
+    const edCard = document.getElementById('editorVisualCard');
+    if (edCard && !edCard.dataset.autosaveBound) {
+      edCard.dataset.autosaveBound = '1';
+      const triggerFichaAuto = (ev) => {
+        const el = ev.target;
+        if (!el || !EXPEDIENTE_ACTUAL_ID) return;
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) {
+          programarAutoguardadoFicha();
+        }
+      };
+      edCard.addEventListener('input', triggerFichaAuto);
+      edCard.addEventListener('change', triggerFichaAuto);
+    }
     actualizarEstiloEntidad();
     cargarExpedientes();
   }
 
   function nuevoExpedienteLimpio() {
     if (GALERIA_SAVE_TIMER) { clearTimeout(GALERIA_SAVE_TIMER); GALERIA_SAVE_TIMER = null; }
+    if (FICHA_SAVE_TIMER) { clearTimeout(FICHA_SAVE_TIMER); FICHA_SAVE_TIMER = null; }
+    actualizarPillAutoguardadoFicha('', 'Autoguardado activo');
     EXPEDIENTE_ACTUAL_ID = '';
     DATOS_ACTUALES = {};
     FOTOS_EXPEDIENTE = [];
@@ -1484,6 +1613,7 @@
     if (!sel) return;
     const tipo = obtenerTipoEntidadActual();
     sel.classList.remove('select-bac', 'select-caceenp', 'select-particular');
+    sel.classList.add('hidden');
     if (bBac) bBac.classList.remove('active-bac');
     if (bCac) bCac.classList.remove('active-caceenp');
     if (bPar) bPar.classList.remove('active-particular');
@@ -1691,7 +1821,7 @@
     const sel = document.getElementById('expFase2Select');
     const prevSelected = EXPEDIENTE_ACTUAL_ID || sel.value || '';
     tbody.innerHTML = '';
-    sel.innerHTML = '<option value="">-- Selecciona un expediente --</option>';
+    sel.innerHTML = '<option value="">-- Expediente activo --</option>';
     res.rows.forEach(r => {
       const idSafeJs = String(r.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
       tbody.innerHTML += `<tr>
@@ -1719,12 +1849,6 @@
     if (/\bcroquis\b/.test(fnClean) && !/macro|micro|ubicaci|localizaci|satelit/.test(fnClean)) return false;
     if (/10\.3|anexo\s*1/.test(axClean)) return true;
     return /\b(mapa|mapas|google\s*maps|maps|google\s*earth|earth|satelital|satelite|macro|micro|ubicacion|localizacion)\b/.test(fnClean + ' ' + etClean);
-  }
-
-  function esArchivoMapaOPlanoAltaRes(filename, mimetype) {
-    const n = String(filename || '').toLowerCase();
-    if (String(mimetype || '').toLowerCase() === 'image/png') return true;
-    return /\b(mapa|mapas|maps|earth|satelit|macro|micro|ubicaci|plano|croquis|poligono|folio|sure)\b/.test(n.replace(/[_-]+/g, ' '));
   }
 
   function optimizeImage(file, maxDimDefault = 1400, qualOverride = 0.80) {
@@ -2122,7 +2246,9 @@
     const exp = EXPEDIENTES_CACHE.find(x => x.id === expId);
     if (!exp) return;
     if (GALERIA_SAVE_TIMER) { clearTimeout(GALERIA_SAVE_TIMER); GALERIA_SAVE_TIMER = null; }
+    if (FICHA_SAVE_TIMER) { clearTimeout(FICHA_SAVE_TIMER); FICHA_SAVE_TIMER = null; }
     EXPEDIENTE_ACTUAL_ID = exp.id;
+    actualizarPillAutoguardadoFicha('saved', 'Cargado ✓');
     MAPA_EDITS = {};
     CURRENT_MAP_KEY = '';
     SOURCE_MAP_FILENAME_MODAL = '';
@@ -2192,6 +2318,7 @@
     DATOS_ACTUALES.linderos.splice(idx, 1);
     renderLinderosUI();
     dibujarMachote(DATOS_ACTUALES);
+    programarAutoguardadoFicha();
   }
 
   function toggleLinderosCampoUI(forzarAbrir) {
@@ -2509,11 +2636,13 @@
     arr[idx] = arr[dest];
     arr[dest] = tmp;
     renderTablaMejorasUI();
+    programarAutoguardadoFicha();
   }
 
   function eliminarFilaMejora(idx) {
     DATOS_ACTUALES.mejoras_calculo.splice(idx, 1);
     renderTablaMejorasUI();
+    programarAutoguardadoFicha();
   }
 
   const CATALOGO_MEJORAS_PRESETS = [
@@ -3698,6 +3827,7 @@
 
   async function guardarCambiosVisuales(silencioso = false) {
     if (!EXPEDIENTE_ACTUAL_ID) return;
+    if (!silencioso && FICHA_SAVE_TIMER) { clearTimeout(FICHA_SAVE_TIMER); FICHA_SAVE_TIMER = null; }
     const st = document.getElementById('exportStatusBox');
     if (!silencioso && st) st.innerText = 'Guardando cambios y sincronizando Ross-Heidecke...';
     sincronizarObjetoDatos();
@@ -3715,6 +3845,8 @@
           llenarEditorVisual(EXPEDIENTE_ACTUAL_ID, DATOS_ACTUALES);
         }
         if (!silencioso && st) {
+          const horaManual = new Date().toLocaleTimeString('es-HN', { hour: '2-digit', minute: '2-digit', hour12: false });
+          actualizarPillAutoguardadoFicha('saved', 'Guardado ' + horaManual);
           st.innerHTML = '<span style="color:#15803D;">Cambios guardados en Drive correctamente.</span>';
           setTimeout(() => { if (st.innerText.includes('Cambios guardados')) st.innerText = ''; }, 3000);
         }
@@ -5936,12 +6068,54 @@
   // v7.3: PUENTE AISLADO CON ESTUDIO DE PLANOS DE AVALÚO (VENTANA APARTE)
   // ==========================================================================
   let PLANO_STUDIO_WIN = null;
+  let PLANO_MODO_LIBRE_ACTIVO = false;
 
   function abrirEstudioPlanosAvaluo() {
-    if (!EXPEDIENTE_ACTUAL_ID) {
-      if (!confirm('Aún no has abierto un expediente en ValúaPro. ¿Deseas abrir el Estudio de Planos de todas formas en modo libre?')) return;
+    if (EXPEDIENTE_ACTUAL_ID) {
+      PLANO_MODO_LIBRE_ACTIVO = false;
+      const url = 'estudio_planos_avaluo.html?from=valuapro&v=' + Date.now();
+      PLANO_STUDIO_WIN = window.open(url, 'ValuaProPlanoStudio');
+      if (!PLANO_STUDIO_WIN) {
+        alert('Tu navegador bloqueó la ventana emergente. Permite ventanas emergentes para este sitio e intenta de nuevo.');
+      }
+      return;
     }
+    // Sin expediente abierto: ofrecer elegir un avalúo registrado o continuar en modo libre
+    const sel = document.getElementById('selExpParaPlano');
+    if (sel) {
+      sel.innerHTML = '<option value="">-- Selecciona un avalúo registrado --</option>';
+      (EXPEDIENTES_CACHE || []).forEach(r => {
+        sel.innerHTML += `<option value="${escHtmlUI(r.id)}">${escHtmlUI(r.id)} — ${escHtmlUI(r.propietario || r.cliente)} (${escHtmlUI(r.formato)})</option>`;
+      });
+    }
+    const mod = document.getElementById('modalDisenoPlanos');
+    if (mod) mod.classList.remove('hidden');
+  }
+
+  function cerrarModalDisenoPlanos() {
+    const mod = document.getElementById('modalDisenoPlanos');
+    if (mod) mod.classList.add('hidden');
+  }
+
+  async function lanzarDisenoPlanosConExpediente() {
+    const chosenId = (document.getElementById('selExpParaPlano') || {}).value || '';
+    if (!chosenId) return alert('Selecciona primero un avalúo de la lista, o pulsa "Continuar sin avalúo abierto".');
+    cerrarModalDisenoPlanos();
+    PLANO_MODO_LIBRE_ACTIVO = false;
     const url = 'estudio_planos_avaluo.html?from=valuapro&v=' + Date.now();
+    PLANO_STUDIO_WIN = window.open(url, 'ValuaProPlanoStudio');
+    if (!PLANO_STUDIO_WIN) {
+      alert('Tu navegador bloqueó la ventana emergente. Permite ventanas emergentes para este sitio e intenta de nuevo.');
+      return;
+    }
+    await cargarExpedienteEnEditor(chosenId);
+    try { enviarContextoAEstudioPlanos(PLANO_STUDIO_WIN); } catch (e) {}
+  }
+
+  function lanzarDisenoPlanosLibre() {
+    cerrarModalDisenoPlanos();
+    PLANO_MODO_LIBRE_ACTIVO = true;
+    const url = 'estudio_planos_avaluo.html?from=valuapro&standalone=1&v=' + Date.now();
     PLANO_STUDIO_WIN = window.open(url, 'ValuaProPlanoStudio');
     if (!PLANO_STUDIO_WIN) {
       alert('Tu navegador bloqueó la ventana emergente. Permite ventanas emergentes para este sitio e intenta de nuevo.');
@@ -5967,7 +6141,8 @@
       appsScriptUrl: APPS_SCRIPT_URL,
       email: USER_EMAIL,
       token: SESSION_TOKEN,
-      expedienteId: EXPEDIENTE_ACTUAL_ID || '',
+      standalone: Boolean(PLANO_MODO_LIBRE_ACTIVO || !EXPEDIENTE_ACTUAL_ID),
+      expedienteId: PLANO_MODO_LIBRE_ACTIVO ? '' : (EXPEDIENTE_ACTUAL_ID || ''),
       formato: (document.getElementById('formatoSelect') || {}).value || 'BAC Credomatic (Excel CASA BAC v4)',
       datos: {
         propietario: DATOS_ACTUALES.propietario || '',
@@ -6070,7 +6245,7 @@
         return;
       }
       const st2 = document.getElementById('statusFase2');
-      if (st2) st2.innerText = 'Subiendo Plano HD desde Estudio de Planos a Drive...';
+      if (st2) st2.innerText = 'Subiendo Plano HD desde Diseño de Planos a Drive...';
       try {
         const fname = String(msg.filename || ('Plano_Avaluo_' + Date.now() + '.png'));
         const mime = String(msg.mimetype || 'image/png');
